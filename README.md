@@ -95,35 +95,48 @@ uv pip install -r requirements.txt
 
 ### 4. Running the Pipelines
 
+#### Launch the Interactive Research Web Portal:
+```bash
+uv run python scripts/launch_web_portal.py
+# or navigate to web directory directly:
+cd web && pnpm dev
+```
+
+#### Generate All Publication Figures & Interactive Charts:
+```bash
+uv run python scripts/generate_all_visuals.py
+```
+
 #### Run the Phase 3 Agent-Based Simulation:
 ```bash
-python scripts/run_simulation.py
+uv run python scripts/run_simulation.py
 ```
 
 #### Run the Phase 4 Neuro-Symbolic Explainability Test:
 ```bash
-python scripts/test_explainability.py
+uv run python scripts/test_explainability.py
 ```
 
 #### Run the Master Benchmark Suite (Fidelity, Trust Spectrum, & Flood Overrides):
 ```bash
-python scripts/run_all_benchmarks.py
+uv run python scripts/run_all_benchmarks.py
 ```
 
 #### Run the Phase 5 Multi-Origin Distributed Routing Benchmark:
 ```bash
-python scripts/test_multi_origin_routing.py
+uv run python scripts/test_multi_origin_routing.py
 ```
 
 #### Run the Phase 5 Adversarial & Diesel Stress Testing Suite:
 ```bash
-python scripts/test_adversarial_and_diesel_stress.py
+uv run python scripts/test_adversarial_and_diesel_stress.py
 ```
 
 ---
 
 ## 📚 Documentation
 For an in-depth dive into the mathematical and economic theories powering this repo, see:
+- [docs/VISUALIZATION_SUITE.md](docs/VISUALIZATION_SUITE.md) - Full catalog of publication figures, interactive charts, and live dashboard capabilities.
 - [docs/KNOWLEDGE_CHART.md](docs/KNOWLEDGE_CHART.md) - Theoretical map of all ML, game theory, and economic concepts.
 - [docs/PHASE_1_SUMMARY.md](docs/PHASE_1_SUMMARY.md) - Baseline ST-GNN architecture and chronological split validation.
 - [docs/PHASE_2_SUMMARY.md](docs/PHASE_2_SUMMARY.md) - Frank-Wolfe Wardrop equilibrium and diesel logistics math.

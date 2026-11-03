@@ -1,0 +1,52 @@
+# File: .github/workflows/deploy.yml
+# Role: Continuous Deployment Pipeline for Cloudflare Pages
+# Description: Automates the production build of the React 19 + TypeScript web portal
+# and deploys static assets to Cloudflare Pages on every push to main or manual dispatch.
+# Dependencies: actions/checkout@v4, pnpm/action-setup@v4, actions/setup-node@v4, cloudflare/pages-action@v1
+
+name: Deploy Web Portal to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy Web Portal
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm Package Manager
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install Web Dependencies
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Build Production Assets
+        run: pnpm --dir web build
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: ${{ secrets.CLOUDFLARE_PROJECT_NAME || 'apmc-market-forecasting' }}
+          directory: web/dist
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

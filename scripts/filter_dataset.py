@@ -9,8 +9,9 @@ import csv
 import os
 
 # File paths
-input_file = r"C:\Users\YASHVI Sharma\OneDrive\Desktop\APMC Market Forecasting\IDP_APMC_NEW\apmc-arrivals-and-prices-new-source.csv"
-output_file = r"C:\Users\YASHVI Sharma\OneDrive\Desktop\APMC Market Forecasting\IDP_APMC_NEW\filtered_perishables.csv"
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+input_file = os.path.join(BASE_DIR, "IDP_APMC_NEW", "apmc-arrivals-and-prices-new-source.csv")
+output_file = os.path.join(BASE_DIR, "IDP_APMC_NEW", "filtered_perishables.csv")
 
 # Target perishable crops that suffer from acute price volatility
 TARGET_CROPS = {"tomato", "onion", "green chilli", "potato"}

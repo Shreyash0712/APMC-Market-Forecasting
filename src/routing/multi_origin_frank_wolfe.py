@@ -52,6 +52,13 @@ def compute_multi_origin_wardrop_equilibrium(
     for o in range(num_origins):
         X[o, :] = origin_volumes[o] / num_destinations
 
+    # Precompute static transport costs matrix across iterations: Shape [O, D]
+    transport_costs = np.array([
+        [calculate_transport_cost(distance_matrix_km[o, d], volume_tonnes=1.0, diesel_price=diesel_price)
+         for d in range(num_destinations)]
+        for o in range(num_origins)
+    ], dtype=np.float64)
+
     for k in range(max_iter):
         # Total arrival volume at each destination mandi: Shape [D]
         y = np.sum(X, axis=0)
@@ -69,14 +76,8 @@ def compute_multi_origin_wardrop_equilibrium(
         
         # 2. Compute Cost/Impedance Gradient Matrix C: Shape [O, D]
         # Marginal cost = Transport Cost + Statutory Tax - Clearing Price (negative net payoff)
-        # We seek to minimize cost (maximize net payoff)
-        grad_cost = np.zeros((num_origins, num_destinations), dtype=np.float64)
-        for o in range(num_origins):
-            for d in range(num_destinations):
-                trans_cost = calculate_transport_cost(distance_matrix_km[o, d], volume_tonnes=1.0, diesel_price=diesel_price)
-                tax_cost = current_prices[d] * apmc_fee_rate
-                # Cost is expenditure minus revenue:
-                grad_cost[o, d] = (trans_cost + tax_cost) - current_prices[d]
+        # Vectorized: transport_costs + (current_prices * apmc_fee_rate - current_prices)
+        grad_cost = transport_costs + (current_prices * (apmc_fee_rate - 1.0))
                 
         # 3. Linear Minimization Oracle (LMO)
         # For each origin, assign 100% of its volume to the destination with lowest cost (highest payoff)

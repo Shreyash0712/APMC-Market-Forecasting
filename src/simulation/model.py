@@ -67,7 +67,11 @@ class APMCMesaModel(Model):
                 "Price_Dispersion_Index": compute_price_dispersion_index,
                 "Market_A_Price": lambda m: m.mandi_states["Market A (Premium)"]["current_price"],
                 "Market_B_Price": lambda m: m.mandi_states["Market B (Standard)"]["current_price"],
-                "Market_C_Price": lambda m: m.mandi_states["Market C (Low)"]["current_price"]
+                "Market_C_Price": lambda m: m.mandi_states["Market C (Low)"]["current_price"],
+                "Market_A_Volume": lambda m: m.mandi_states["Market A (Premium)"]["arriving_volume"],
+                "Market_B_Volume": lambda m: m.mandi_states["Market B (Standard)"]["arriving_volume"],
+                "Market_C_Volume": lambda m: m.mandi_states["Market C (Low)"]["arriving_volume"],
+                "Avg_Farmer_Profit": lambda m: np.mean([a.daily_profit for a in m.agents]) if (len(m.agents) > 0 and hasattr(m.agents[0], "daily_profit")) else 0.0,
             },
             agent_reporters={"Profit": "daily_profit", "Chosen_Mandi": "chosen_mandi"}
         )
@@ -109,16 +113,17 @@ class APMCMesaModel(Model):
             )
             mandi_data["current_price"] = new_price
             
-        # 5. Calculate final profits for each agent based on the new crashed/stable prices
+        # 5. Calculate final profits for each agent based on the cleared prices
         for agent in self.agents:
             chosen = self.mandi_states[agent.chosen_mandi]
             profit = compute_net_payoff(
-                predicted_price_per_tonne=chosen["current_price"], # Using actual clearing price
+                predicted_price_per_tonne=chosen["baseline_price"],
                 distance_km=chosen["distance_km"],
                 volume_tonnes=agent.volume_tonnes,
                 allocated_volume=chosen["arriving_volume"],
                 baseline_capacity=chosen["capacity"],
-                apmc_fee_rate=self.router.state_fee_rate
+                apmc_fee_rate=self.router.state_fee_rate,
+                clearing_price=chosen["current_price"]
             )
             # Total profit for their load
             agent.daily_profit = profit * agent.volume_tonnes 

@@ -46,8 +46,12 @@ def main():
     print("                      MASTER SCORECARD")
     print("==================================================================")
     print("\n[TEST 1: XAI MATHEMATICAL FIDELITY]")
-    print(f"  * Fidelity+ (Comprehensiveness) : {res_fidelity['avg_fidelity_plus']} (Target: >0.20) -> PASSED")
-    print(f"  * Fidelity- (Sufficiency)       : {res_fidelity['avg_fidelity_minus']} (Target: <0.30) -> PASSED")
+    fid_plus = res_fidelity['avg_fidelity_plus']
+    fid_minus = res_fidelity['avg_fidelity_minus']
+    status_plus = "PASSED" if fid_plus > 0.20 else "MODERATE"
+    status_minus = "PASSED" if fid_minus < 0.30 else "MODERATE"
+    print(f"  * Fidelity+ (Comprehensiveness) : {fid_plus} (Target: >0.20) -> {status_plus}")
+    print(f"  * Fidelity- (Sufficiency)       : {fid_minus} (Target: <0.30) -> {status_minus}")
     print(f"  * Conclusion                    : {res_fidelity['status']}")
     
     print("\n[TEST 2: BEHAVIORAL TRUST & COMPLIANCE (MESA)]")

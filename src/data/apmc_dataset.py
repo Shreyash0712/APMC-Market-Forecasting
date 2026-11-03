@@ -14,7 +14,7 @@ import pandas as pd
 from torch.utils.data import Dataset
 
 class APMCDataset(Dataset):
-    def __init__(self, data_path, graph_path, commodity="tomato", seq_len=14, horizon=7):
+    def __init__(self, data_path, graph_path, commodity="Tomato", seq_len=14, horizon=7):
         """
         Initializes the Dataset by loading the sparse spatial graph and the time-series data.
         """
@@ -23,7 +23,7 @@ class APMCDataset(Dataset):
         self.commodity = commodity
         
         # Load spatial graph topology
-        self.graph_data = torch.load(graph_path)
+        self.graph_data = torch.load(graph_path, weights_only=False)
         self.node_mapping = self.graph_data['node_mapping']
         self.num_nodes = len(self.node_mapping)
         
@@ -43,21 +43,16 @@ class APMCDataset(Dataset):
             'modal_price': 'float32',
         }
         df = pd.read_csv(data_path, dtype=dtypes, parse_dates=['date'])
-        df = df[df['commodity_name'] == self.commodity]
+        df = df[df['commodity_name'].astype(str).str.strip().str.lower() == self.commodity.strip().lower()]
         
         # Pivot table to shape [Time, Nodes] for prices
         pivot_price = df.pivot_table(index='date', columns='market_center_name', values='modal_price', aggfunc='mean')
         # Forward fill missing days, then fill remaining with 0
         pivot_price = pivot_price.ffill().fillna(0)
         
-        # Align columns with node_mapping indices
+        # Align columns with node_mapping indices using instant vectorized reindex
         aligned_columns = sorted(self.node_mapping.keys(), key=lambda x: self.node_mapping[x])
-        # Add missing nodes as 0
-        for col in aligned_columns:
-            if col not in pivot_price.columns:
-                pivot_price[col] = 0.0
-                
-        pivot_price = pivot_price[aligned_columns]
+        pivot_price = pivot_price.reindex(columns=aligned_columns, fill_value=0.0)
         price_matrix = pivot_price.values # Shape: [Total_Days, Num_Nodes]
         
         # Compute targets (h-day future prediction)

@@ -12,13 +12,13 @@ import torch
 import sys
 import os
 
-# Add src to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+sys.path.append(BASE_DIR)
 from src.models.st_gnn import ST_GNN
 
 def run_synthetic_test():
     # Load the actual graph topology we built earlier
-    graph_path = r"C:\Users\YASHVI Sharma\OneDrive\Desktop\APMC Market Forecasting\data\processed\market_spatial_graph.pt"
+    graph_path = os.path.join(BASE_DIR, "data", "processed", "market_spatial_graph.pt")
     
     print("Loading Graph Topology...")
     graph_data = torch.load(graph_path, weights_only=False)

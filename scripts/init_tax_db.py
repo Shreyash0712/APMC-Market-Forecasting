@@ -1,3 +1,12 @@
+"""
+File: scripts/init_tax_db.py
+Role: Database Schema Initialization & Seeding
+Description: Connects to PostgreSQL/TimescaleDB to create the state_apmc_taxes table
+and seeds initial statutory mandi cess rates across Indian states (e.g., Punjab 8.5%,
+Maharashtra 2.0%, Gujarat 1.5%).
+Dependencies: psycopg2, python-dotenv
+"""
+
 import os
 import psycopg2
 from dotenv import load_dotenv

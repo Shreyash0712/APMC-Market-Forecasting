@@ -1,0 +1,88 @@
+/**
+ * File: web/src/styles/theme.css
+ * Role: Editorial Design Tokens & Scientific Typography Palette
+ * Description: Defines the bespoke warm editorial theme for the APMC research portal.
+ * Inspired by high-end scientific visual essays (The Pudding, Bloomberg Green, Quanta, Nature).
+ * Avoids generic SaaS/AI neon cyan in favor of rich warm charcoal, ivory typography, 
+ * ripe tomato red (#E34836), golden turmeric (#DF9E32), botanical moss (#3A9668), 
+ * and deep heritage indigo (#4A6B8A).
+ * Dependencies: None
+ */
+
+:root {
+  /* Warm Peat & Charcoal Canvas */
+  --bg-base: #0B0D0F;
+  --bg-surface: #121518;
+  --bg-surface-elevated: #1A1E22;
+  --bg-surface-highlight: #22272D;
+  --bg-card: rgba(18, 21, 24, 0.78);
+  --bg-card-hover: rgba(26, 30, 34, 0.92);
+  --bg-glass: rgba(18, 21, 24, 0.88);
+  --bg-overlay: rgba(11, 13, 15, 0.94);
+
+  /* Subtle Warm Editorial Borders */
+  --border-subtle: rgba(245, 242, 235, 0.08);
+  --border-medium: rgba(245, 242, 235, 0.16);
+  --border-strong: rgba(245, 242, 235, 0.28);
+  --border-tomato: rgba(227, 72, 54, 0.35);
+  --border-turmeric: rgba(223, 158, 50, 0.35);
+  --border-moss: rgba(58, 150, 104, 0.35);
+  --border-indigo: rgba(74, 107, 138, 0.35);
+
+  /* Warm Typography Hierarchy */
+  --text-primary: #F5F2EB;     /* Crisp warm ivory */
+  --text-heading: #FAF8F5;     /* Pure warm headline */
+  --text-secondary: #B5AFA3;   /* Warm legible editorial body */
+  --text-muted: #7A7467;       /* Refined commentary grey */
+  --text-dim: #544F45;         /* Subtle markers */
+  --text-inverse: #0B0D0F;
+
+  /* Harvest & Operations Semantic Accents */
+  --accent-tomato: #E34836;          /* Ripe Tomato / Distress Dump */
+  --accent-tomato-light: #FF6652;
+  --accent-tomato-bg: rgba(227, 72, 54, 0.12);
+
+  --accent-turmeric: #DF9E32;        /* Golden Turmeric / Market Value */
+  --accent-turmeric-light: #F2B954;
+  --accent-turmeric-bg: rgba(223, 158, 50, 0.12);
+
+  --accent-moss: #3A9668;            /* Botanical Moss / Wardrop Equilibrium */
+  --accent-moss-light: #52BA85;
+  --accent-moss-bg: rgba(58, 150, 104, 0.12);
+
+  --accent-indigo: #4A6B8A;          /* Heritage Indigo / Graph Theory */
+  --accent-indigo-light: #7095B5;
+  --accent-indigo-bg: rgba(74, 107, 138, 0.12);
+
+  --accent-plum: #8F5B82;
+  --accent-plum-light: #B47EA7;
+
+  /* Universal Editorial Palette Aliases */
+  --accent-rose: var(--accent-tomato);
+  --accent-rose-light: var(--accent-tomato-light);
+  --accent-amber: var(--accent-turmeric);
+  --accent-amber-light: var(--accent-turmeric-light);
+  --accent-emerald: var(--accent-moss);
+  --accent-emerald-light: var(--accent-moss-light);
+  --accent-cyan: #5289B5;
+  --accent-cyan-light: #7CB0D9;
+
+  /* Shadows & Depth (Soft & Organic, Not Neon) */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.65);
+  --shadow-warm-glow: 0 0 35px rgba(223, 158, 50, 0.08);
+
+  /* Geometry & Layout */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-normal: 280ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-editorial: 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}

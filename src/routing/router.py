@@ -15,6 +15,9 @@ from src.routing.frank_wolfe import compute_wardrop_equilibrium
 from src.routing.adversarial_defense import CartelAnomalyDetector
 
 class GameTheoreticRouter:
+    _tax_cache = {}
+    _db_available = None
+
     def __init__(self, state="DEFAULT", enable_adversarial_defense=False, divergence_threshold=0.35):
         self.state = state
         self.state_fee_rate = self._fetch_state_fee_from_db(state)
@@ -22,12 +25,20 @@ class GameTheoreticRouter:
         self.detector = CartelAnomalyDetector(divergence_threshold=divergence_threshold)
         
     def _fetch_state_fee_from_db(self, state_name):
-        """Fetches the latest gazetted APMC tax rate for the state from TimescaleDB."""
+        """Fetches the latest gazetted APMC tax rate for the state from TimescaleDB with caching and fast failover."""
+        if state_name in GameTheoreticRouter._tax_cache:
+            return GameTheoreticRouter._tax_cache[state_name]
+
+        if GameTheoreticRouter._db_available is False:
+            fee = 0.030
+            GameTheoreticRouter._tax_cache[state_name] = fee
+            return fee
+
         load_dotenv()
         db_url = os.environ.get("DB_URL")
         
         try:
-            conn = psycopg2.connect(db_url)
+            conn = psycopg2.connect(db_url, connect_timeout=1)
             cursor = conn.cursor()
             # Fetch specific state, fallback to DEFAULT if not found in db
             cursor.execute("SELECT tax_rate_decimal FROM state_apmc_taxes WHERE state_name = %s", (state_name,))
@@ -40,10 +51,17 @@ class GameTheoreticRouter:
             cursor.close()
             conn.close()
             
-            return float(result[0]) if result else 0.030
+            GameTheoreticRouter._db_available = True
+            fee = float(result[0]) if result else 0.030
+            GameTheoreticRouter._tax_cache[state_name] = fee
+            return fee
         except Exception as e:
-            print(f"Warning: Database connection failed, falling back to 3% default fee. Error: {e}")
-            return 0.030
+            if GameTheoreticRouter._db_available is None:
+                print(f"Warning: Database connection failed, falling back to 3% default fee. Error: {e}")
+            GameTheoreticRouter._db_available = False
+            fee = 0.030
+            GameTheoreticRouter._tax_cache[state_name] = fee
+            return fee
         
     def generate_recommendation(self, mandi_names, predicted_prices, distances, 
                               total_village_volume, baseline_capacities,

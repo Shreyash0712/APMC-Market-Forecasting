@@ -30,9 +30,29 @@ This document serves as a high-level map of the complex technologies and theoret
 - **What it is:** Groq Language Processing Units (LPUs) are purpose-built deterministic hardware accelerators for LLMs, delivering extreme inference speeds (500+ tokens/sec). Qwen 3.8 27B is an open-weights dense reasoning model.
 - **Where we use it:** In `src/explainability/advisory_generator.py`. It verbalizes the mathematical graph attributions into clear, 2-3 sentence farmer advisories with sub-700ms generation latency.
 
-### Tavily Search API
-- **What it is:** A specialized search engine built specifically for AI agents, filtering out web noise and returning clean factual snippets.
-- **Where we use it:** In `src/explainability/news_retriever.py`. It probes target mandi clusters for real-world exogenous shocks (monsoon flooding, transport strikes, heatwaves) to ground the AI's explanations in reality.
+### Plotly & Sankey Networks
+- **What it is:** A high-performance interactive charting library that renders zoomable, hoverable charts and directed flow diagrams in standard web browsers.
+- **Where we use it:** In `src/visualization/` and `docs/visuals/`. We use Plotly to render standalone interactive HTML telemetry and multi-origin directed Sankey flow diagrams showing how harvest volumes from Nashik, Sangli, and Satara are dynamically allocated to shared APMC terminals.
+
+### Matplotlib & Seaborn Aesthetics
+- **What it is:** The premier scientific visualization library in Python, configured with `seaborn-v0_8-whitegrid` styling and custom typography.
+- **Where we use it:** In `src/visualization/` and `scripts/generate_all_visuals.py`. Generates 300-DPI publication-grade static figures (`01_simulation_herding_vs_wardrop.png` to `07_spatial_mandi_network.png`) with atomic file safety routines to prevent Windows/OneDrive locking collisions.
+
+### React 19 & Vite Single-Page Application (SPA)
+- **What it is:** A cutting-edge, high-performance web frontend architecture built with React 19, TypeScript, Vite 8, and pnpm. Delivers a unified, responsive single-page scientific research walkthrough with zero layout shift and sub-millisecond client-side recalculation.
+- **Where we use it:** In `web/` and `scripts/launch_web_portal.py`. Provides a beautiful, bold scientific web application featuring interactive Frank-Wolfe solvers, Mesa agent simulation explorers, and KaTeX mathematical typography.
+
+### KaTeX Mathematical Typography
+- **What it is:** The fastest math typesetting library for the web, developed by Khan Academy. Renders complex LaTeX equations synchronously into semantic HTML and MathML.
+- **Where we use it:** In `web/src/components/common/MathBlock.tsx` and all research step sections. Formulates the Spatial Arbitrage Payoff equation, Inverse Demand curve, Gaussian Spatial Adjacency kernel, and Joint Beckmann Congestion integral with zero flicker and crisp typography.
+
+### Client-Side Frank-Wolfe & Mesa ABM Engines
+- **What it is:** Fully browser-native TypeScript implementations of the Multi-Origin Frank-Wolfe Wardrop equilibrium solver and Mesa macroeconomic agent simulation model.
+- **Where we use it:** In `web/src/services/frankWolfeSolver.ts` and `web/src/services/mesaSimulationEngine.ts`. Enables users to adjust harvest sliders and agent parameters in real time with instant sub-millisecond recomputation without backend API roundtrips.
+
+### Oxlint & Rolldown/Vite 8
+- **What it is:** Ultra-fast Rust-based JavaScript/TypeScript linter and bundler tooling designed for sub-100ms static analysis and modern module bundling.
+- **Where we use it:** In `web/package.json`. Executes instant linting across all React TypeScript components and mathematical engine modules (`pnpm --dir web lint`).
 
 ---
 
@@ -94,6 +114,22 @@ This document serves as a high-level map of the complex technologies and theoret
 - **What it is:** Computing the partial derivative of the model's output score with respect to its temporal inputs ($\left|\frac{\partial \hat{y}}{\partial X}\right|$).
 - **Where we use it:** In `src/explainability/graph_explainer.py`. It pinpoints which specific days in the 14-day historical rolling window triggered the forecast.
 
+### Bayesian Residual Disruption Gate
+- **What it is:** A Bayesian belief-updating mechanism that dynamically modulates the ST-GNN's prior forecast probabilities $\mathbf{p} = [p_{\text{stable}}, p_{\text{crash}}, p_{\text{spike}}]$ when verified real-world supply disruption signals ($S_{\text{disruption}} \in [-1, 1]$) and highway accessibility ($R_{\text{access}} \in [0, 1]$) are detected.
+- **Where we use it:** In `src/explainability/exogenous_gate.py` and `scripts/test_exogenous_override.py`. It overrules false crash warnings during catastrophic supply-destroying weather shocks (such as the real July 2023 tomato floods case), shifting beliefs from Crash to Spike.
+
+### Sankey Mass-Conservation Flow Networks
+- **What it is:** A directed network visualization where flow width is directly proportional to quantity, enforcing strict nodal mass balance $\sum_{j} X_{ij} = V_i$.
+- **Where we use it:** In `src/visualization/multi_origin_visualizer.py` and `docs/visuals/04_multi_origin_dispatch_equilibrium.html`. Demonstrates how origin harvests from Nashik, Sangli, and Satara are decomposed into destination mandis to balance terminal capacity.
+
+### Economic Phase Transition & Bifurcation Curves
+- **What it is:** A mathematical diagram illustrating qualitative regime changes in equilibrium allocations as an external parameter (e.g., diesel fuel tariff) passes a critical threshold $D^*$.
+- **Where we use it:** In `src/visualization/stress_test_visualizer.py` and `docs/visuals/06_diesel_bifurcation_phase_transition.png`. Visualizes the sudden termination of long-haul metropolitan arbitrage at INR 110/L diesel.
+
+### Spatial Highway Graph & Attention Topology Mapping
+- **What it is:** Geodesic 2D network cartography embedding spatial coordinates, road corridor physical distances, nodal absorption limits, and dynamic GATv2 spatial attention weights ($\alpha_{ij}$).
+- **Where we use it:** In `src/visualization/spatial_network_visualizer.py` and `docs/visuals/07_spatial_mandi_network.png`. Maps Maharashtra APMC hubs, illustrating how price shocks propagate across interstate highway corridors.
+
 ---
 
 ## 3. Economic Theories
@@ -125,4 +161,9 @@ This document serves as a high-level map of the complex technologies and theoret
 ### Diesel Fuel Price Elasticity & Arbitrage Tipping Point ($D^*$)
 - **What it is:** A parametric sensitivity and bifurcation analysis evaluating how macroeconomic fuel inflation ($c(d) = \text{base} + (\text{diesel}/\text{mileage}) \cdot d$) interacts with perishable market elasticity. Pinpoints the critical diesel price threshold $D^*$ where long-haul arbitrage to distant metropolitan terminals ceases to be profitable, causing an abrupt bifurcation into local market lock-in.
 - **Where we use it:** In `scripts/test_adversarial_and_diesel_stress.py` and `src/routing/router.py`. Quantified that under standard harvest (400t), $D^* = \text{INR } 110/\text{L}$ terminates long-haul arbitrage completely (100% local allocation), whereas under harvest surges (600t), capacity spillover dynamics preserve a residual ~12% distant flow to shield local mandis from localized price crashes.
+
+### Price Dispersion Index (PDI) & Spatial Market Integration
+- **What it is:** A macroeconomic metric defined as the spatial Coefficient of Variation ($\text{CV} = \sigma / \mu$) of commodity prices across interconnected regional mandis. Under uncoordinated El Farol herding, localized supply gluts drive PDI to extreme highs ($0.74 - 0.78$), whereas Wardrop equilibrium routing dampens regional price oscillation, collapsing PDI to $0.08 - 0.29$ (a 60% to 77.5% volatility reduction).
+- **Where we use it:** In `src/simulation/metrics.py`, `scripts/test_trust_simulation.py`, `scripts/test_multi_origin_routing.py`, and `web/src/services/mesaSimulationEngine.ts`. Used as the primary quantitative objective proving macroeconomic supply chain stabilization.
+
 

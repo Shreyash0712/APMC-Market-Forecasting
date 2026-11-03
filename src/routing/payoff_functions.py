@@ -52,22 +52,26 @@ def inverse_demand_function(base_price, allocated_volume, baseline_capacity, ela
 
 def compute_net_payoff(predicted_price_per_tonne, distance_km, volume_tonnes, 
                        allocated_volume, baseline_capacity, apmc_fee_rate,
-                       elasticity=None, diesel_price=None, truck_mileage=None):
+                       elasticity=None, diesel_price=None, truck_mileage=None,
+                       clearing_price=None):
     """
     Calculates the final net realization per tonne for the farmer.
+    If clearing_price is provided, uses it directly; otherwise calculates it from
+    predicted_price_per_tonne via the inverse_demand_function.
     """
     # 1. Calculate transit time and physical spoilage
     transit_hours = distance_km / AVERAGE_TRUCK_SPEED_KMPH
     spoilage_loss_fraction = transit_hours * SPOILAGE_RATE_PER_HOUR
     effective_volume = volume_tonnes * (1.0 - spoilage_loss_fraction)
     
-    # 2. Calculate the dynamic clearing price based on the Herding Dilemma
-    clearing_price = inverse_demand_function(
-        base_price=predicted_price_per_tonne,
-        allocated_volume=allocated_volume,
-        baseline_capacity=baseline_capacity,
-        elasticity=elasticity
-    )
+    # 2. Calculate or apply dynamic clearing price based on the Herding Dilemma
+    if clearing_price is None:
+        clearing_price = inverse_demand_function(
+            base_price=predicted_price_per_tonne,
+            allocated_volume=allocated_volume,
+            baseline_capacity=baseline_capacity,
+            elasticity=elasticity
+        )
     
     # 3. Deduct state-specific APMC ad-valorem taxes and commission (applied to remaining volume)
     gross_realization = clearing_price * effective_volume

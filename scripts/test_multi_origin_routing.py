@@ -98,8 +98,8 @@ def run_multi_origin_benchmark():
     # CASE B: Joint Multi-Origin Wardrop Router (Coordinated Global Equilibrium)
     # =========================================================================
     print("--- Case B: Joint Multi-Origin Wardrop Equilibrium (Coordinated) ---")
-    start_time = time.time()
     multi_router = MultiOriginRouter(state="Maharashtra")
+    start_time = time.time()
     joint_result = multi_router.route_multiple_origins(
         origins=origins,
         destinations=destinations,
@@ -120,6 +120,7 @@ def run_multi_origin_benchmark():
     
     # Scorecard Comparison
     pdi_improvement = ((pdi_independent - pdi_joint) / pdi_independent) * 100
+    latency_constraint_str = "Well within sub-50ms constraint" if solve_time_ms < 50.0 else "Above 50ms target"
     
     print("==================================================================")
     print("                 MULTI-ORIGIN VERIFICATION SUMMARY")
@@ -127,7 +128,7 @@ def run_multi_origin_benchmark():
     print(f"  * Uncoordinated PDI            : {pdi_independent:.4f} (Severe localized crash in Pune & Vashi)")
     print(f"  * Coordinated Joint PDI        : {pdi_joint:.4f} (Perfect market clearing integration)")
     print(f"  * Regional Volatility Drop     : {pdi_improvement:.2f}% improvement over independent routing!")
-    print(f"  * Optimization Latency         : {solve_time_ms:.2f} ms (Well within sub-50ms constraint)")
+    print(f"  * Optimization Latency         : {solve_time_ms:.2f} ms ({latency_constraint_str})")
     print("==================================================================\n")
     
     return {

@@ -20,7 +20,7 @@ class ST_GNN(nn.Module):
             num_nodes: Total number of APMC markets (vertices).
             in_channels: Number of input features per node (e.g., 1 for price).
             hidden_channels: Dimension of the hidden embeddings.
-            out_channels: Number of classification targets (Crash=0, Stable=1, Spike=2 -> 3 classes).
+            out_channels: Number of classification targets (Stable=0, Crash=1, Spike=2 -> 3 classes).
             seq_len: Historical window length (e.g., 14 days).
         """
         super(ST_GNN, self).__init__()
