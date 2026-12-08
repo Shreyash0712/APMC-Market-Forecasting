@@ -1,0 +1,50 @@
+% File: docs/paper/sections/03_methodology.tex
+% Role: Section 3 (Methodology) of the Manuscript
+% Description: Explains the 4-layer architecture cleanly with minimal display equations
+% and clear intuitive narrative: (3.1) Causal Dilated TCN + GATv2, (3.2) Calibration +
+% Bayesian Gate + Grounded Advisories, (3.3) Byzantine-resilient Multi-Origin PFW &
+% Social Optimum, and (3.4) Prospect-Theoretic Mesa ABM & Misspecification.
+% Dependencies: docs/paper/references.bib
+
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Causal Dilated TCN and \texttt{GATv2} Volatility Forecasting}
+\label{sec:method_gnn}
+
+To predict 7-day price-regime transitions across all $1{,}054$ markets in a single forward pass without future leakage, \texttt{ST\_GNN v2} couples a causal temporal encoder with dynamic graph attention:
+\begin{enumerate}
+    \item \textbf{Causal Dilated TCN:} Each market's 14-day input sequence passes through three left-padded 1D dilated convolution blocks (kernel size $3$, dilations $d \in \{1, 2, 4\}$, width $32$, LayerNorm, and $1{\times}1$ residual connections). Left-padding guarantees strictly causal receptive fields across the 14-day history. Concatenating the final causal timestep with the sequence mean pool produces a $32$-dimensional temporal representation $\mathbf{e}^{\text{temp}}_i$ per mandi.
+    \item \textbf{Dynamic Spatial Contagion (\texttt{GATv2Conv}):} Temporal summaries propagate across the Haversine affinity graph via a two-head \texttt{GATv2Conv} layer~\cite{brody2022gatv2} (edge-weight conditioned, dropout $0.15$) with $\text{add\_self\_loops}=\text{False}$ so that the explicit $W_{ii}=1.0$ weights are preserved rather than duplicated. Dynamic block-diagonal offset batching supports arbitrary batch sizes $B \ge 1$ in both PyTorch and ONNX Runtime (\texttt{st\_gnn\_v2.onnx}).
+    \item \textbf{Skip-Fused Regime Classifier:} Concatenating $[\mathbf{e}^{\text{temp}}_i \,\|\, \mathbf{e}^{\text{spat}}_i] \in \mathbb{R}^{64}$ into a two-layer MLP yields logits $\mathbf{z}_i \in \mathbb{R}^3$ over $\{\text{Stable}, \text{Crash}, \text{Spike}\}$. Training minimizes cross-entropy masked by \texttt{IGNORE\_INDEX} using smoothed inverse-frequency weights with a $1.25\times$ Crash emphasis.
+\end{enumerate}
+
+\subsection{Calibration, Bayesian Exogenous Gate, and Grounded Advisories}
+\label{sec:method_gate}
+
+\paragraph{Temperature + Class-Bias Calibration.} Because $1.25\times$ Crash upweighting on a $27.79\%$-Crash training split systematically inflates Crash logits relative to the $10.64\%$-Crash test distribution, scalar temperature scaling $\mathbf{z}/T$~\cite{guo2017calibration} alone cannot correct class-prior drift. We fit Temperature + Class-Bias parameters $(T, \mathbf{b})$ strictly on the $25$-window validation split via negative log-likelihood minimization, yielding calibrated prior probabilities $\mathbf{p}_{\text{prior}} = \mathrm{softmax}(\mathbf{z}/T + \mathbf{b})$ with $T = 2.060$ and $\mathbf{b} = [0.0, -1.506, -0.854]$.
+
+\paragraph{Bayesian Log-Odds Exogenous Disruption Gate.} Purely historical price series cannot anticipate sudden physical supply shocks such as monsoon floods or highway blockades. Given a verified supply disruption index $S \in [-1, 1]$ ($-1$: bumper harvest glut; $+1$: supply destruction) and corridor accessibility $R \in [0, 1]$, we combine both into an effective shock $S_{\text{eff}} = \mathrm{clip}(S + 0.4(1 - R), -1, 1)$ and update $\mathbf{p}_{\text{prior}}$ in log-odds space:
+\begin{equation}
+    \mathbf{p}_{\text{post}} = \mathrm{softmax}\!\left(\log \mathbf{p}_{\text{prior}} + \beta S_{\text{eff}} \mathbf{L}(S_{\text{eff}})\right),
+    \label{eq:bayesian_gate}
+\end{equation}
+using sensitivity $\beta = 1.5$ and asymmetric log-likelihood ratios $\mathbf{L}(S_{\text{eff}}) = [-0.6, -2.5, +2.2]^\top$ when $S_{\text{eff}} > 0$ (suppressing Crash/Stable priors toward Spike) or $[-0.5, +2.0, -2.2]^\top \cdot |S_{\text{eff}}|/S_{\text{eff}}$ when $S_{\text{eff}} < 0$ (reinforcing Crash during bumper gluts).
+
+\paragraph{Saliency Attribution and Grounded Advisories.} Using \texttt{forward\_with\_attention} alongside input-gradient saliency, we identify top-3 spatial neighbor drivers ($\alpha_{ij}$) and salient lag days, auditing attribution quality via neutral-baseline comprehensiveness ($\mathrm{Fidelity}^+$) and sufficiency ($\mathrm{Fidelity}^-$)~\cite{pope2019explainability}. For farmer-facing delivery, an optional news retriever (Tavily) and Groq LPU synthesizer (\texttt{qwen/qwen3.8-27b}) verbalize verified graph drivers and disruption snippets into concise 2--3 sentence bulletins while stripping prompt-injection markers and reverting automatically to a deterministic offline template when APIs are unavailable.
+
+\subsection{Closed-Loop, Byzantine-Resilient Multi-Origin Routing}
+\label{sec:method_routing}
+
+\paragraph{Two-Pass Spatial Cartel Sanitization.} Before optimization, \texttt{CartelAnomalyDetector} screens candidate mandi prices $\mathbf{p} \in \mathbb{R}_{>0}^M$ over an $M$-mandi spatial consensus graph ($\sigma_{\text{cons}} = 180$\,km, zero self-weights). In \textbf{Pass~1}, each node compares its quote against its neighbors' weighted median $\tilde{p}_i^{(1)}$; quotes exceeding $\tilde{p}_i^{(1)}$ by more than $\tau = 35\%$ are flagged as suspects. In \textbf{Pass~2}, flagged columns are masked out of the weight matrix so every node computes an uncorrupted neighbor weighted mean $\bar{p}_i^{(2)}$, clamping spoofed quotes down to $(1 + 0.15\tau)\bar{p}_i^{(2)}$ so attackers retain no arbitrage bait premium.
+
+\paragraph{Closed-Loop Posterior Coupling.} \texttt{ClosedLoopForecastCoupler} converts calibrated posteriors $\mathbf{p}_{\text{post},j}$ into risk-adjusted pre-congestion baseline prices $\hat{P}_{0,j} = P_{\text{ref},j}\max(0.25,\, 1 + \mathbf{p}_{\text{post},j}^\top \boldsymbol{\Delta}_{\text{train}})$, where $\boldsymbol{\Delta}_{\text{train}} = (-0.0141, -0.3136, +0.4400)$ are empirical 7-day median relative price shifts measured strictly on the training split. To deter dispatching toward crash-prone hubs, we add a downside CVaR/semi-deviation penalty $r_j = w_{\text{cvar}} P_{\text{ref},j}(p_{\text{post},j,1}|\Delta_{\text{Crash}}| + \sigma_j^-)$ with $w_{\text{cvar}} = 0.35$.
+
+\paragraph{Gauss--Seidel Multi-Origin Pairwise Frank--Wolfe.} Because simultaneous multi-origin updates can induce 2-cycle step-size oscillations, we solve the VI~\eqref{eq:vi_def} using Gauss--Seidel origin-block Pairwise Frank--Wolfe (PFW~\cite{lacoste2015global}). Holding other origins fixed, each origin shifts tonnage directly from its worst active destination to its best destination via exact 1D bisection on the monotone conditional root, tracking the Auslender--Fukushima VI merit gap across sweeps and returning the minimum-gap iterate. For comparison, we also implement open-loop $2/(k+2)$ Standard Frank--Wolfe and a centralized \textbf{Social Optimum} benchmark that augments private payoffs with the Pigouvian congestion externality $-\gamma \mathbb{I}_{\{y_j > C_j\}} \frac{y_j}{C_j} m_j P_j(y_j)$ to measure the Price of Anarchy ($\mathrm{PoA} = W^{\mathrm{SO}} / W^{\mathrm{UE}}$).
+
+\subsection{Prospect-Theoretic Behavioral Simulator (\texttt{Mesa 3.5})}
+\label{sec:method_mesa}
+
+To study feedback between routing advice, herding, and farmer trust, we build \texttt{APMCMesaModel} in \texttt{Mesa 3.5}~\cite{kazil2020mesa} with $1{,}000$ heterogeneous \texttt{FarmerAgent}s ($1.0\text{--}5.0$\,t daily harvest loads). We compare six policies: \texttt{StatusQuo} ($100\%$ local \texttt{home\_mandi} dispatch), \texttt{HerdingApp} (greedy chase of highest observed pre-congestion price), \texttt{Baseline} (cobweb chase of yesterday's clearing price), \texttt{StandardFW}, \texttt{Intervention} (Wardrop UE), and \texttt{SocialOptimum}. Compliant agents (fraction $\theta_t$) draw destinations from the equilibrium distribution weighted by Kahneman--Tversky loss aversion ($\lambda = 2.25$, curvature $0.88$~\cite{tversky1992advances}) against rolling mandi downside risk, while non-compliant farmers revert to herding or local fallback.
+
+Crucially, to avoid circular validation, an isolated world RNG decouples true market clearing from planner estimates by injecting stochastic daily capacity shocks (up to $\pm 25\%$), heterogeneous noisy congestion elasticities ($\sigma_{\gamma,\text{mandi}} \le 0.20, \sigma_{\gamma,\text{day}} \le 0.10$), baseline price shocks ($\le 15\%$), price observation noise ($\le 12\%$), and random transit spoilage.

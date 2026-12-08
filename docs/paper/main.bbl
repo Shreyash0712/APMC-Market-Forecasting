@@ -1,0 +1,105 @@
+\begin{thebibliography}{14}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Brody et~al.(2022)Brody, Alon, and Yahav]{brody2022gatv2}
+Shaked Brody, Uri Alon, and Eran Yahav.
+\newblock How attentive are graph attention networks?
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{guo2017calibration}
+Chuan Guo, Geoff Pleiss, Yu~Sun, and Kilian~Q. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine
+  Learning (ICML)}, volume~70 of \emph{PMLR}, pages 1321--1330, 2017.
+
+\bibitem[Hamilton et~al.(2017)Hamilton, Ying, and
+  Leskovec]{hamilton2017inductive}
+William~L. Hamilton, Rex Ying, and Jure Leskovec.
+\newblock Inductive representation learning on large graphs.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~30, 2017.
+
+\bibitem[Kazil et~al.(2020)Kazil, Masad, and Crooks]{kazil2020mesa}
+Jackie Kazil, David Masad, and Andrew Crooks.
+\newblock Utilizing {Python} for agent-based modeling: The {Mesa} framework.
+\newblock In \emph{Social, Cultural, and Behavioral Modeling (SBP-BRiMS)},
+  volume 12268 of \emph{Lecture Notes in Computer Science}, pages 308--317.
+  Springer, 2020.
+
+\bibitem[Kipf and Welling(2017)]{kipf2017semi}
+Thomas~N. Kipf and Max Welling.
+\newblock Semi-supervised classification with graph convolutional networks.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2017.
+
+\bibitem[Kumar et~al.(2011)Kumar, Kumar, Parappurathu, and
+  Raju]{kumar2011estimation}
+Praduman Kumar, Anjani Kumar, Shinoj Parappurathu, and S.~S. Raju.
+\newblock Estimation of demand elasticity for food commodities in {India}.
+\newblock \emph{Agricultural Economics Research Review}, 24\penalty0
+  (January--June):\penalty0 1--14, 2011.
+
+\bibitem[Lacoste-Julien and Jaggi(2015)]{lacoste2015global}
+Simon Lacoste-Julien and Martin Jaggi.
+\newblock On the global linear convergence of {Frank-Wolfe} optimization
+  variants.
+\newblock \emph{Advances in Neural Information Processing Systems (NeurIPS)},
+  28, 2015.
+
+\bibitem[Motkuri(2020)]{motkuri2020vegetable}
+Venkatanarayana Motkuri.
+\newblock Vegetable consumption in {India}: Supply chain and prices.
+\newblock MPRA Paper 101979, Munich Personal RePEc Archive (MPRA), August 2020.
+
+\bibitem[{NABARD Consultancy Services (NABCONS)}(2022)]{nabcons2022postharvest}
+{NABARD Consultancy Services (NABCONS)}.
+\newblock Study to determine post-harvest losses of agri produce in {India}
+  (reference year 2020--22).
+\newblock Technical report, Ministry of Food Processing Industries (MoFPI),
+  Government of India, 2022.
+\newblock Summarized in Press Information Bureau (PIB) Release ID 2151371,
+  August 1, 2025.
+
+\bibitem[Perdomo et~al.(2020)Perdomo, Zrnic, Mendler-D{\"u}nner, and
+  Hardt]{perdomo2020performative}
+Juan Perdomo, Tijana Zrnic, Celestine Mendler-D{\"u}nner, and Moritz Hardt.
+\newblock Performative prediction.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine
+  Learning (ICML)}, volume 119 of \emph{PMLR}, pages 7599--7609, 2020.
+
+\bibitem[Pope et~al.(2019)Pope, Kolouri, Rostami, Martin, and
+  Hoffmann]{pope2019explainability}
+Phillip~E. Pope, Soheil Kolouri, Mohammad Rostami, Charles~E. Martin, and Heiko
+  Hoffmann.
+\newblock Explainability methods for graph convolutional neural networks.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition (CVPR)}, 2019.
+
+\bibitem[Roy et~al.(2024)Roy, Gupta, Wardhan, Sarkar, Tewari, Bansal, Bhatia,
+  and Gulati]{roy2024top}
+Ranjana Roy, Sanchit Gupta, Harsh Wardhan, Suvendu Sarkar, Soumasree Tewari,
+  Rohan Bansal, Shelja Bhatia, and Ashok Gulati.
+\newblock Vegetables inflation in {India}: A study of tomato, onion and potato
+  ({TOP}).
+\newblock RBI Working Paper Series WPS (DEPR): 08/2024, Reserve Bank of India,
+  Department of Economic and Policy Research, October 2024.
+
+\bibitem[Tversky and Kahneman(1992)]{tversky1992advances}
+Amos Tversky and Daniel Kahneman.
+\newblock Advances in prospect theory: Cumulative representation of
+  uncertainty.
+\newblock \emph{Journal of Risk and Uncertainty}, 5\penalty0 (4):\penalty0
+  297--323, 1992.
+
+\bibitem[Wardrop(1952)]{wardrop1952theoretical}
+John~Glen Wardrop.
+\newblock Some theoretical aspects of road traffic research.
+\newblock \emph{Proceedings of the Institution of Civil Engineers}, 1\penalty0
+  (3):\penalty0 325--362, 1952.
+
+\end{thebibliography}

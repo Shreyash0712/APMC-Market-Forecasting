@@ -1,0 +1,49 @@
+% File: docs/paper/sections/02_preliminaries.tex
+% Role: Section 2 (Preliminaries & Data Model) of the Manuscript
+% Description: Defines the canonical APMC spatial graph, contiguous observation masking,
+% literature-grounded inverse demand and logistics model, and Wardrop VI problem
+% with streamlined, readable equations.
+% Dependencies: docs/paper/tables/tab_parameter_provenance.tex, docs/paper/references.bib
+
+\section{Preliminaries and Data Model}
+\label{sec:preliminaries}
+
+\subsection{Canonical Spatial Graph and Observation Masking}
+\label{sec:data_model}
+
+Our empirical pipeline ingests $481{,}123$ perishable Agmarknet records and isolates a contiguous $217$-day Tomato arrival and modal-price panel spanning October 27, 2025 through May 31, 2026 ($119{,}983$ Tomato quotes). Because raw Indian mandi names frequently collide across states and districts (e.g., identical \emph{Model Market} or \emph{Main Mandi} labels appearing in multiple states), we disambiguate every market by its canonical triple $(\text{state\_name}, \text{district\_name}, \text{market\_center\_name})$. Filtering coordinate outliers outside geographic India ($\text{lat} \in [6, 38]^\circ$, $\text{lon} \in [68, 98]^\circ$) leaves $N = 1{,}054$ canonical APMC vertices $\mathcal{V}$.
+
+Using great-circle Haversine distances $d_{ij}$ (km) between markets $i$ and $j$, we construct a sparse spatial affinity graph $\mathbf{W} \in \mathbb{R}_{\ge 0}^{N \times N}$ via a Gaussian kernel with bandwidth $\sigma = 100$\,km: $W_{ij} = \exp(-d_{ij}^2 / (2\sigma^2))$ whenever $W_{ij} \ge 0.05$ and $j$ ranks among node $i$'s top-$16$ nearest neighbors, while preserving explicit self-loops $W_{ii} = 1.0$. This yields $16{,}805$ directed spatial edges serialized in \texttt{market\_spatial\_graph\_v2.pt}.
+
+On each calendar day $t$, node $i$ carries a three-channel state vector $[\tilde{p}_{t,i}, \tilde{v}_{t,i}, m_{t,i}]^\top$: a binary observation indicator $m_{t,i} \in \{0,1\}$ flagging whether a strictly positive modal price $P_{t,i} > 0$ was posted, together with $\log(1 + P_{t,i})$ and $\log(1 + V_{t,i})$ standardized using strictly training-split observed statistics ($\mu_p = 7.844, \sigma_p = 0.523$; $\mu_v = 1.710, \sigma_v = 1.432$). Explicitly tracking $m_{t,i}$ is vital: prior prototypes that filled non-trading days with $P_{t,i} = 0$ produced spurious $0 \to 0$ Crash transitions that inflated apparent PR-AUC to $0.89\text{--}0.93$ while scoring only $0.1308$ on real active markets. We therefore mask every target day where $m_{t+7,i} = 0$ or the 14-day trailing moving average $\mathrm{SMA}_{14}(t,i) \le 0$ using \texttt{IGNORE\_INDEX} ($-100$). On valid observed days, the 7-day forward label $y_{t,i} \in \{0,1,2\}$ classifies relative price shifts $(P_{t+7,i} - \mathrm{SMA}_{14}(t,i)) / \mathrm{SMA}_{14}(t,i)$ as \textbf{Crash} ($1$) if $\le -0.20$, \textbf{Spike} ($2$) if $\ge +0.20$, and \textbf{Stable} ($0$) otherwise.
+
+To prevent temporal leakage, we enforce a chronological $56\%/21\%/22\%$ split separated by a $7$-day embargo equal to the prediction horizon, yielding $101$ training, $25$ validation, and $17$ held-out test windows ($6{,}233$ valid test targets: $66.45\%$ Stable, $10.64\%$ Crash, $22.91\%$ Spike vs.\ $54.60\% / 27.79\% / 17.61\%$ on Train).
+
+\subsection{Literature-Grounded Payoff and Congestion Model}
+\label{sec:payoff_model}
+
+\input{tables/tab_parameter_provenance}
+
+Every economic constant in our router and simulator traces directly to primary Indian agricultural economics studies or statutory schedules (Table~\ref{tab:parameter_provenance}). Consider $O \ge 1$ production origins with daily harvest supplies $V_o > 0$ dispatching across $M \ge 1$ candidate mandis with baseline handling capacities $C_j > 0$, expected pre-congestion prices $\hat{P}_{0,j} > 0$, and exogenous rogue-herder background volume $b_j \ge 0$. Under an origin-destination tonnage matrix $X \in \mathbb{R}_{\ge 0}^{O \times M}$, total arriving tonnage at mandi $j$ is $y_j(X) = b_j + \sum_{o=1}^O X_{oj}$.
+
+\paragraph{Inverse Demand and Elasticity Audit.} Once arriving tonnage exceeds baseline capacity $C_j$, clearing prices decay along a continuous piecewise-exponential inverse demand curve:
+\begin{equation}
+    P_j(y_j) = \hat{P}_{0,j} \exp\!\left(-\gamma \max\!\left(0,\, \frac{y_j}{C_j} - 1\right)\right),
+    \label{eq:inverse_demand}
+\end{equation}
+with default congestion sensitivity $\gamma = 0.721$. We highlight an important econometric distinction audited against our reference literature: in the RBI TOP Working Paper~\cite{roy2024top} (Table~6, p.~38), $-0.721^{**}$ ($p < 0.05$) represents the long-run $\mathrm{ARDL}(2,2,0,0)$ \emph{inverse price flexibility} $\partial \ln \mathrm{CPI} / \partial \ln \mathrm{AVU}$ with respect to the availability-to-usage ratio, rather than a consumer quantity demand elasticity $\varepsilon_d$ ($-0.515$ FCDS / $-0.917$ QUAIDS reported by Kumar et al.~\cite{kumar2011estimation} and Motkuri~\cite{motkuri2020vegetable}). Because the right-derivative of~\eqref{eq:inverse_demand} at capacity saturation satisfies $\partial \ln P_j / \partial \ln(y_j/C_j)\big|_{1^+} = -\gamma = -0.721$, our model matches RBI's empirical flexibility locally while allowing us to sweep $\gamma \in [0.40, 1.20]$ in \S\ref{sec:rq4}.
+
+\paragraph{Perishability, Freight, and Statutory APMC Fees.} Trucks hauling produce along corridor $(o, j)$ at $\bar{v} = 40$\,km/h experience an effective distance $d_{oj}^{\text{eff}} = d_{oj} / \max(0.05, R_{\text{access},j})$, which scales physical impedance during flood or strike road disruptions ($R_{\text{access},j} \in [0, 1]$). Saleable weight decays linearly with transit time as $s_{oj} = \mathrm{clip}(1 - \frac{d_{oj}^{\text{eff}}}{\bar{v}}\delta, 0, 1)$ using the NABCONS market-level spoilage baseline $\delta = 0.001$/hr~\cite{nabcons2022postharvest}. Per-tonne freight cost $\tau_{oj}$ combines RBI's empirical loading charge ($\text{INR }500$/load) with diesel-pegged haulage ($D = \text{INR }90$/L at $15$\,km/L default, or $4$\,km/L for heavy interstate freight stress), while state-specific statutory APMC fees $f \in [1.5\%, 8.5\%]$ yield the net revenue retention multiplier $m_{oj} = s_{oj}(1 - f)$.
+
+\subsection{Multi-Origin Wardrop Variational Inequality}
+\label{sec:vi_prelim}
+
+Let $\mathcal{K} = \prod_{o=1}^O \{x_o \in \mathbb{R}_{\ge 0}^M : \sum_{j=1}^M x_{oj} = V_o\}$ denote the feasible multi-origin dispatch polytope, and let $r_j \ge 0$ be the closed-loop crash-risk penalty (\S\ref{sec:method_routing}). The corridor unit cost operator---the negative net realized payoff per tonne---is $F_{oj}(X) = \tau_{oj} + r_j - m_{oj} P_j(y_j(X))$. By Wardrop's First Principle~\cite{wardrop1952theoretical}, a dispatch plan $X^* \in \mathcal{K}$ is a \emph{Multi-Origin Wardrop User Equilibrium} (no farmer at any origin can strictly raise net payoff by switching markets) if and only if $X^*$ solves the Variational Inequality (VI):
+\begin{equation}
+\begin{aligned}
+    \langle F(X^*), X - X^* \rangle &= \sum_{o=1}^O \sum_{j=1}^M F_{oj}(X^*)(X_{oj} - X_{oj}^*) \\
+    &\ge 0 \qquad \forall X \in \mathcal{K}.
+\end{aligned}
+\label{eq:vi_def}
+\end{equation}
+We quantify regional market integration using the Price Dispersion Index $\mathrm{PDI} = \sigma(P_1, \dots, P_M) / \mu(P_1, \dots, P_M)$, i.e., the coefficient of variation of clearing prices across candidate mandis.

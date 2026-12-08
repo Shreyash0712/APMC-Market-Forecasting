@@ -1,0 +1,86 @@
+% File: docs/paper/sections/05_experiments.tex
+% Role: Section 5 (Experiments RQ1-RQ4) of the Manuscript
+% Description: Rich, readable empirical evaluation across RQ1-RQ4 with figures and
+% tables positioned adjacent to their discussion.
+% Dependencies: docs/paper/tables/tab_*.tex, ../visuals/08..12*.png
+
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate the integrated pipeline across four research questions using deterministic, reproducible benchmark scripts (\texttt{benchmark\_forecasting\_baselines.py}, \texttt{benchmark\_phase6b.py}, \texttt{benchmark\_phase6c.py}, and \texttt{run\_all\_benchmarks.py}). Throughout all real-data experiments, model weights, normalization statistics, calibration parameters, and empirical regime shifts are frozen prior to evaluating the held-out embargoed test slice.
+
+\subsection{RQ1: Forecasting Baselines, Calibration, and Spatial Attribution}
+\label{sec:rq1}
+
+\input{tables/tab_forecasting_baselines}
+
+\paragraph{Tie-Safe Evaluation Protocol.} When evaluating imbalanced price crashes ($10.64\%$ prevalence) and spikes ($22.91\%$), standard trapezoidal integration (\texttt{auc(recall, precision)}) linearly interpolates tied scores to $(0, 1)$, artificially inflating constant prior baselines to $0.5532$ Crash and $0.6146$ Spike. To avoid this artifact, Table~\ref{tab:forecasting_baselines} and Figure~\ref{fig:fig08}A report step-function \texttt{average\_precision\_score} (AP) alongside proper probability calibration metrics---Expected Calibration Error (ECE), one-vs-rest Crash ECE, multiclass Brier Score, and Negative Log-Likelihood (NLL)---across all $N = 6{,}233$ valid held-out targets.
+
+\paragraph{Neural, Tabular, and Classical Comparisons.} As shown in Table~\ref{tab:forecasting_baselines} and Figure~\ref{fig:fig08}A, \texttt{ST\_GNN v2} outperforms every competing neural and spatial-tabular architecture. Adding \texttt{GATv2Conv} over the identical \texttt{Causal TCN (No-Graph)} backbone lifts held-out Crash AP by $+0.0443$ ($0.2229 \to 0.2672$) and Spike AP by $+0.0257$ ($0.4170 \to 0.4427$, the highest Spike AP across all ten models). It also surpasses \texttt{GCN + Causal TCN}~\cite{kipf2017semi} ($0.2444 / 0.4343$), \texttt{GraphSAGE + Causal TCN}~\cite{hamilton2017inductive} ($0.2433 / 0.4114$), and histogram-based GBDTs using 104 local and spatial neighbor lags ($0.1792 / 0.3522$). Adding spatial neighbor columns directly into tabular GBDT actually degrades Crash AP ($0.2857 \to 0.1792$) due to high-dimensional overfitting across sparse daily arrivals, whereas \texttt{GATv2}'s attention weights filter noisy neighbors adaptively.
+
+\paragraph{Emergent vs.\ Ongoing Regime Stratification.} Stratifying test targets by whether the market is currently Stable or already experiencing an extreme swing at day $t$ reveals a sharp functional complementarity (Figure~\ref{fig:fig08}B). On \textbf{Emergent Spikes} ($n = 5{,}007$ markets currently Stable at day $t$), \texttt{ST\_GNN v2} leads all models at $0.3165$ AP versus $0.2578$ for \texttt{7-Day Seasonal Naive} ($+0.0587$ gain), demonstrating that spatial neighbor momentum provides early warning before a local price breakout appears. Conversely, \texttt{7-Day Seasonal Naive} achieves the strongest overall Crash AP ($0.3863$ vs.\ $0.2672$) and Macro-F1 ($0.5380$ vs.\ $0.4749$). Figure~\ref{fig:fig08}B traces this advantage to \textbf{Ongoing Extreme regimes} ($n = 1{,}226$, $0.6270$ vs.\ $0.5415$ Crash AP), where prices at day $t$ are already $\ge 20\%$ below $\mathrm{SMA}_{14}$ and explicit local percentage deviations capture persistence more directly than globally normalized $\log(1+P)$ channels.
+
+\paragraph{Why Post-Hoc Calibration Unlocks Bayesian Gating.} Because \texttt{ST\_GNN v2} was trained with $1.25\times$ Crash upweighting on a slice with $27.79\%$ Crashes, its raw Crash probabilities exhibit severe overconfidence on the $10.64\%$-Crash test horizon ($\mathrm{Crash\ ECE} = 0.2448$). Scalar temperature scaling ($T=1.224$) leaves this intercept shift unresolved ($\mathrm{Crash\ ECE} = 0.2458$; Figure~\ref{fig:fig08}C). Fitting Temperature + Class-Bias calibration ($T=2.060$, $\mathbf{b} = [0.0, -1.506, -0.854]$) strictly on the validation slice reduces overall ECE by $66.6\%$ ($0.1396 \to 0.0466$), Crash ECE by $80.1\%$ ($0.2448 \to 0.0487$), and Brier score by $19.6\%$ ($0.5841 \to 0.4697$), while preserving ranking AP ($0.2686$ Crash, $0.4391$ Spike). Although discrete argmax Macro-F1 drops ($0.4749 \to 0.2662$) because subtracting $\mathbf{b}$ shifts hard argmax toward the $66.45\%$ Stable majority, downstream expected-payoff routing and \texttt{BayesianExogenousGate} operate on continuous probabilities rather than hard labels: calibration boosts moderate-disruption override sensitivity from $0.8086$ to $0.9997$ and eliminates uncalibrated bumper-glut Crash inflation ($0.8544 \to 0.6326$).
+
+\input{tables/tab_spatial_ablation}
+
+\paragraph{Diagnosing Spatial Attribution and Moderate Fidelity.} Grouping test nodes into tertiles by spatial coupling strength $\sum_{j\neq i} W_{ij}$ (Table~\ref{tab:spatial_ablation}, Figure~\ref{fig:fig08}D) shows consistent $+0.0401$ to $+0.0477$ Crash AP gains and monotonically increasing Spike AP gains ($+0.0079 \to +0.0162 \to +0.0424$) from \texttt{GATv2Conv}. On $45$ state-diverse active test nodes, combined $\mathrm{Fidelity}^+ = +0.0977$ ($\mathrm{Fidelity}^- = 0.0272$) decomposes into $+0.0830$ ($85.0\%$) from temporal-lag masking and $+0.0012$ from removing all non-self neighbor edges (rising to $+0.0182$ in High Coupling clusters). This explains why single-node perturbation benchmarks (\texttt{test\_fidelity.py}) classify comprehensiveness as moderate ($\mathrm{Fidelity}^+ = +0.1566$, $\mathrm{Fidelity}^- = 0.0459$): top-3 neighbors carry roughly $39.6\%$ of incoming attention across $16$-edge neighborhoods, and the residual temporal skip connection anchors per-node confidence even though graph attention drives out-of-sample generalization.
+
+\subsection{RQ2: Closed-Loop Coupling, Herding Collapse, and Misspecification}
+\label{sec:rq2}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.78\textwidth]{09_equilibrium_herding_poa.png}
+    \caption{Phase 6B Closed-Loop Coupling and Price of Anarchy: (A) $68$ held-out real Tomato dispatch episodes, (B) Pairwise FW vs.\ open-loop $2/(k+2)$ FW convergence, (C) Wardrop UE vs.\ Centralized Social Optimum Price of Anarchy across load factors $\rho$, and (D) $1{,}000$-farmer Mesa ABM policy comparison.}
+    \label{fig:fig09}
+\end{figure*}
+
+\input{tables/tab_closed_loop_poa}
+
+\paragraph{Closed-Loop Real Dispatch and Flood-Gate Coupling.} We evaluate closed-loop dispatch across $68$ embargoed held-out Tomato state-day episodes spanning Maharashtra, Karnataka, Gujarat, and Uttar Pradesh (Table~\ref{tab:closed_loop_poa}, Figure~\ref{fig:fig09}A). Using training-split empirical regime shifts $\boldsymbol{\Delta}_{\text{train}} = (-0.0141, -0.3136, +0.4400)$, \texttt{Calibrated ST-GNN + PFW} achieves $\text{INR }13{,}822.53$/t ($\mathrm{PDI}=0.1781$), outperforming uninformed Static PFW by $+\text{INR }122.40$/t, avoiding the spatial volatility spike induced by uncalibrated logits ($\mathrm{PDI}=0.2015$), and outperforming greedy \texttt{Herding (Max SMA)} ($-\text{INR }1{,}053.24$/t) by $+\text{INR }14{,}875.77$/t. In a controlled flood-shock coupling test ($S=0.85, R=0.25$), \texttt{BayesianExogenousGate} flips Nashik's posterior from $[0.5554, 0.2678, 0.1768]$ to $[0.0449, 0.0013, 0.9538]$, raising its expected baseline price from $\text{INR }21{,}691.40$ to $\text{INR }31{,}209.89$/t and shifting $53.2\%$ of compliant tonnage away from overloaded terminals.
+
+\paragraph{Optimization Convergence and Price of Anarchy.} On congested single-origin dispatch ($V = 1{,}200$\,t against $1{,}000$\,t capacity), Pairwise Frank--Wolfe converges to a $0.0011$\,INR/t duality gap in just $10$ iterations ($0.72$\,ms), whereas open-loop $2/(k+2)$ Frank--Wolfe oscillates across the exponential demand boundary and stalls at $811.92$\,INR/t after $25$ iterations and $120.82$\,INR/t after $200$ iterations (Figure~\ref{fig:fig09}B). Comparing Wardrop User Equilibrium against the Centralized Social Optimum across load factors $\rho \in [0.6, 1.8]$ (Table~\ref{tab:closed_loop_poa}, Figure~\ref{fig:fig09}C) yields a Price of Anarchy $\mathrm{PoA} \in [1.0816, 1.3249]$ ($7.55\%\text{--}24.52\%$ welfare gap). Intuitively, a benevolent social planner throttles arrivals into premium mandis to preserve higher clearing prices ($\mathrm{PDI}_{\text{SO}} = 0.3472\text{--}0.5673$), whereas decentralized Wardrop equilibrium equalizes net marginal returns across active hubs ($\mathrm{PDI}_{\text{UE}} = 0.0299\text{--}0.3067$).
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.78\textwidth]{10_misspecification_mesa_trajectories.png}
+    \caption{Non-Circular Mesa ABM 30-day trajectories ($5$ seeds $\times$ $1{,}000$ farmers, $\pm 1\sigma$ bands) comparing Oracle ($0\%$ noise) against Severe Misspecification ($\pm 25\%$ capacity shocks, heterogeneous noisy elasticities, $\pm 15\%$ price shocks, $\pm 12\%$ observation noise).}
+    \label{fig:fig10}
+\end{figure*}
+
+\input{tables/tab_mesa_misspecification}
+
+\paragraph{Performative Herding Collapse and Non-Circular Robustness.} To test macro-level feedback across $5$ seeds $\times$ $30$ days $\times$ $1{,}000$ farmers in a regional surplus catchment ($10\%/25\%/65\%$ local shares across Markets A/B/C; ${\sim}3{,}000$\,t daily harvest vs.\ $2{,}200$\,t capacity), Figure~\ref{fig:fig09}D, Figure~\ref{fig:fig10}, and Table~\ref{tab:mesa_misspecification} compare all policies under escalating simulator--planner misspecification. Under zero mismatch (Oracle), broadcasting uncoordinated prices via \texttt{HerdingApp} ($\text{INR }14{,}846$/day) or cobweb \texttt{Baseline} ($\text{INR }8{,}912$/day) destroys $-23.9\%$ to $-54.3\%$ of \texttt{StatusQuo} profit ($\text{INR }19{,}510$/day), empirically confirming the Performative Prediction thesis. Conversely, \texttt{Wardrop UE} increases daily farmer profit by $+67.22\%$ ($\text{INR }32{,}624$/day) and cuts PDI by $-85.07\%$ ($0.7142 \to 0.1066$). Crucially, these gains survive \textbf{Severe Misspecification} ($\pm 25\%$ daily capacity shocks, $\pm 0.20 / \pm 0.10$ elasticity noise, $\pm 15\%$ price shocks, $\pm 12\%$ observation noise): \texttt{Wardrop UE} still delivers $+65.43\%$ higher profit ($\text{INR }31{,}508$ vs.\ $19{,}046$/day) and $-65.42\%$ lower PDI ($0.2551$ vs.\ $0.7377$) than \texttt{StatusQuo}, and $+121.23\%$ higher profit than \texttt{HerdingApp} ($\text{INR }14{,}242$/day).
+
+\paragraph{Multi-Origin VI Verification.} On the $3 \times 4$ Maharashtra corridor (Nashik $1{,}200$\,t, Sangli $900$\,t, Satara $600$\,t $\to$ Pune, Vashi, Kolhapur, Solapur), upgrading to Gauss--Seidel origin-block PFW eliminates a 2-cycle oscillation ($250 \to 21$ iterations, $328.79 \to 20.99$\,ms, VI gap $4.09\times 10^{-4}$\,INR/t), neutralizing Vashi's $288.2\%$ overload down to $137.0\%$ ($+197.3\%$ price recovery) and collapsing regional PDI by $-78.71\%$ ($0.3637 \to 0.0774$). Across $30$ randomized multi-origin VI instances ($O \in \{2,3,5,8\}$, $M \in \{4,6,10\}$), mean VI gaps remain $0.00348$ ($\delta=0$, $\lambda_{\min}=0$, $84.83$\,ms), $0.26099$ ($\delta=0.001$, $\lambda_{\min}=-7.10\times 10^{-4}$, $90.40$\,ms), and $0.13756$\,INR/t ($\delta=0.003$, $\lambda_{\min}=-8.97\times 10^{-3}$, $122.66$\,ms), matching Theorem~\ref{thm:vi}'s spectral eigenvalue formula within $1.03\times 10^{-13}$.
+
+\subsection{RQ3: Adversarial Cartels, Exogenous Shocks, and Macro Stress}
+\label{sec:rq3}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.78\textwidth]{11_cartel_collusion_breakdown.png}
+    \caption{Theorem 2 Byzantine Cartel Breakdown Sweep ($10\%\text{--}60\%$ collusion) across a controlled 20-mandi network and a real 20-mandi Maharashtra subgraph from \texttt{market\_spatial\_graph\_v2.pt}, confirming exact $1.00$ TPR / $0.00\%$ contamination up to $\alpha_c \le 0.4834 < 0.50$ and sharp breakdown past $0.50$.}
+    \label{fig:fig11}
+\end{figure*}
+
+\input{tables/tab_collusion_and_latency}
+
+\paragraph{Byzantine Cartel Sweep ($10\%\text{--}60\%$).} To stress-test spatial price manipulation against Theorem~\ref{thm:byzantine}, we sweep the fraction of colluding mandis from $10\%$ ($2/20$) to $60\%$ ($12/20$) across both a controlled 20-mandi regional network and a real 20-mandi Maharashtra subgraph extracted from \texttt{market\_spatial\_graph\_v2.pt} ($\sigma_{\text{cons}}=180$\,km, $5$ random permutations per level). As shown in Table~\ref{tab:collusion_and_latency} and Figure~\ref{fig:fig11}, \texttt{CartelAnomalyDetector} achieves \textbf{exact $1.00$ TPR, $0.00$ FPR, and $0.00\%$ Pass-2 consensus MAPE} across every regime up to $50\%$ collusion ($\alpha_c \le 0.4834 < 0.50$). At $25\%$ collusion, neutralizing spoofed bait quotes shields $+\text{INR }7{,}914.70$/t in net realized farmer margin ($\text{INR }21{,}015.27$ defended vs.\ $13{,}100.57$ naive, where $96.24\%$ of naive volume fell into the trap). The moment $\alpha_c$ crosses $0.50$ at $55\%$ collusion ($\alpha_c \in [0.5332, 0.5360]$), TPR collapses abruptly to $0.00$ and Pass-2 consensus MAPE jumps to $38.24\%$, matching Theorem~\ref{thm:byzantine} exactly.
+
+\paragraph{Exogenous Flood Overrides and Diesel Bifurcation.} On verified exogenous disruption fixtures, catastrophic monsoon flood ($S=+0.85, R=0.30$) and statewide transporter strike ($S=+0.65, R=0.15$) inputs override an $85.0\%$ Crash prior to $95.7\%$ and $95.5\%$ Spike posteriors, while a bumper-crop signal ($S=-0.60, R=1.00$) reinforces Crash to $98.6\%$. In a 25-day severe flood Mesa simulation ($R_{\text{access}}=0.15$ on Market~A), dynamic corridor impedance scaling reroutes trucks to Markets~B and~C and preserves $+7.83\%$ higher daily farmer profit ($\text{INR }15{,}234.86$ vs.\ $14{,}128.50$). Under heavy-truck diesel sweeps ($4.0$\,km/L, $D \in [70, 150]$\,INR/L), standard harvests ($400$\,t $\le 500$\,t local capacity) undergo a sharp bifurcation at $D^* = \text{INR }110$/L ($105 \to 100$\,INR/L as $\delta$ rises from $0.0005$ to $0.0030$/hr), whereas surge harvests ($600$\,t) preserve a $6.0\%\text{--}15.2\%$ distant spillover safety valve to avoid local collapse.
+
+\subsection{RQ4: Compliance Dynamics, Prospect Theory, and Systems Latency}
+\label{sec:rq4}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.78\textwidth]{12_prospect_rbi_sensitivity_heatmaps.png}
+    \caption{Theorem 3 Behavioral and Economic Sensitivity Surfaces: (A--B) $(\lambda, q)$ terminal compliance and PDI heatmaps with analytical $q^*(\lambda)$ boundary ($38/38$ exact match); (C--D) $(\gamma, \delta)$ routing PDI / PoA and Mesa profit dominance across RBI and NABCONS parameter sweeps.}
+    \label{fig:fig12}
+\end{figure*}
+
+\paragraph{Compliance Spectrum and Prospect Theory Phase Boundary.} Across 25-day $800$-farmer Mesa simulations, raising routing compliance $\theta$ from $0\%$ (herding: $\mathrm{PDI}=0.7420$, $\text{INR }689.56$/day) to $35\%$ ($\mathrm{PDI}=0.5789$, $\text{INR }9{,}588.33$), $85\%$ explainable-AI trust ($\mathrm{PDI}=0.1883$, $\text{INR }17{,}785.28$, $-74.6\%$ volatility), and $100\%$ equilibrium ($\mathrm{PDI}=0.1466$, $\text{INR }17{,}724.18$, $-80.24\%$ volatility) confirms smooth market stabilization as adoption grows. To test dynamic trust collapse, we cross loss aversion $\lambda \in [1.0, 3.0]$ with forecast precision $q \in [0.25, 0.80]$ ($200$ agents $\times$ $35$ days $\times$ $3$ seeds, empirical normalized gain $g=0.517$ and loss $\ell=0.421$). Outside the $|q - q^*(\lambda)| < 0.03$ separatrix band, Theorem~\ref{thm:prospect}'s analytical threshold~\eqref{eq:q_star} achieves \textbf{$38/38$ ($100.0\%$) regime agreement} (Figure~\ref{fig:fig12}A--B): at canonical $\lambda = 2.25$ ($q^* = 0.653$), farmers abandon routing ($\theta_T \in [0.17, 0.18]$) whenever $q \le 0.55$, hover near the separatrix at $q=0.65$ ($0.35$), and sustain stable high adherence ($0.65\text{--}0.92$) only when precision reaches $q \ge 0.72$.
+
+\paragraph{RBI / NABCONS Sensitivity and Interactive Latency Budget.} Sweeping $\gamma \in [0.40, 1.20]$ and $\delta \in [0.0005, 0.003]$/hr across $36$ routing grid points (Figure~\ref{fig:fig12}C--D) shows that steeper congestion sensitivity monotonically compresses equilibrium PDI ($0.184 \to 0.058$) while expanding Price of Anarchy ($1.174 \to 1.390$), and \texttt{Wardrop UE} dominates \texttt{StatusQuo} ($+73.5\%$ to $+88.4\%$) and \texttt{HerdingApp} ($+39.5\%$ to $+694.2\%$) across every corner and midpoint Mesa regime. Finally, compiling \texttt{ST\_GNN v2} to \texttt{st\_gnn\_v2.onnx} achieves $7.2\times 10^{-7}$ max $B=1$ logit discrepancy, $0/1{,}054$ prediction mismatch ($0.00\%$), and $5.96\times 10^{-8}$ $B=2$ equivariance. As summarized in Table~\ref{tab:collusion_and_latency}, all components---PyTorch CPU inference ($38.06$\,ms), tuned ONNX CPU ($125.77$\,ms), single-origin PFW ($0.72\text{--}15.83$\,ms), and $3\times 4$ Multi-Origin VI ($20.99$\,ms)---operate comfortably inside our $150\text{--}200$\,ms interactive decision budget.

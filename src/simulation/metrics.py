@@ -29,3 +29,10 @@ def compute_avg_farmer_profit(model) -> float:
     if len(model.agents) == 0:
         return 0.0
     return float(np.mean([a.daily_profit for a in model.agents]))
+
+
+def compute_total_welfare(model) -> float:
+    """Computes total daily net welfare (INR) summed across all simulated FarmerAgents."""
+    if len(model.agents) == 0:
+        return 0.0
+    return float(np.sum([a.daily_profit for a in model.agents]))

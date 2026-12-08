@@ -1,0 +1,47 @@
+% File: docs/paper/tables/tab_closed_loop_poa.tex
+% Role: Modular LaTeX Table 4 (Closed-Loop Dispatch & Price of Anarchy)
+% Description: Two-column side-by-side booktabs version of Table 4 from
+% docs/tables/phase6_latex_tables.tex with resizebox width guarantees (0pt overflow).
+% Dependencies: booktabs, graphicx
+
+\begin{table*}[t]
+\centering
+\caption{Closed-Loop Real Tomato Dispatch ($68$ held-out episodes) and Congestion Load Price of Anarchy.}
+\label{tab:closed_loop_poa}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Real-Data Policy} & \textbf{Profit} & \textbf{Crash} & \textbf{Spike} & \textbf{PDI} \\
+ & \textbf{(INR/t)} & \textbf{Exp.} & \textbf{Cap.} & \\
+\midrule
+Herding (Max SMA) & -1,053.24 & 16.18\% & 27.94\% & 0.4299 \\
+Static PFW (Uninformed) & 13,700.13 & 10.28\% & 14.44\% & 0.1718 \\
+Uncalibrated ST-GNN+PFW & 13,785.23 & 9.78\% & 14.84\% & 0.2015 \\
+\textbf{Calibrated ST-GNN+PFW} & 13,822.53 & 10.14\% & 14.64\% & 0.1781 \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Load $\rho$ (Vol)} & \textbf{$W_{\text{UE}}$} & \textbf{$W_{\text{SO}}$} & \textbf{PoA} & \textbf{Gap (PDI UE/SO)} \\
+\midrule
+0.6 (600t) & 11.96M & 13.00M & 1.0872 & 8.0\% (0.307/0.374) \\
+0.8 (800t) & 11.70M & 15.50M & 1.3249 & 24.5\% (0.196/0.374) \\
+1.0 (1000t) & 13.95M & 17.63M & 1.2645 & 20.9\% (0.184/0.374) \\
+1.2 (1200t) & 15.64M & 18.18M & 1.1618 & 13.9\% (0.159/0.347) \\
+1.5 (1500t) & 14.55M & 18.04M & 1.2397 & 19.3\% (0.045/0.433) \\
+1.8 (1800t) & 15.97M & 17.27M & 1.0816 & 7.5\% (0.030/0.567) \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}
+\end{table*}

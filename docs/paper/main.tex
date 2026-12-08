@@ -1,0 +1,71 @@
+% File: docs/paper/main.tex
+% Role: Master Phase 6E LaTeX Manuscript Entry Point
+% Description: Submission-style two-column academic manuscript integrating Abstract,
+% Sections 1-6, camera-ready booktabs tables (tables/tab_*.tex), 300-DPI figures
+% (../visuals/*.png / visuals/*.png), and verified bibliography (references.bib).
+% Dependencies: pdflatex/xelatex + bibtex, amsmath, amssymb, amsthm, booktabs,
+% tabularx, array, dblfloatfix, graphicx, xcolor, natbib, hyperref.
+
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in,columnsep=0.24in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{dblfloatfix}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=teal!70!black,
+    urlcolor=blue!70!black
+}
+
+\graphicspath{{../visuals/}{visuals/}}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Closing the Loop from Spatial Forecasting to Equilibrium Routing:\\Mitigating Herding-Induced Price Crashes in Perishable Agricultural Markets}}
+
+\author{
+  Shreyash Arvindbhai Swami
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/00_abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_preliminaries}
+\input{sections/03_methodology}
+\input{sections/04_theoretical_analysis}
+\input{sections/05_experiments}
+\input{sections/06_deployment_ethics}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

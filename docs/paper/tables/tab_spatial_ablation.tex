@@ -1,0 +1,24 @@
+% File: docs/paper/tables/tab_spatial_ablation.tex
+% Role: Modular LaTeX Table 3 (Spatial Coupling Tertile Ablation & Decomposed Fidelity+)
+% Description: Exact split of Table 3 from docs/tables/phase6_latex_tables.tex
+% (generated from data/processed/phase6a/phase6a_benchmark_results.json).
+% Dependencies: booktabs
+
+\begin{table*}[t]
+\centering
+\caption{Spatial Ablation (\texttt{Causal TCN} $\rightarrow$ \texttt{ST\_GNN v2}) and Decomposed Fidelity+ by Coupling Tertile ($\sum_{j\neq i} W_{ij}$).}
+\label{tab:spatial_ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Coupling Tertile} & \textbf{Valid (Crashes)} & \textbf{Crash AP ($\Delta$)} & \textbf{Spike AP ($\Delta$)} & \textbf{Temp.\ Fid+} & \textbf{All-Nbr Fid+} \\
+\midrule
+Low ($\le 11.34$) & 2,091 (250) & 0.2659 $\rightarrow$ 0.3060 (\textbf{+0.0401}) & 0.3642 $\rightarrow$ 0.3721 (\textbf{+0.0079}) & +0.0752 & -0.0092 \\
+Medium ($11.34\text{--}13.25$) & 2,066 (152) & 0.1963 $\rightarrow$ 0.2440 (\textbf{+0.0477}) & 0.5450 $\rightarrow$ 0.5612 (\textbf{+0.0162}) & +0.1332 & -0.0055 \\
+High ($> 13.25$) & 2,076 (261) & 0.2112 $\rightarrow$ 0.2543 (\textbf{+0.0431}) & 0.3005 $\rightarrow$ 0.3428 (\textbf{+0.0424}) & +0.0405 & +0.0182 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

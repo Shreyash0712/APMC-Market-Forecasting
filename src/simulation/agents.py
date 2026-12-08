@@ -1,10 +1,12 @@
 """
 File: src/simulation/agents.py
 Role: Agent-Based Modeling
-Description: Defines the synthetic FarmerAgent using Mesa 3.x. In Baseline mode, agents
-exhibit uncoordinated herding toward yesterday's highest nominal price. In Intervention
-mode, agents combine adherence compliance (theta) with Wardrop Equilibrium probabilities
-modulated by Kahneman-Tversky Prospect Theory loss aversion (lambda=2.25).
+Description: Defines the synthetic FarmerAgent using Mesa 3.x. Supports:
+  - Baseline: uncoordinated herding toward yesterday's highest clearing price (cobweb).
+  - StatusQuo: 100% local dispatch to each farmer's assigned home_mandi.
+  - HerdingApp: naive greedy price-chaser chasing highest predicted/observed price.
+  - Intervention / StandardFW / SocialOptimum: compliance-weighted routing modulated
+    by Kahneman-Tversky Prospect Theory loss aversion (lambda=2.25).
 Dependencies: mesa, numpy
 """
 
@@ -15,11 +17,18 @@ from mesa import Agent
 class FarmerAgent(Agent):
     """An autonomous synthetic farmer deciding daily where to dispatch their harvest."""
 
-    def __init__(self, model, volume_tonnes: float, loss_aversion_factor: float = 2.25):
+    def __init__(
+        self,
+        model,
+        volume_tonnes: float,
+        loss_aversion_factor: float = 2.25,
+        home_mandi: str | None = None,
+    ):
         super().__init__(model)
         self.volume_tonnes = float(volume_tonnes)
         # Kahneman & Tversky Prospect Theory loss aversion parameter (lambda ~= 2.25)
         self.loss_aversion_factor = float(loss_aversion_factor)
+        self.home_mandi = home_mandi
         self.chosen_mandi = None
         self.daily_profit = 0.0
 
@@ -53,13 +62,44 @@ class FarmerAgent(Agent):
                 self.model.mandi_states.keys(),
                 key=lambda k: self.model.mandi_states[k]["current_price"],
             )
-        elif self.model.sim_scenario == "Intervention":
-            # Non-compliant rogue herders ignore advisory and chase highest raw price
-            if self.model.rng.random() >= self.model.compliance_rate:
+        elif self.model.sim_scenario == "StatusQuo":
+            # Uncoordinated Status Quo: 100% local mandi dispatch
+            if self.home_mandi and self.home_mandi in self.model.mandi_states:
+                self.chosen_mandi = self.home_mandi
+            else:
+                self.chosen_mandi = min(
+                    self.model.mandi_states.keys(),
+                    key=lambda k: self.model.mandi_states[k]["distance_km"],
+                )
+        elif self.model.sim_scenario == "HerdingApp":
+            # Naive Greedy Price-Chaser: chases highest broadcasted/observed pre-congestion price
+            obs_prices = getattr(self.model, "current_observed_prices", None)
+            if obs_prices:
+                self.chosen_mandi = max(obs_prices.keys(), key=lambda k: obs_prices[k])
+            else:
                 self.chosen_mandi = max(
                     self.model.mandi_states.keys(),
-                    key=lambda k: self.model.mandi_states[k]["current_price"],
+                    key=lambda k: self.model.mandi_states[k]["baseline_price"],
                 )
+        elif self.model.sim_scenario in ("Intervention", "StandardFW", "SocialOptimum"):
+            # Non-compliant farmers revert to local home_mandi under dynamic-trust abandonment,
+            # or chase highest raw price under classic rogue-herding mode.
+            if self.model.rng.random() >= self.model.compliance_rate:
+                if (
+                    getattr(self.model, "dynamic_trust_config", None) is not None
+                    and self.home_mandi
+                    and self.home_mandi in self.model.mandi_states
+                ):
+                    self.chosen_mandi = self.home_mandi
+                else:
+                    obs_prices = getattr(self.model, "current_observed_prices", None)
+                    if obs_prices and self.model.misspecification is not None:
+                        self.chosen_mandi = max(obs_prices.keys(), key=lambda k: obs_prices[k])
+                    else:
+                        self.chosen_mandi = max(
+                            self.model.mandi_states.keys(),
+                            key=lambda k: self.model.mandi_states[k]["current_price"],
+                        )
             else:
                 routing_vector = self.model.current_routing_recommendation
                 if not routing_vector:

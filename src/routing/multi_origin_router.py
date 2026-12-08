@@ -15,11 +15,18 @@ from src.routing.router import GameTheoreticRouter
 
 
 class MultiOriginRouter(GameTheoreticRouter):
-    def __init__(self, state="DEFAULT", enable_adversarial_defense=False, divergence_threshold=0.35):
+    def __init__(
+        self,
+        state="DEFAULT",
+        enable_adversarial_defense=False,
+        divergence_threshold=0.35,
+        forecast_coupler=None,
+    ):
         super().__init__(
             state=state,
             enable_adversarial_defense=enable_adversarial_defense,
             divergence_threshold=divergence_threshold,
+            forecast_coupler=forecast_coupler,
         )
 
     def route_multiple_origins(
@@ -33,6 +40,10 @@ class MultiOriginRouter(GameTheoreticRouter):
         elasticity=None,
         diesel_price=None,
         truck_mileage=None,
+        forecast_logits=None,
+        forecast_probs=None,
+        use_calibration=True,
+        spoilage_rate=None,
     ):
         """Calculates joint Wardrop User Equilibrium across multiple origin hubs."""
         if not origins or not destinations:
@@ -55,6 +66,22 @@ class MultiOriginRouter(GameTheoreticRouter):
         if self.enable_adversarial_defense and spatial_weights is not None:
             defense = self.detector.evaluate_spatial_consensus(raw_dest_prices, spatial_weights)
             dest_prices = defense["sanitized_prices"]
+
+        # Optional Closed-Loop ST-GNN + Bayesian Exogenous Gate coupling
+        risk_penalties = None
+        self.last_coupling_output = None
+        if forecast_logits is not None or forecast_probs is not None:
+            coupled = self.forecast_coupler.couple(
+                reference_prices=dest_prices,
+                mandi_names=dest_names,
+                forecast_logits=forecast_logits,
+                forecast_probs=forecast_probs,
+                disruptions=disruptions,
+                use_calibration=use_calibration,
+            )
+            dest_prices = coupled.expected_base_prices
+            risk_penalties = coupled.risk_penalties
+            self.last_coupling_output = coupled
 
         # Exogenous disruption impedance scaling
         if disruptions:
@@ -83,6 +110,8 @@ class MultiOriginRouter(GameTheoreticRouter):
             diesel_price=diesel_price,
             truck_mileage=truck_mileage,
             background_volumes=background_volumes,
+            risk_penalties=risk_penalties,
+            spoilage_rate=spoilage_rate,
         )
 
         # Format normalized per-origin recommendations

@@ -8,6 +8,7 @@ haulage, and ad-valorem APMC taxes.
 Dependencies: numpy, src.routing.payoff_functions
 """
 
+import time
 import numpy as np
 from src.routing.payoff_functions import (
     calculate_transport_cost,
@@ -28,11 +29,15 @@ def compute_multi_origin_wardrop_equilibrium(
     diesel_price=None,
     truck_mileage=None,
     background_volumes=None,
+    risk_penalties=None,
+    spoilage_rate=None,
+    return_diagnostics=False,
 ):
     """
     Computes joint multi-origin Wardrop User Equilibrium using Pairwise Frank-Wolfe
     with 1D directional-VI bisection line search.
     """
+    t0 = time.perf_counter()
     origin_vols = np.asarray(origin_volumes, dtype=np.float64)
     dest_prices = np.asarray(destination_base_prices, dtype=np.float64)
     dest_caps = np.maximum(1e-3, np.asarray(destination_capacities, dtype=np.float64))
@@ -50,8 +55,13 @@ def compute_multi_origin_wardrop_equilibrium(
         if background_volumes is None
         else np.maximum(0.0, np.asarray(background_volumes, dtype=np.float64))
     )
+    risk = (
+        np.zeros(num_destinations, dtype=np.float64)
+        if risk_penalties is None
+        else np.maximum(0.0, np.asarray(risk_penalties, dtype=np.float64))
+    )
 
-    spoilage_factors = compute_spoilage_factor(dist_matrix)
+    spoilage_factors = compute_spoilage_factor(dist_matrix, spoilage_rate=spoilage_rate)
     transport_costs = calculate_transport_cost(
         dist_matrix, volume_tonnes=1.0, diesel_price=diesel_price, truck_mileage=truck_mileage
     )
@@ -62,53 +72,112 @@ def compute_multi_origin_wardrop_equilibrium(
     scale_tol = tol * total_vol
     row_idx = np.arange(num_origins)
 
-    k = 0
+    iters_run = 0
+    gap_history = []
+    best_X = X.copy()
+    best_gap = float("inf")
+
     for k in range(max_iter):
         y = bg + np.sum(X, axis=0)
         current_prices = inverse_demand_vectorized(dest_prices, y, dest_caps, elasticity=elasticity_gamma)
-        grad_cost = transport_costs - (net_mult * current_prices[None, :])
+        grad_cost = transport_costs + risk[None, :] - (net_mult * current_prices[None, :])
 
         best_dests = np.argmin(grad_cost, axis=1)
         S_fw = np.zeros_like(X)
         S_fw[row_idx, best_dests] = origin_vols
         duality_gap = float(np.sum(grad_cost * (X - S_fw)))
+        gap_per_tonne = duality_gap / total_vol
+        if gap_per_tonne < best_gap:
+            best_gap = gap_per_tonne
+            best_X = X.copy()
+        if return_diagnostics:
+            gap_history.append(gap_per_tonne)
         if duality_gap <= scale_tol:
+            iters_run = k + 1
             break
 
-        # Pairwise direction per origin: shift mass from worst active destination to best destination
-        D = np.zeros_like(X)
+        # Gauss-Seidel block-coordinate Pairwise FW per origin (monotone 1D root per origin block)
+        moved = False
         for o in range(num_origins):
+            y_cur = bg + np.sum(X, axis=0)
+            p_cur = inverse_demand_vectorized(dest_prices, y_cur, dest_caps, elasticity=elasticity_gamma)
+            gc_o = transport_costs[o] + risk - (net_mult[o] * p_cur)
+
+            best_d = int(np.argmin(gc_o))
             active = np.flatnonzero(X[o] > 1e-9)
             if len(active) == 0:
                 continue
-            away_d = int(active[np.argmax(grad_cost[o, active])])
-            best_d = int(best_dests[o])
-            if away_d != best_d:
-                mass = X[o, away_d]
-                D[o, best_d] += mass
-                D[o, away_d] -= mass
+            away_d = int(active[np.argmax(gc_o[active])])
+            if away_d == best_d:
+                continue
 
-        d_y = np.sum(D, axis=0)
-        if float(np.max(np.abs(d_y))) < 1e-12:
+            mass = float(X[o, away_d])
+            moved = True
+            yb_base = float(y_cur[best_d])
+            ya_base = float(y_cur[away_d])
+            cb = float(dest_caps[best_d])
+            ca = float(dest_caps[away_d])
+
+            def _origin_res(alpha: float) -> float:
+                yb = yb_base + alpha * mass
+                ya = ya_base - alpha * mass
+                ub = max(0.0, yb / cb - 1.0)
+                ua = max(0.0, ya / ca - 1.0)
+                pb = dest_prices[best_d] * (np.exp(-elasticity_gamma * ub) if ub > 0.0 else 1.0)
+                pa = dest_prices[away_d] * (np.exp(-elasticity_gamma * ua) if ua > 0.0 else 1.0)
+                cost_b = transport_costs[o, best_d] + risk[best_d] - net_mult[o, best_d] * pb
+                cost_a = transport_costs[o, away_d] + risk[away_d] - net_mult[o, away_d] * pa
+                return float(cost_b - cost_a)
+
+            if _origin_res(1.0) <= 0.0:
+                step = 1.0
+            else:
+                lo, hi = 0.0, 1.0
+                for _ in range(20):
+                    mid = 0.5 * (lo + hi)
+                    if _origin_res(mid) < 0.0:
+                        lo = mid
+                    else:
+                        hi = mid
+                step = 0.5 * (lo + hi)
+
+            X[o, best_d] += step * mass
+            X[o, away_d] -= step * mass
+
+        iters_run = k + 1
+        if not moved:
             break
 
-        def _res(alpha: float) -> float:
-            p = inverse_demand_vectorized(dest_prices, y + alpha * d_y, dest_caps, elasticity=elasticity_gamma)
-            gc = transport_costs - (net_mult * p[None, :])
-            return float(np.sum(gc * D))
+    X_out = np.maximum(0.0, best_X if best_gap < float("inf") else X)
+    if not return_diagnostics:
+        return X_out, iters_run
 
-        if _res(1.0) <= 0.0:
-            step = 1.0
-        else:
-            lo, hi = 0.0, 1.0
-            for _ in range(12):
-                mid = 0.5 * (lo + hi)
-                if _res(mid) < 0.0:
-                    lo = mid
-                else:
-                    hi = mid
-            step = 0.5 * (lo + hi)
+    y_final = bg + np.sum(X_out, axis=0)
+    p_final = inverse_demand_vectorized(dest_prices, y_final, dest_caps, elasticity=elasticity_gamma)
+    gc_final = transport_costs + risk[None, :] - (net_mult * p_final[None, :])
+    best_final = np.argmin(gc_final, axis=1)
+    S_final = np.zeros_like(X_out)
+    S_final[row_idx, best_final] = origin_vols
+    final_gap_per_tonne = float(np.sum(gc_final * (X_out - S_final))) / total_vol
 
-        X = X + step * D
+    # Analytical symmetric Jacobian min eigenvalue across congested destinations
+    min_sym_eig = 0.0
+    cv_per_dest = []
+    for j in range(num_destinations):
+        m_col = net_mult[:, j]
+        mean_m = float(np.mean(m_col))
+        cv = float(np.std(m_col) / max(1e-12, mean_m))
+        cv_per_dest.append(cv)
+        if y_final[j] > dest_caps[j]:
+            kappa_j = (elasticity_gamma / dest_caps[j]) * p_final[j]
+            eig_min_j = 0.5 * num_origins * kappa_j * mean_m * (1.0 - np.sqrt(1.0 + cv * cv))
+            if eig_min_j < min_sym_eig:
+                min_sym_eig = float(eig_min_j)
 
-    return np.maximum(0.0, X), k + 1
+    return X_out, iters_run, {
+        "final_vi_gap_per_tonne": final_gap_per_tonne,
+        "gap_history_per_tonne": gap_history,
+        "jacobian_min_sym_eig": min_sym_eig,
+        "spoilage_cv_per_dest": cv_per_dest,
+        "elapsed_ms": (time.perf_counter() - t0) * 1000.0,
+    }

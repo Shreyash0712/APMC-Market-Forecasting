@@ -1,0 +1,34 @@
+% File: docs/paper/sections/06_deployment_ethics.tex
+% Role: Section 6 (Deployment, Limitations, Ethics & Conclusion) of the Manuscript
+% Description: Covers operational deployment resilience, scope limitations (Phase 7
+% roadmap), ethical safeguards against strategic gaming, and concise conclusions.
+% Dependencies: docs/paper/references.bib
+
+\section{Deployment, Limitations, and Ethics}
+\label{sec:deployment}
+
+\subsection{Operational Deployment and Offline Resilience}
+\label{sec:deployment_ops}
+
+The deployed architecture persists canonical Agmarknet arrivals and PostGIS geometries inside PostgreSQL~15 / TimescaleDB with natural-key deduplication and statutory APMC fee tables, while maintaining full deterministic offline fallback whenever database or external API credentials are unavailable. Specifically, \texttt{advisory\_generator.py} sanitizes incoming news snippets against prompt-injection markers before Groq/Tavily synthesis and automatically reverts to an attribution-grounded deterministic template offline, eliminating external API failure modes for rural extension delivery. On CPU servers, PyTorch native inference ($38.06$\,ms) pairs with $0.72\text{--}20.99$\,ms Pairwise Frank--Wolfe routing to deliver end-to-end recommendations well below $70$\,ms, while \texttt{st\_gnn\_v2.onnx} ($125.77$\,ms tuned CPU) provides zero-loss cross-platform portability.
+
+\subsection{Limitations and Scope Boundaries}
+\label{sec:limitations}
+
+We state four explicit limitations that frame responsible interpretation and guide future multi-year expansion:
+\begin{enumerate}
+    \item \textbf{Single-Season, Single-Commodity Scope:} Although raw ingestion covers $481{,}123$ perishable records across crops, all neural forecasting, calibration, and closed-loop real-data dispatch evaluations are scoped to the contiguous $217$-day Tomato panel (October 27, 2025--May 31, 2026) and controlled \texttt{Mesa} stress scenarios. Multi-year Kharif/Rabi generalization across Tomato, Onion, and Potato, instrumental-variable elasticity estimation, and archival real-world shock replay remain deferred to future work.
+    \item \textbf{Agmarknet Reporting Latency and Sparsity:} Public mandi bulletins frequently lag by 1--3 days or omit holiday sessions. While \texttt{IGNORE\_INDEX} masking protects model training against missing-day artifacts, live operational dispatch depends on timely morning arrival feeds or trusted Farmer Producer Organization (FPO) telemetry.
+    \item \textbf{Ongoing Extreme Crash Recall Gap:} As established in \S\ref{sec:rq1}, \texttt{ST\_GNN v2} leads on overall Spike AP ($0.4427$) and Emergent Spikes ($0.3165$), whereas \texttt{7-Day Seasonal Naive} remains stronger on Ongoing Extreme Crashes ($0.6270$ vs.\ $0.5415$). Augmenting \texttt{ST\_GNN}'s $\log(1+P)$ channels with explicit local $(P_t - \mathrm{SMA}_{14})/\mathrm{SMA}_{14}$ deviation ratios is a direct architectural next step.
+    \item \textbf{Byzantine Majority Boundary:} Theorem~\ref{thm:byzantine} guarantees exact cartel sanitization whenever corrupted neighbor weight satisfies $\alpha_i \le 0.50$. In sparse border regions where a strict majority of neighboring terminals collude simultaneously, statutory price bounds or external telemetry must supplement spatial consensus.
+\end{enumerate}
+
+\subsection{Ethical Considerations and Strategic Gaming}
+\label{sec:ethics}
+
+\paragraph{Intermediary Gaming and Smallholder Equity.} Large commission agents or coordinated traders could attempt to exploit equilibrium routing either by spoofing posted auction quotes (neutralized up to $50\%$ neighbor weight under Theorem~\ref{thm:byzantine}) or by reverse-engineering broadcast recommendations to front-run diverted arrivals. Issuing randomized FPO-level batch allocations rather than publishing raw aggregate tonnage targets mitigates front-running risk. Moreover, mixed-strategy Wardrop recommendations must remain strictly \emph{advisory} and accessible through low-bandwidth vernacular channels (SMS, IVR, or FPO coordinators) so digitally underserved smallholders are not systematically left in congested local mandis while connected actors capture distant arbitrage margins.
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+
+Closing the loop between spatial price forecasting and congestion-aware equilibrium routing resolves the Performative Prediction paradox in perishable agricultural markets. Grounded in primary Indian econometric parameters, formal VI/Byzantine/behavioral guarantees, and non-circular agent-based validation, our framework converts fragile forecast broadcasts into stable, cartel-resilient dispatch strategies that protect smallholder margins without sacrificing interactive latency.

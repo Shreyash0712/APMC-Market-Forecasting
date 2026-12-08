@@ -17,6 +17,11 @@ All static figures are computed live from the underlying Mesa simulation, Pairwi
 | **`05_adversarial_cartel_defense.png`** | Dual-Panel Bar | `GameTheoreticRouter` + `CartelAnomalyDetector` | Two-pass defense flags `+70.2%` anomaly; shields Pune clearing at `INR 25,000/t` vs `-30.3%` crash. |
 | **`06_diesel_bifurcation_phase_transition.png`** / `.html` | Phase Diagram | `GameTheoreticRouter` sweep (`4.0 km/L`, $\gamma \in [0.40, 0.721, 1.20]$) | Identifies **$D^* = \text{INR } 110/\text{L}$** lock-in threshold and surge safety valve. |
 | **`07_spatial_mandi_network.png`** | 2D Graph Map | `ST_GNN` (`v2`) + `market_spatial_graph_v2.pt` | Plots 18 active Maharashtra hubs with real `GATv2Conv` attention weights and crash probabilities. |
+| **`08_forecasting_baselines_calibration.png`** | 4-Panel Paper Fig | `phase6a_benchmark_results.json` | 10-model PR-AUC benchmark, Emergent vs Ongoing regimes, `-80.1%` Crash ECE calibration, spatial tertiles. |
+| **`09_equilibrium_herding_poa.png`** | 4-Panel Paper Fig | `phase6b_benchmark_results.json` | Closed-loop dispatch (`68` episodes), PFW vs `2/(k+2)` FW, PoA (`1.08–1.32`), Mesa baseline comparison. |
+| **`10_misspecification_mesa_trajectories.png`** | 4-Panel Paper Fig | Live `APMCMesaModel` (`5` seeds $\times$ `30`d) | Daily PDI & profit $\pm 1\sigma$ trajectories under Oracle vs Severe Misspecification (`+65.4%` profit, `-65.4%` PDI). |
+| **`11_cartel_collusion_breakdown.png`** | 4-Panel Paper Fig | `phase6c_benchmark_results.json` | `10%–60%` collusion sweep across controlled & Maharashtra subgraphs; verifies Theorem 2 $\alpha_c \le 0.50$ cutoff. |
+| **`12_prospect_rbi_sensitivity_heatmaps.png`** | 4-Panel Paper Fig | `phase6c_benchmark_results.json` | $(\lambda, q)$ compliance/PDI heatmaps with exact $q^*(\lambda)$ boundary (`100%` match) + RBI/NABCONS $(\gamma,\delta)$ PoA surface. |
 
 ---
 
@@ -42,8 +47,11 @@ pnpm --dir web dev
 
 ---
 
-## 3. Regenerating All Visuals
+## 3. Regenerating All Visuals & Paper Tables
 ```bash
+# Regenerate all 12 static figures + interactive HTML (and sync PNGs to web/public/visuals/)
 uv run python scripts/generate_all_visuals.py
+
+# Or regenerate only Phase 6D paper figures (08-12) and booktabs LaTeX tables
+uv run python scripts/generate_phase6d_artifacts.py
 ```
-The full live-computed generation and sync pipeline completes in **~70 seconds**.

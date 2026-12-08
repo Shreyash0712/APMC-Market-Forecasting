@@ -1,0 +1,68 @@
+% File: docs/paper/sections/04_theoretical_analysis.tex
+% Role: Section 4 (Theoretical Analysis) of the Manuscript
+% Description: Presents Theorems 1-3 cleanly with intuition, one key equation for q*(lambda),
+% and readable proof sketches without equation bloat.
+% Dependencies: docs/paper/references.bib, docs/THEOREMS_PHASE_6C.md
+
+\section{Theoretical Analysis}
+\label{sec:theory}
+
+We establish three formal guarantees governing multi-origin equilibrium computation, Byzantine cartel immunity, and Prospect-Theoretic compliance stability.
+
+\begin{theorem}[Multi-Origin Equilibrium Existence, Monotonicity Dichotomy, and Spectral Hypomonotonicity]
+\label{thm:vi}
+Consider the multi-origin routing VI~\eqref{eq:vi_def} over $\mathcal{K}$ with $O, M \ge 1$, $\gamma > 0$, and corridor retention $m_{oj} \in [0, 1]$:
+\begin{enumerate}
+    \item \textbf{Existence:} At least one Wardrop equilibrium $X^* \in \mathcal{K}$ exists for arbitrary $O, M$ and heterogeneous $m_{oj}$.
+    \item \textbf{Uniform-Spoilage Potential and Strong Convexity:} If $O = 1$ or $m_{oj} \equiv m_j$ is origin-independent, then $F(X) = -\nabla\Phi(X)$ is the negative gradient of a concave Beckmann potential $\Phi(X)$. Hence $F$ is globally monotone on $\mathcal{K}$ and strictly monotone in congested terminal flows $\{y_j > C_j\}$, guaranteeing unique congested clearing prices $P_j(y_j^*)$ and linear active-set convergence of Pairwise Frank--Wolfe~\cite{lacoste2015global}.
+    \item \textbf{Heterogeneous Spoilage Asymmetry:} When $m_{oj}$ varies across origins ($\delta > 0$, unequal $d_{oj}$), potential symmetry breaks ($\partial F_{oj}/\partial X_{o'j} \neq \partial F_{o'j}/\partial X_{oj}$). At any congested destination $j$ ($y_j > C_j$), letting $\kappa_j = \frac{\gamma}{C_j}P_j(y_j)$, $\bar{m}_j = \frac{1}{O}\sum_{o=1}^O m_{oj}$, and $\mathrm{CV}_j = \sigma(m_{\cdot j})/\bar{m}_j$, the symmetrized $O \times O$ Jacobian block $S_j = \frac{1}{2}(J_j + J_j^\top)$ has exact minimum eigenvalue
+    \begin{multline*}
+        \lambda_{\min}(S_j) = \frac{O\kappa_j\bar{m}_j}{2}\!\left(1 - \sqrt{1 + \mathrm{CV}_j^2}\right) \\
+        \approx -\frac{O\kappa_j\bar{m}_j}{4}\mathrm{CV}_j^2 \le 0,
+    \end{multline*}
+    confirming $F$ is $\rho$-hypomonotone with modulus $O(\mathrm{CV}_j^2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+(1) Each origin simplex is nonempty, compact, and convex, so $\mathcal{K}$ is compact and convex; continuity of $P_j$ across $y_j = C_j$ ensures existence by the Hartman--Stampacchia theorem. (2) Under uniform $m_j$, integrating $m_j P_j(w)$ yields a concave antiderivative whose second derivative lies in $[-L, -\mu]$ on congested terminals ($y_j > C_j$), establishing strict monotonicity in $y$ and linear PFW convergence~\cite{lacoste2015global}. (3) Differentiating $F_{oj}$ produces rank-1 blocks $J_j = \kappa_j \mathbf{m}_{\cdot j}\mathbf{1}_O^\top$, so $S_j$ has $O-2$ zero eigenvalues and two nonzero eigenvalues with sum $O\kappa_j\bar{m}_j$ and difference $O\kappa_j\bar{m}_j\sqrt{1 + \mathrm{CV}_j^2}$, yielding $\lambda_{\min}(S_j)$ directly.
+\end{proof}
+
+\begin{theorem}[Byzantine Breakdown Point of Two-Pass Spatial Consensus]
+\label{thm:byzantine}
+Partition $\mathcal{V}$ into honest mandis $\mathcal{H}$ whose prices lie in $[p_{\min}^H, p_{\max}^H]$ with spread $\Delta_H = (p_{\max}^H - p_{\min}^H)/p_{\min}^H \le \tau$ and colluding mandis $\mathcal{C}$ reporting $p_c^{\mathrm{spoof}} > (1 + \tau)p_{\max}^H$. Define node $i$'s corrupted neighbor weight fraction as $\alpha_i = \sum_{j \in \mathcal{C}\setminus\{i\}} W_{ij} / \sum_{j\neq i} W_{ij}$.
+\begin{enumerate}
+    \item \textbf{Pass-1 Immunity:} For every node $i$ with $\alpha_i \le 0.5$ (under left-closed cumulative-weight search), the Pass-1 weighted median $\tilde{p}_i^{(1)}$ stays within $[p_{\min}^H, p_{\max}^H]$ regardless of spoofing amplitude.
+    \item \textbf{Exact Isolation and Zero-Contamination Recovery:} If $\alpha_c \le 0.5$ for all $c \in \mathcal{C}$ and $\alpha_h < 1$ for all $h \in \mathcal{H}$, Pass~1 achieves $100\%$ Recall and $0\%$ False Positive Rate, and Pass~2 recovers the exact uncorrupted honest weighted mean $\bar{p}_i^{(2)}$ at every node.
+    \item \textbf{Sharp Breakdown Above $0.5$:} Whenever $\alpha_c > 0.5$ at cartel node $c$ (equivalently $|\mathcal{C}| > (N+1)/2$ on a complete uniform $N$-node graph), $\tilde{p}_c^{(1)}$ jumps into the spoofed range and coordinated cartels evade Pass~1, contaminating Pass~2 consensus.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+In ascending price order, all honest neighbors precede all cartel neighbors. At the last honest neighbor index $r_H$, cumulative neighbor weight equals $(1 - \alpha_i)W_i^{\mathrm{tot}}$. Whenever $\alpha_i \le 0.5$, $(1-\alpha_i)W_i^{\mathrm{tot}} \ge 0.5 W_i^{\mathrm{tot}}$, so left-closed search halts at $r^* \le r_H$ inside $[p_{\min}^H, p_{\max}^H]$. Every cartel node then exceeds the $\tau$ threshold while every honest node remains unflagged, leaving strictly $\mathcal{H}\setminus\{i\}$ in Pass~2. Once $\alpha_c > 0.5$, $r^* > r_H$ crosses into the cartel cluster.
+\end{proof}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.78\textwidth]{08_forecasting_baselines_calibration.png}
+    \caption{Phase 6A Forecasting, Calibration, and Spatial Attribution Benchmark across $6{,}233$ held-out embargoed Tomato targets: (A) AP across all $10$ models, (B) Emergent vs.\ Ongoing Extreme regime stratification, (C) Validation-fit Temperature + Class-Bias calibration ($-80.1\%$ Crash ECE), and (D) \texttt{GATv2} gain and decomposed $\mathrm{Fidelity}^+$ across spatial coupling tertiles.}
+    \label{fig:fig08}
+\end{figure*}
+
+\begin{theorem}[Prospect-Theoretic Compliance Boundary and Economic Comparative Statics]
+\label{thm:prospect}
+Suppose each day an advisor yields relative net-margin gain $g > 0$ with forecast precision $q \in (0, 1)$ and false-alarm loss $\ell > 0$ with probability $1-q$ over reference payoff $\pi_{\mathrm{ref}}$, updating compliance via bounded stochastic approximation driven by Prospect value $v(g) = g^{0.88}$ and $v(-\ell) = -\lambda \ell^{0.88}$ ($\lambda \ge 1$).
+\begin{enumerate}
+    \item \textbf{Critical Precision Separatrix:} Define the Prospect-Theoretic break-even precision:
+    \begin{equation}
+        q^*(\lambda) = \frac{\lambda(\ell/g)^{0.88}}{1 + \lambda(\ell/g)^{0.88}}.
+        \label{eq:q_star}
+    \end{equation}
+    Whenever $q < q^*(\lambda)$, negative expected Prospect utility drives almost-sure convergence to the abandonment floor $\theta_{\min}$---even inside the strictly profitable regime $q \in (\frac{\ell}{g+\ell},\, q^*(\lambda))$ where monetary return is positive. Conversely, $q > q^*(\lambda)$ stabilizes high compliance $\theta_{\max}$.
+    \item \textbf{RBI / NABCONS Comparative Statics:} On congested equilibria ($y_j^* > C_j$), raising $\gamma$ accelerates congestion decay at high-utilization hubs and strictly compresses equilibrium $\mathrm{PDI}$, whereas raising $\delta$ penalizes distant payoffs proportionally to $d_{oj}$, shifting flows toward local terminals and lowering the diesel bifurcation point $D^*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+Setting $\mathbb{E}[v(\Delta r_t)] = q g^{0.88} - (1-q)\lambda \ell^{0.88} > 0$ yields $q > q^*(\lambda)$; by the Strong Law of Large Numbers, negative drift forces the bounded walk onto $\theta_{\min}$ (for symmetric $g=\ell$ and $\lambda=2.25$, $q^* = 69.23\%$ despite $50\%$ monetary break-even). Comparative statics follow directly from differentiating the Wardrop indifference condition with respect to $\gamma$ and $\delta$.
+\end{proof}

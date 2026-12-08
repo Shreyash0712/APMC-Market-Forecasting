@@ -15,7 +15,12 @@ import psycopg2
 from dotenv import load_dotenv
 
 from src.routing.adversarial_defense import CartelAnomalyDetector
-from src.routing.frank_wolfe import compute_wardrop_equilibrium
+from src.routing.forecast_coupling import ClosedLoopForecastCoupler
+from src.routing.frank_wolfe import (
+    compute_social_optimum,
+    compute_standard_frank_wolfe,
+    compute_wardrop_equilibrium,
+)
 
 DEFAULT_STATE_FEES = {
     "Punjab": 0.085,
@@ -32,7 +37,13 @@ class GameTheoreticRouter:
     _db_retry_after = 0.0
     _db_warned = False
 
-    def __init__(self, state="DEFAULT", enable_adversarial_defense=False, divergence_threshold=0.35):
+    def __init__(
+        self,
+        state="DEFAULT",
+        enable_adversarial_defense=False,
+        divergence_threshold=0.35,
+        forecast_coupler: ClosedLoopForecastCoupler | None = None,
+    ):
         self.state = state
         self.state_fee_rate = self._fetch_state_fee_from_db(state)
         self.enable_adversarial_defense = enable_adversarial_defense
@@ -41,6 +52,9 @@ class GameTheoreticRouter:
             if enable_adversarial_defense
             else None
         )
+        self.forecast_coupler = forecast_coupler if forecast_coupler is not None else ClosedLoopForecastCoupler()
+        self.last_coupling_output = None
+        self.last_solver_diagnostics = None
 
     def _fetch_state_fee_from_db(self, state_name: str) -> float:
         """Fetches gazetted APMC tax rate from TimescaleDB with deterministic state fallback."""
@@ -118,10 +132,17 @@ class GameTheoreticRouter:
         max_iter=200,
         tol=1e-5,
         return_defense_diagnostics=False,
+        forecast_logits=None,
+        forecast_probs=None,
+        use_calibration=True,
+        solver="pairwise_fw",
+        spoilage_rate=None,
     ):
         """
-        Calculates Wardrop User Equilibrium with anticipatory rogue-herder background volume,
-        exogenous road disruption impedance scaling, and optional adversarial cartel defense.
+        Calculates Wardrop User Equilibrium (or Social Optimum / Standard FW baseline)
+        with optional closed-loop ST-GNN + Bayesian Gate coupling, anticipatory
+        rogue-herder background volume, exogenous road disruption impedance scaling,
+        and adversarial cartel defense.
         """
         num_mandis = len(mandi_names)
         if num_mandis == 0:
@@ -154,6 +175,22 @@ class GameTheoreticRouter:
             defense_diagnostics = self.detector.evaluate_spatial_consensus(raw_prices, w_arr)
             sanitized_prices = defense_diagnostics["sanitized_prices"]
 
+        # 0b. Closed-Loop ST-GNN + Bayesian Exogenous Gate Coupling
+        risk_penalties = None
+        self.last_coupling_output = None
+        if forecast_logits is not None or forecast_probs is not None:
+            coupled = self.forecast_coupler.couple(
+                reference_prices=sanitized_prices,
+                mandi_names=mandi_names,
+                forecast_logits=forecast_logits,
+                forecast_probs=forecast_probs,
+                disruptions=disruptions,
+                use_calibration=use_calibration,
+            )
+            sanitized_prices = coupled.expected_base_prices
+            risk_penalties = coupled.risk_penalties
+            self.last_coupling_output = coupled
+
         # 1. Exogenous Disruption Penalties (Road Accessibility)
         if disruptions:
             for i, name in enumerate(mandi_names):
@@ -172,8 +209,16 @@ class GameTheoreticRouter:
             rogue_target_idx = int(np.argmax(raw_prices))
             background_volumes[rogue_target_idx] = rogue_volume
 
-        # 3. Frank-Wolfe Convex Optimization with Exact Line Search
-        optimal_split = compute_wardrop_equilibrium(
+        # 3. Convex Optimization Solver Dispatch
+        solver_fn_map = {
+            "pairwise_fw": compute_wardrop_equilibrium,
+            "standard_fw": compute_standard_frank_wolfe,
+            "social_optimum": compute_social_optimum,
+        }
+        if solver not in solver_fn_map:
+            raise ValueError(f"Unsupported solver '{solver}'. Choose from {list(solver_fn_map.keys())}.")
+
+        optimal_split, solver_diag = solver_fn_map[solver](
             predicted_prices=sanitized_prices,
             distances=eff_distances,
             total_village_volume=compliant_volume,
@@ -185,7 +230,11 @@ class GameTheoreticRouter:
             diesel_price=diesel_price,
             truck_mileage=truck_mileage,
             background_volumes=background_volumes,
+            risk_penalties=risk_penalties,
+            return_diagnostics=True,
+            spoilage_rate=spoilage_rate,
         )
+        self.last_solver_diagnostics = solver_diag
 
         routing_allocation = self._format_allocation(mandi_names, optimal_split)
         if return_defense_diagnostics:

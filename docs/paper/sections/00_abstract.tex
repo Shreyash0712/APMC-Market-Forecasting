@@ -1,0 +1,10 @@
+% File: docs/paper/sections/00_abstract.tex
+% Role: Abstract of the Manuscript
+% Description: Concise ~200-word academic abstract framing the Performative Prediction
+% herding paradox in Indian APMC markets, our 4-layer forecasting-to-equilibrium
+% architecture, and headline empirical and theoretical results.
+% Dependencies: Included by docs/paper/main.tex
+
+\begin{abstract}
+Broadcasting agricultural price forecasts directly to smallholder farmers triggers a classic \emph{Performative Prediction} failure: when an advisory platform highlights a high-price terminal market without accounting for arrival congestion, uncoordinated farmers herd toward that terminal, collapsing clearing prices while starving neighboring regional markets. We close the loop from spatio-temporal forecasting to game-theoretic dispatch across India's Agricultural Produce Market Committee (APMC) network through a unified four-layer framework: (1) a leak-free Causal Dilated TCN + \texttt{GATv2} model (\texttt{ST\_GNN v2}) over $1{,}054$ canonically disambiguated markets trained with missing-day masking, (2) validation-fit temperature and class-bias calibration paired with a Bayesian log-odds exogenous disruption gate and saliency-grounded advisories, (3) a Byzantine-resilient Multi-Origin Pairwise Frank--Wolfe Variational Inequality (VI) solver grounded in primary Reserve Bank of India (RBI) and NABCONS parameters, and (4) a \texttt{Mesa} agent-based simulator incorporating Kahneman--Tversky Prospect Theory ($\lambda=2.25$) and non-circular simulator--planner misspecification. Across $6{,}233$ held-out embargoed Tomato targets, \texttt{ST\_GNN v2} achieves peak Spike Average Precision ($0.4427$) and $+0.0443$ Crash AP over its no-graph backbone, while calibration reduces Crash ECE by $80.1\%$. In closed-loop experiments, greedy price-chasing destroys $23.9\%$ of status-quo farmer profit, whereas Wardrop routing raises profit by $+65.4\%$ and lowers price dispersion by $65.4\%$ even under severe misspecification, alongside exact $50\%$ Byzantine cartel immunity and a $38.06$\,ms forecasting / $20.99$\,ms routing footprint.
+\end{abstract}

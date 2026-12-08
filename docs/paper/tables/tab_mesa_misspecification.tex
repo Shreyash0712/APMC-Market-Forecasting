@@ -1,0 +1,25 @@
+% File: docs/paper/tables/tab_mesa_misspecification.tex
+% Role: Modular LaTeX Table 5 (Non-Circular Mesa ABM Misspecification Robustness)
+% Description: Exact split of Table 5 from docs/tables/phase6_latex_tables.tex
+% (generated from data/processed/phase6b/phase6b_benchmark_results.json).
+% Dependencies: booktabs
+
+\begin{table*}[t]
+\centering
+\caption{Non-Circular Mesa ABM Performance ($1{,}000$ Farmers $\times$ $30$ Days $\times$ $5$ Seeds) Under Simulator--Planner Misspecification.}
+\label{tab:mesa_misspecification}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Oracle (0\% Noise)}} & \multicolumn{2}{c}{\textbf{Moderate ($\pm 15\%$ Cap)}} & \multicolumn{2}{c}{\textbf{Severe ($\pm 25\%$ Cap)}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+\textbf{Policy} & \textbf{PDI} & \textbf{Profit (INR/d)} & \textbf{PDI} & \textbf{Profit (INR/d)} & \textbf{PDI} & \textbf{Profit (INR/d)} \\
+\midrule
+StatusQuo (100\% Local) & 0.7142 & 19,510 & 0.7251 & 19,289 & 0.7377 & 19,046 \\
+HerdingApp (Greedy Chaser) & 0.3556 & 14,846 & 0.3755 & 14,413 & 0.4078 & 14,242 \\
+\textbf{Wardrop UE (Intervention)} & 0.1066 & 32,624 & 0.1690 & 32,192 & 0.2551 & 31,508 \\
+SocialOptimum (Centralized) & 0.3858 & 39,759 & 0.3961 & 38,786 & 0.4186 & 37,615 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

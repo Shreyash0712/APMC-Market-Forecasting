@@ -98,6 +98,38 @@ This document maps the technologies, mathematical algorithms, and economic theor
 - **What it is:** Updating ST-GNN prior probabilities in log-odds space ($\log P(c) + \beta S_{\text{eff}} L_c$) normalized via softmax.
 - **Where we use it:** `src/explainability/exogenous_gate.py`, `scripts/test_exogenous_override.py`, `web/src/services/bayesianGate.ts`.
 
+### Closed-Loop Forecast-to-Routing Coupling (Expected Price + Downside Semi-Deviation / CVaR Penalty)
+- **What it is:** Mapping calibrated `ST_GNN v2` + `BayesianExogenousGate` regime posteriors `[P(Stable), P(Crash), P(Spike)]` and empirical training-split conditional returns into risk-adjusted expected baseline prices $\hat{P}_{0,j}$ and additive downside crash-tail penalties $R_j$ inside the routing objective.
+- **Where we use it:** `src/routing/forecast_coupling.py`, `src/routing/router.py`, `src/routing/multi_origin_router.py`, `scripts/benchmark_phase6b.py`.
+
+### Standard $2/(k+2)$ Frank-Wolfe vs. Pairwise Frank-Wolfe & Centralized Social Optimum (Price of Anarchy)
+- **What it is:** Comparing open-loop $O(1/k)$ Frank-Wolfe against linear-convergent Pairwise Frank-Wolfe on the Beckmann potential, and solving Centralized Social Optimum via Marginal Social Payoff (including the Pigouvian congestion externality $-\gamma (v_j / C_j) m_j P_j$) to quantify the Price of Anarchy ($\text{PoA} = W^{\text{SO}} / W^{\text{UE}}$).
+- **Where we use it:** `src/routing/frank_wolfe.py`, `src/simulation/model.py`, `scripts/benchmark_phase6b.py`.
+
+### Simulator–Planner Misspecification (Non-Circular Evaluation)
+- **What it is:** Decoupling unobserved "Real World" clearing parameters (stochastic capacity shocks, heterogeneous noisy demand elasticities $\gamma_{j,t}$, price shocks, and observation noise) from the optimizer's static estimated parameters.
+- **Where we use it:** `src/simulation/model.py`, `scripts/benchmark_phase6b.py`.
+
+### Multi-Origin Variational Inequality (VI) & Spectral Hypomonotonicity Bound
+- **What it is:** Asymmetric multi-origin equilibrium formulation $\langle F(X^*), X - X^* \rangle \ge 0$ solved via Gauss-Seidel origin-block Pairwise Frank-Wolfe, together with the exact symmetric Jacobian minimum eigenvalue $\lambda_{\min}(\frac{J_j + J_j^\top}{2}) = \frac{O\kappa_j\bar{m}_j}{2}(1 - \sqrt{1 + \mathrm{CV}_j^2}) \le 0$ characterizing when origin-specific spoilage breaks potential symmetry.
+- **Where we use it:** `src/routing/multi_origin_frank_wolfe.py`, `docs/THEOREMS_PHASE_6C.md`, `scripts/benchmark_phase6c.py`.
+
+### Weighted-Median Byzantine Breakdown Point ($\alpha_i \le 0.5$)
+- **What it is:** Exact graph-theoretic corruption threshold showing Pass-1 weighted median immunity holds whenever a node's corrupted neighbor weight fraction satisfies $\alpha_i \le 0.5$ (inducing exact zero-contamination Pass-2 recovery and a sharp phase transition above $0.5$).
+- **Where we use it:** `src/routing/adversarial_defense.py`, `docs/THEOREMS_PHASE_6C.md`, `scripts/benchmark_phase6c.py`.
+
+### Prospect-Theoretic Adaptive Trust & Phase Boundary ($q^*(\lambda)$)
+- **What it is:** Dynamic compliance evolution driven by EWMA Kahneman–Tversky Prospect Theory value ($-\lambda L^{0.88}$ vs. $G^{0.88}$) and `home_mandi` fallback upon abandonment, governed by the critical precision threshold $q^*(\lambda) = \frac{\lambda(\ell/g)^{0.88}}{1 + \lambda(\ell/g)^{0.88}}$.
+- **Where we use it:** `src/simulation/model.py`, `src/simulation/agents.py`, `docs/THEOREMS_PHASE_6C.md`, `scripts/benchmark_phase6c.py`.
+
+### Literature Parameter Provenance & Price-Flexibility Mapping ($\gamma$ vs. $\varepsilon_d$)
+- **What it is:** Formal distinction between inverse log-price flexibility with respect to availability-to-usage ratio ($\partial \ln P / \partial \ln \text{AVU} = -0.721$ from RBI TOP ARDL Table 6) and uncompensated consumer quantity demand elasticity ($\varepsilon_d = -0.515$ FCDS / $-0.917$ QUAIDS from Kumar et al. 2011), paired with NABCONS (2022) market-level vs. farm-operation horticultural loss decomposition (`3.25%` vs. `8.37%`).
+- **Where we use it:** `docs/PARAMETER_PROVENANCE.md`, `docs/references.bib`, `src/routing/payoff_functions.py`.
+
+### Automated Booktabs LaTeX Serialization & Multi-Panel Publication Figures
+- **What it is:** Reproducible artifact pipeline generating 300-DPI multi-panel figures (`08`–`12`, including live $\pm 1\sigma$ multi-seed misspecification envelopes) and `booktabs` LaTeX tables directly from verified JSON benchmark payloads without manual transcription.
+- **Where we use it:** `src/visualization/paper_figures.py`, `src/visualization/latex_tables.py`, `scripts/generate_phase6d_artifacts.py`, `docs/tables/phase6_latex_tables.tex`.
+
 ---
 
 ## 3. Economic Theories

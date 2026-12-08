@@ -25,11 +25,12 @@ TRUCK_MILEAGE_KMPL = float(os.environ.get("TRUCK_MILEAGE_KMPL", 15.0))
 BASE_LOADING_CHARGE = float(os.environ.get("BASE_LOADING_CHARGE", 500.0))
 
 
-def compute_spoilage_factor(distance_km):
+def compute_spoilage_factor(distance_km, spoilage_rate=None):
     """Returns bounded saleable fraction in [0, 1] after road transit perishability."""
+    rate = SPOILAGE_RATE_PER_HOUR if spoilage_rate is None else float(spoilage_rate)
     speed = max(1.0, AVERAGE_TRUCK_SPEED_KMPH)
     transit_hours = np.asarray(distance_km, dtype=np.float64) / speed
-    loss_fraction = transit_hours * SPOILAGE_RATE_PER_HOUR
+    loss_fraction = transit_hours * rate
     return np.clip(1.0 - loss_fraction, 0.0, 1.0)
 
 
@@ -115,6 +116,7 @@ def compute_net_payoff(
     diesel_price=None,
     truck_mileage=None,
     clearing_price=None,
+    spoilage_rate=None,
 ):
     """Calculates realized net profit per shipped tonne for a farmer dispatch."""
     if volume_tonnes < 0:
@@ -122,7 +124,7 @@ def compute_net_payoff(
     if volume_tonnes == 0:
         return 0.0
 
-    spoilage_factor = float(compute_spoilage_factor(distance_km))
+    spoilage_factor = float(compute_spoilage_factor(distance_km, spoilage_rate=spoilage_rate))
     effective_volume = volume_tonnes * spoilage_factor
 
     if clearing_price is None:

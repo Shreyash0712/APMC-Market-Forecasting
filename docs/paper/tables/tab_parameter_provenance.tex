@@ -1,0 +1,26 @@
+% File: docs/paper/tables/tab_parameter_provenance.tex
+% Role: Modular LaTeX Table 1 (Literature Parameter Provenance)
+% Description: Two-column full-width booktabs + tabularx version of Table 1 from
+% docs/tables/phase6_latex_tables.tex, preventing column overlap in two-column layout.
+% Dependencies: booktabs, tabularx, array, docs/paper/references.bib
+
+\begin{table*}[t]
+\centering
+\caption{Primary Literature Parameter Provenance and Phase 6C Sensitivity Bounds.}
+\label{tab:parameter_provenance}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parameter} & \textbf{Default} & \textbf{Primary Source} & \textbf{Audit / Sweep Range} \\
+\midrule
+Congestion sensitivity $\gamma$ & $0.721$ & RBI TOP ARDL~\cite{roy2024top} (Tbl.~6, p.~38) & Local log-AVU flex.; $\gamma \in [0.40, 1.20]$ \\
+Demand elasticity $\varepsilon_d$ & $-0.515\,/\,{-0.917}$ & Kumar et al.~\cite{kumar2011estimation} (Tbls.~6, 8) & FCDS vs.\ QUAIDS benchmark \\
+Transit spoilage $\delta$ & $0.001\text{/hr}$ & NABCONS~\cite{nabcons2022postharvest} (Ann.-II Tbl.~2) & $3.25\%$ mkt loss; $\delta \in [0.0005, 0.003]$ \\
+Loss aversion $\lambda$, exp.\ $\alpha$ & $2.25,\ 0.88$ & Tversky \& Kahneman~\cite{tversky1992advances} & PT EWMA trust; $\lambda \in [1.0, 3.0]$ \\
+APMC statutory fee $\tau$ & $1.5\%\text{--}8.5\%$ & State APMC Schedules~\cite{roy2024top} & MH $2.0\%$, GJ $1.5\%$, PB $8.5\%$ \\
+Heavy truck mileage / loading & $4.0\text{ km/L},\ \text{INR }500$ & Operational / RBI~\cite{roy2024top} (p.~24) & Diesel sweep $D \in [70, 150]\text{ INR/L}$ \\
+Calibration $(T, \mathbf{b})$ & $2.060,\ [0,-1.51,-0.85]$ & Val-split Phase 6A fit & Reduces Crash ECE $-80.1\%$ \\
+\bottomrule
+\end{tabularx}
+\end{table*}
