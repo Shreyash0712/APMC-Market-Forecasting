@@ -1,116 +1,155 @@
 """
 File: src/visualization/spatial_network_visualizer.py
 Role: Spatial Mandi Network Visualizer
-Description: Visualizes the interconnected highway network topology of Maharashtra APMC mandis, 
-spatial Gaussian impedance weights (W_ij), and GATv2 spatial attention weights (alpha_ij) 
-governing price crash contagion.
-Dependencies: matplotlib, networkx, numpy
+Description: Visualizes the Maharashtra APMC highway network topology using real node
+coordinates from market_spatial_graph_v2.pt and real GATv2Conv attention weights (alpha_ij)
+extracted from the trained v2 ST_GNN model on historical Tomato market windows.
+Dependencies: matplotlib, networkx, numpy, torch, json, src.models.st_gnn, src.data.apmc_dataset
 """
 
+import json
 import os
-import numpy as np
 import matplotlib.pyplot as plt
 import networkx as nx
+import numpy as np
+import torch
+
+from src.data.apmc_dataset import APMCDataset
+from src.models.st_gnn import ST_GNN
 from src.visualization.utils import safe_savefig
 
+
 class SpatialNetworkVisualizer:
-    """Renders the spatial graph topology and attention message-passing corridors."""
+    """Renders the spatial graph topology and real GATv2 attention message-passing corridors."""
 
     @staticmethod
     def plot_spatial_mandi_network(save_png_path: str = None, save_html_path: str = None):
-        """
-        Plots the spatial highway network of key agricultural trading hubs across Maharashtra:
-        - Nodes: Mandis with capacity (node size) and modal price (node color)
-        - Edges: Highway corridors with impedance W_ij (line thickness)
-        - Attention: GATv2 spatial message passing
-        """
-        # Node positions roughly calibrated to geographical Maharashtra coordinates (lon, lat proxy)
-        nodes = {
-            "Vashi (Mumbai)": {"pos": (72.99, 19.07), "price": 30000, "capacity": 900, "hub": "Metropolitan Terminal"},
-            "Pune":           {"pos": (73.85, 18.52), "price": 26000, "capacity": 1100, "hub": "Primary Central Terminal"},
-            "Nashik":         {"pos": (73.78, 19.99), "price": 24000, "capacity": 1200, "hub": "Horticultural Origin"},
-            "Satara":         {"pos": (74.00, 17.68), "price": 23000, "capacity": 600,  "hub": "Southern Origin"},
-            "Sangli":         {"pos": (74.58, 16.85), "price": 21500, "capacity": 900,  "hub": "South-Eastern Origin"},
-            "Kolhapur":       {"pos": (74.24, 16.70), "price": 22000, "capacity": 500,  "hub": "Border Terminal"},
-            "Solapur":        {"pos": (75.90, 17.65), "price": 19000, "capacity": 400,  "hub": "Eastern Terminal"},
-            "Ahmednagar":     {"pos": (74.74, 19.09), "price": 23500, "capacity": 700,  "hub": "Central Transit Hub"}
-        }
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        graph_path = os.path.join(base_dir, "data", "processed", "market_spatial_graph_v2.pt")
+        weights_path = os.path.join(base_dir, "data", "processed", "st_gnn_weights_v2.pt")
+        meta_path = os.path.join(base_dir, "data", "processed", "st_gnn_v2_meta.json")
+        data_csv = os.path.join(base_dir, "IDP_APMC_NEW", "filtered_perishables.csv")
 
-        # Highway road connections with road distances (km)
-        corridors = [
-            ("Nashik", "Vashi (Mumbai)", 165.0, 0.65), # GATv2 attention weight
-            ("Nashik", "Pune", 210.0, 0.45),
-            ("Nashik", "Ahmednagar", 155.0, 0.35),
-            ("Vashi (Mumbai)", "Pune", 148.0, 0.85),
-            ("Pune", "Satara", 110.0, 0.70),
-            ("Pune", "Ahmednagar", 120.0, 0.40),
-            ("Pune", "Solapur", 254.0, 0.25),
-            ("Satara", "Sangli", 115.0, 0.50),
-            ("Satara", "Kolhapur", 120.0, 0.40),
-            ("Sangli", "Kolhapur", 50.0, 0.90),
-            ("Sangli", "Solapur", 210.0, 0.30),
-            ("Ahmednagar", "Solapur", 230.0, 0.20)
-        ]
+        graph_data = torch.load(graph_path, weights_only=False)
+        edge_index = graph_data["edge_index"]
+        edge_attr = graph_data["edge_attr"]
+        node_mapping = graph_data["node_mapping"]
+        dist_matrix = graph_data["dist_matrix_km"]
+        coords_lat_lon = graph_data["coords_lat_lon"]
+
+        with open(meta_path, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+
+        model = ST_GNN(
+            num_nodes=len(node_mapping),
+            in_channels=meta["in_channels"],
+            hidden_channels=meta["hidden_channels"],
+            out_channels=meta["out_channels"],
+            seq_len=meta["seq_len"],
+            heads=meta["heads"],
+        )
+        model.load_state_dict(torch.load(weights_path, weights_only=True))
+        model.eval()
+
+        dataset = APMCDataset(
+            data_csv, graph_path, commodity="Tomato",
+            seq_len=meta["seq_len"], horizon=meta["horizon"], norm_stats=meta["train_norm_stats"],
+        )
+        real_x, _ = dataset[len(dataset) // 2]
+        with torch.no_grad():
+            logits, (att_edge_index, att_weights) = model.forward_with_attention(
+                real_x.unsqueeze(0), edge_index, edge_attr
+            )
+            probs = torch.softmax(logits[0], dim=-1).numpy()
+
+        # Select Maharashtra cluster nodes present in graph
+        mh_indices = [idx for key, idx in node_mapping.items() if key.endswith(", Maharashtra")]
+        # Rank by active observation count and degree
+        obs_counts = real_x[:, :, 2].sum(dim=-1).numpy()
+        active_mh = [idx for idx in mh_indices if obs_counts[idx] >= 8.0]
+        if len(active_mh) < 10:
+            active_mh = mh_indices[:20]
+        selected = sorted(active_mh, key=lambda i: obs_counts[i], reverse=True)[:18]
+        selected_set = set(selected)
+        idx_to_key = {v: k for k, v in node_mapping.items()}
 
         G = nx.Graph()
-        for name, data in nodes.items():
-            G.add_node(name, **data)
+        for idx in selected:
+            lat, lon = float(coords_lat_lon[idx, 0]), float(coords_lat_lon[idx, 1])
+            short_name = idx_to_key[idx].split(" | ")[0].replace(" Apmc", "")
+            crash_prob = float(probs[idx, 1])
+            G.add_node(idx, label=short_name, pos=(lon, lat), crash_prob=crash_prob)
 
-        for u, v, dist, att in corridors:
-            G.add_edge(u, v, distance=dist, attention=att)
+        att_mean = att_weights.mean(dim=-1).numpy()
+        src_arr = att_edge_index[0].numpy()
+        dst_arr = att_edge_index[1].numpy()
+        for u, v, w in zip(src_arr, dst_arr, att_mean):
+            u_i, v_i = int(u), int(v)
+            if u_i != v_i and u_i in selected_set and v_i in selected_set:
+                dist_km = float(dist_matrix[u_i, v_i])
+                if G.has_edge(u_i, v_i):
+                    if w > G[u_i][v_i]["attention"]:
+                        G[u_i][v_i]["attention"] = float(w)
+                else:
+                    G.add_edge(u_i, v_i, distance=dist_km, attention=float(w))
 
-        pos = {name: data["pos"] for name, data in nodes.items()}
-        
+        pos = {n: d["pos"] for n, d in G.nodes(data=True)}
         fig, ax = plt.subplots(figsize=(12, 8), dpi=300)
-        
-        # Draw highway corridors (edges)
+
+        max_att = max((d["attention"] for _, _, d in G.edges(data=True)), default=0.1)
         for u, v, data in G.edges(data=True):
-            dist = data["distance"]
             att = data["attention"]
-            # Thickness proportional to attention weight
-            ax.plot([pos[u][0], pos[v][0]], [pos[u][1], pos[v][1]], 
-                    color="#4575b4" if att > 0.6 else "#999999", 
-                    linewidth=att * 5 + 1.0, 
-                    alpha=0.7, zorder=1)
-            # Distance label
-            mid_x = (pos[u][0] + pos[v][0]) / 2.0
-            mid_y = (pos[u][1] + pos[v][1]) / 2.0
-            ax.text(mid_x, mid_y, f"{dist:.0f}km", fontsize=7.5, color="#555555", 
-                    ha="center", va="center", bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="none", alpha=0.7))
+            norm_w = att / max(1e-6, max_att)
+            ax.plot(
+                [pos[u][0], pos[v][0]],
+                [pos[u][1], pos[v][1]],
+                color="#4575b4" if norm_w > 0.5 else "#999999",
+                linewidth=norm_w * 4.0 + 0.8,
+                alpha=0.65,
+                zorder=1,
+            )
 
-        # Draw nodes
-        prices = [nodes[n]["price"] for n in G.nodes()]
-        capacities = [nodes[n]["capacity"] for n in G.nodes()]
-        node_sizes = [c * 1.5 + 400 for c in capacities]
-        
-        scatter = ax.scatter([pos[n][0] for n in G.nodes()], 
-                             [pos[n][1] for n in G.nodes()], 
-                             s=node_sizes, c=prices, cmap="YlOrRd", 
-                             edgecolors="black", linewidths=1.5, zorder=5)
-                             
+        crash_probs = [G.nodes[n]["crash_prob"] * 100.0 for n in G.nodes()]
+        scatter = ax.scatter(
+            [pos[n][0] for n in G.nodes()],
+            [pos[n][1] for n in G.nodes()],
+            s=420,
+            c=crash_probs,
+            cmap="YlOrRd",
+            vmin=0.0,
+            vmax=100.0,
+            edgecolors="black",
+            linewidths=1.4,
+            zorder=5,
+        )
         cbar = plt.colorbar(scatter, ax=ax, fraction=0.035, pad=0.04)
-        cbar.set_label("Baseline Price (INR / tonne)", fontweight="bold")
-        
-        # Add labels with distinct clean offset
-        for n in G.nodes():
-            ax.text(pos[n][0], pos[n][1] + 0.13, n, fontsize=9.5, fontweight="bold", 
-                    ha="center", va="bottom", zorder=6,
-                    bbox=dict(boxstyle="round,pad=0.25", facecolor="#ffffff", edgecolor="#adb5bd", alpha=0.9))
-            ax.text(pos[n][0], pos[n][1] - 0.14, f"Cap: {nodes[n]['capacity']}t", fontsize=7.5, color="#333333", fontweight="semibold",
-                    ha="center", va="top", zorder=6,
-                    bbox=dict(boxstyle="round,pad=0.15", facecolor="#f8f9fa", edgecolor="#ced4da", alpha=0.85))
+        cbar.set_label("ST-GNN Predicted Crash Probability (%)", fontweight="bold")
 
-        ax.set_xlim(72.6, 76.3)
-        ax.set_ylim(16.3, 20.4)
-        ax.set_title("Maharashtra APMC Mandi Spatial Highway Graph & GATv2 Attention Network", 
-                     fontsize=14, fontweight="bold", pad=15)
+        for n in G.nodes():
+            ax.text(
+                pos[n][0],
+                pos[n][1] + 0.12,
+                G.nodes[n]["label"],
+                fontsize=8.0,
+                fontweight="bold",
+                ha="center",
+                va="bottom",
+                zorder=6,
+                bbox=dict(boxstyle="round,pad=0.2", facecolor="#ffffff", edgecolor="#adb5bd", alpha=0.88),
+            )
+
+        ax.set_title(
+            f"Maharashtra APMC Spatial Graph & Live GATv2 Attention Topology ({len(G.nodes())} Active Mandis)",
+            fontsize=13,
+            fontweight="bold",
+            pad=14,
+        )
         ax.set_xlabel("Longitude (°E)", fontweight="bold")
         ax.set_ylabel("Latitude (°N)", fontweight="bold")
         ax.grid(True, linestyle=":", alpha=0.4)
-        
         plt.tight_layout()
-        
+
         if save_png_path:
             safe_savefig(fig, save_png_path, dpi=300, bbox_inches="tight")
             print(f"Saved spatial network figure to: {save_png_path}")
-        plt.close()
+        plt.close(fig)

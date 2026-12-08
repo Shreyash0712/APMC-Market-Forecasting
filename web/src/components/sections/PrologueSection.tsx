@@ -119,7 +119,7 @@ export const PrologueSection: React.FC = () => {
                 <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem', fontSize: '0.98rem', lineHeight: 1.75 }}>
                   Perishable crops like tomatoes possess a ruthless physical constraint: <strong>they cannot wait</strong>. 
                   Unlike wheat or pulses that can be safely warehoused in silos for eighteen months, a harvested ripe tomato 
-                  loses its cellular firmness at a rate of <strong>0.35% per hour</strong> under tropical ambient heat.
+                  loses its cellular firmness at a rate of <strong>0.10% per hour</strong> under tropical ambient heat.
                 </p>
 
                 <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem', fontSize: '0.98rem', lineHeight: 1.75 }}>

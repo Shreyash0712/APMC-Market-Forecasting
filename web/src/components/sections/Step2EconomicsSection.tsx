@@ -19,13 +19,13 @@ export const Step2EconomicsSection: React.FC = () => {
   const [calcDistanceKm, setCalcDistanceKm] = useState<number>(180);
   const [calcDieselPrice, setCalcDieselPrice] = useState<number>(90);
   const [calcBasePrice, setCalcBasePrice] = useState<number>(26000);
-  const [calcTaxRate, setCalcTaxRate] = useState<number>(3.0);
+  const [calcTaxRate, setCalcTaxRate] = useState<number>(2.0);
   const [calcVolumeTonnes, setCalcVolumeTonnes] = useState<number>(3.0);
 
   // Compute breakdown in real time
   const payoffMetrics = useMemo(() => {
     const transitHours = calcDistanceKm / ECONOMIC_BASELINES.averageTruckSpeedKmph;
-    const spoilageFraction = transitHours * ECONOMIC_BASELINES.transitSpoilageHourlyRate;
+    const spoilageFraction = Math.min(1.0, Math.max(0.0, transitHours * ECONOMIC_BASELINES.transitSpoilageHourlyRate));
     const effectiveVolume = calcVolumeTonnes * (1.0 - spoilageFraction);
 
     const grossRevenue = effectiveVolume * calcBasePrice;
@@ -75,14 +75,14 @@ export const Step2EconomicsSection: React.FC = () => {
             </p>
 
             <MathBlock
-              math="\Pi_j(V_j) = (1 - \delta \cdot \tau_j) P_j(V_j) - \left(F_0 + \kappa \cdot d_j\right) - \gamma_j P_j(V_j)"
-              caption="Where \delta is spoilage rate (0.35%/hr), \tau_j is transit duration, \kappa is diesel haulage, and \gamma_j is APMC cess."
+              math="\Pi_j(V_j) = (1 - \gamma_j)(1 - \delta \cdot \tau_j) P_j(V_j) - \left(F_0 + \kappa \cdot d_j\right)"
+              caption="Where \delta is spoilage rate (0.10%/hr), \tau_j is transit duration, \kappa is diesel haulage, and \gamma_j is statutory APMC cess applied to net saleable revenue."
             />
 
             <ul style={{ listStyle: 'none', padding: 0, margin: '1rem 0 0', fontSize: '0.825rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
               <li>• <strong style={{ color: 'var(--text-primary)' }}><InlineMath math="(1 - \delta \cdot \tau_j) P_j" />:</strong> Net saleable mass after physical highway perishability and shrinkage.</li>
               <li>• <strong style={{ color: 'var(--text-primary)' }}><InlineMath math="F_0 + \kappa \cdot d_j" />:</strong> Freight haulage cost pegged directly to pump fuel prices: <InlineMath math="\kappa = \frac{D_{\text{diesel}}}{\text{mileage}}" />.</li>
-              <li>• <strong style={{ color: 'var(--text-primary)' }}><InlineMath math="\gamma_j P_j" />:</strong> Mandi Shulk, infrastructure development cess, and commission deductions.</li>
+              <li>• <strong style={{ color: 'var(--text-primary)' }}><InlineMath math="\gamma_j (1 - \delta \cdot \tau_j) P_j" />:</strong> Mandi Shulk, infrastructure development cess, and commission deductions.</li>
             </ul>
           </div>
 
@@ -96,12 +96,12 @@ export const Step2EconomicsSection: React.FC = () => {
             </div>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '0.75rem', fontSize: '0.925rem' }}>
               Mandi prices are not static scalars. When total arrival volume <InlineMath math="V_j(t)" /> exceeds baseline absorption capacity <InlineMath math="V_0" />, 
-              the market clearing price drops exponentially according to empirical price elasticity:
+              the market clearing price decays exponentially according to congestion sensitivity <InlineMath math="\gamma" />:
             </p>
 
             <MathBlock
-              math="P_j(t) = P_0 \cdot \left(\frac{V_j(t)}{V_0}\right)^{-\frac{1}{\varepsilon_d}} \quad \text{where } \varepsilon_d = -0.721 \text{ (RBI Tomato Elasticity)}"
-              caption="Empirical price flexibility for perishable vegetables sourced from Reserve Bank of India research."
+              math="P_j(t) = \begin{cases} P_0 & \text{if } V_j(t) \le V_0 \\ P_0 \cdot \exp\!\left(-\gamma \left(\frac{V_j(t)}{V_0} - 1\right)\right) & \text{if } V_j(t) > V_0 \end{cases}, \quad \gamma = 0.721"
+              caption="Piecewise-exponential inverse demand curve calibrated to RBI tomato elasticity benchmarks."
             />
 
             <div style={{ background: 'var(--bg-surface)', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', marginTop: '0.85rem' }}>
@@ -109,8 +109,8 @@ export const Step2EconomicsSection: React.FC = () => {
                 <AlertTriangle size={14} /> The Flaw of Naive Arbitrage
               </div>
               <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', margin: 0 }}>
-                A naive routing model seeing ₹30,000 in Mumbai will send 2,500 tonnes there. Under <InlineMath math="\varepsilon_d = -0.721" />, 
-                that exact arrival dumps the price to ₹7,761—bankrupting every farmer who listened to the naive advisory.
+                An uncoordinated single-origin rush seeing ₹30,000 in Mumbai dumps 2,593 tonnes into a 900t terminal. Under <InlineMath math="\gamma = 0.721" />, 
+                that overload crashes the clearing price to ₹7,726—wiping out farmer margins.
               </p>
             </div>
           </div>
@@ -185,6 +185,7 @@ export const Step2EconomicsSection: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Transit Highway Distance"
                   min="10"
                   max="450"
                   step="10"
@@ -200,6 +201,7 @@ export const Step2EconomicsSection: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Diesel Fuel Price"
                   min="70"
                   max="140"
                   step="2"
@@ -215,6 +217,7 @@ export const Step2EconomicsSection: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Destination APMC Base Price"
                   min="12000"
                   max="35000"
                   step="1000"
@@ -231,6 +234,7 @@ export const Step2EconomicsSection: React.FC = () => {
                   </div>
                   <input
                     type="range"
+                    aria-label="APMC Statutory Cess"
                     min="0"
                     max="8.5"
                     step="0.5"
@@ -246,6 +250,7 @@ export const Step2EconomicsSection: React.FC = () => {
                   </div>
                   <input
                     type="range"
+                    aria-label="Produce Load Volume"
                     min="1.0"
                     max="10.0"
                     step="0.5"
@@ -298,7 +303,7 @@ export const Step2EconomicsSection: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Net Realization / Tonne</div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--accent-emerald-light)', fontFamily: 'Space Grotesk, sans-serif' }}>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--accent-emerald-light)', fontFamily: 'Newsreader, Georgia, serif' }}>
                       ₹{payoffMetrics.netRealizationPerTonne.toLocaleString()}
                     </div>
                   </div>

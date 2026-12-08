@@ -33,7 +33,7 @@
   --text-primary: #F5F2EB;     /* Crisp warm ivory */
   --text-heading: #FAF8F5;     /* Pure warm headline */
   --text-secondary: #B5AFA3;   /* Warm legible editorial body */
-  --text-muted: #7A7467;       /* Refined commentary grey */
+  --text-muted: #989184;       /* Refined commentary grey (WCAG AA >= 4.5:1) */
   --text-dim: #544F45;         /* Subtle markers */
   --text-inverse: #0B0D0F;
 

@@ -1,169 +1,127 @@
 # APMC Project Knowledge Chart
 
-This document serves as a high-level map of the complex technologies and theoretical concepts being used in this project. It explains *what* each component is and *where* it fits in our architecture, so you can explore the *why* and *how* in deeper detail on your own.
+This document maps the technologies, mathematical algorithms, and economic theories used across the APMC Market Forecasting & Game-Theoretic Routing architecture.
 
 ---
 
 ## 1. Technologies & Infrastructure
 
 ### TimescaleDB
-- **What it is:** A time-series database built as an extension on top of PostgreSQL. It optimizes how data ordered by time is stored and queried.
-- **Where we use it:** Our core database (`apmc_timescaledb`). We use it to store the massive historical market arrivals and prices. It allows us to rapidly query 14-day rolling averages (momentum) using its "Continuous Aggregates" feature, which is crucial for our ML model.
+- **What it is:** A time-series database extension on PostgreSQL optimizing temporal partitioning and incremental materialized aggregations.
+- **Where we use it:** `db_init/02_schema.sql` (`market_arrivals` hypertable) and `db_init/03_constraints_and_cagg.sql` (`daily_mandi_commodity_agg` Continuous Aggregate + natural-key unique index).
 
 ### PostGIS
-- **What it is:** A spatial database extender for PostgreSQL. It allows the database to understand geometry (points, lines, polygons) and perform geographical calculations.
-- **Where we use it:** Also in our core database. When we inserted the market data, PostGIS converted the raw latitude/longitude into a `GEOMETRY` column. This allows us to instantly query things like "find all markets within a 150km radius of Market A."
+- **What it is:** A spatial database extender for PostgreSQL supporting `GEOMETRY`/`GEOGRAPHY` spatial columns and GiST indexing.
+- **Where we use it:** `db_init/02_schema.sql` (`geom GEOMETRY(Point, 4326)` + `ix_spatial_market_arrivals` GiST index) and `scripts/ingest_to_db.py`.
 
 ### uv
-- **What it is:** An extremely fast Python package installer and resolver written in Rust. It replaces standard `pip`.
-- **Where we use it:** We used it to create our isolated virtual environment (`.venv`) and install massive ML dependencies (like PyTorch) in a fraction of the usual time, keeping our system clean and adhering to our efficiency rules.
+- **What it is:** An ultra-fast Rust-based Python package manager and environment resolver.
+- **Where we use it:** Manages `.venv` dependencies (PyTorch 2.5, PyG 2.8, ONNX Runtime 1.31, Mesa 3.5, Plotly 7.1, Matplotlib 3.11).
 
-### PyTorch Geometric (PyG) & Temporal
-- **What it is:** PyG is an extension for PyTorch specifically designed to build Graph Neural Networks. The "Temporal" variant adds layers for graphs that change over time.
-- **Where we use it:** This is the engine for our Spatio-Temporal Graph Neural Network (ST-GNN). We will use it to build the actual AI model that forecasts price crashes.
+### PyTorch Geometric (PyG) & Causal Dilated TCN
+- **What it is:** Deep learning graph framework (`GATv2Conv`) paired with Causal Dilated 1D Convolutions (`CausalConv1dBlock`).
+- **Where we use it:** `src/models/st_gnn.py`. Processes normalized log-price, log-volume, and observation-mask channels without future leakage across batched block-diagonal graph topologies.
 
-### Mesa (Agent-Based Modeling)
-- **What it is:** An open-source Python framework that allows you to create Agent-Based Models (ABMs). It manages the spatial grid, the agents, the scheduler, and data collection.
-- **Where we use it:** In `src/simulation/`. We used it to build a synthetic agricultural ecosystem populated by 1,000 autonomous AI farmers to scientifically prove our routing engine works.
+### Mesa 3.5 (Agent-Based Modeling)
+- **What it is:** An open-source Python ABM framework providing `Model`, `Agent`, `AgentSet.shuffle_do`, isolated per-model `rng`, and `DataCollector`.
+- **Where we use it:** `src/simulation/model.py` and `src/simulation/agents.py` (`1,000` autonomous farmers in `run_simulation.py`; `800` farmers across compliance/flood regimes in `scripts/test_trust_simulation.py`).
+
+### Tavily Search API
+- **What it is:** A real-time web retrieval API optimized for structured news and disruption evidence.
+- **Where we use it:** `src/explainability/news_retriever.py`. Queries live localized monsoon flood, transport strike, and harvest news around target APMC clusters (gracefully returning `[]` offline).
 
 ### Groq Cloud (LPUs & Qwen3.8-27b)
-- **What it is:** Groq Language Processing Units (LPUs) are purpose-built deterministic hardware accelerators for LLMs, delivering extreme inference speeds (500+ tokens/sec). Qwen 3.8 27B is an open-weights dense reasoning model.
-- **Where we use it:** In `src/explainability/advisory_generator.py`. It verbalizes the mathematical graph attributions into clear, 2-3 sentence farmer advisories with sub-700ms generation latency.
+- **What it is:** Deterministic Language Processing Units running `qwen/qwen3.8-27b` (`reasoning_effort="none"`, `max_completion_tokens=250`).
+- **Where we use it:** `src/explainability/advisory_generator.py`. Verbalizes graph attributions and verified news snippets into 2–3 sentence farmer advisories, with deterministic template fallback offline.
 
-### Plotly & Sankey Networks
-- **What it is:** A high-performance interactive charting library that renders zoomable, hoverable charts and directed flow diagrams in standard web browsers.
-- **Where we use it:** In `src/visualization/` and `docs/visuals/`. We use Plotly to render standalone interactive HTML telemetry and multi-origin directed Sankey flow diagrams showing how harvest volumes from Nashik, Sangli, and Satara are dynamically allocated to shared APMC terminals.
+### Plotly, Matplotlib & NetworkX
+- **What it is:** Scientific static (300-DPI PNG) and interactive browser (HTML/Sankey) visualization stack.
+- **Where we use it:** `src/visualization/` and `scripts/generate_all_visuals.py`. Generates all 7 figures strictly from live engine runs and syncs PNGs to `web/public/visuals/`.
 
-### Matplotlib & Seaborn Aesthetics
-- **What it is:** The premier scientific visualization library in Python, configured with `seaborn-v0_8-whitegrid` styling and custom typography.
-- **Where we use it:** In `src/visualization/` and `scripts/generate_all_visuals.py`. Generates 300-DPI publication-grade static figures (`01_simulation_herding_vs_wardrop.png` to `07_spatial_mandi_network.png`) with atomic file safety routines to prevent Windows/OneDrive locking collisions.
-
-### React 19 & Vite Single-Page Application (SPA)
-- **What it is:** A cutting-edge, high-performance web frontend architecture built with React 19, TypeScript, Vite 8, and pnpm. Delivers a unified, responsive single-page scientific research walkthrough with zero layout shift and sub-millisecond client-side recalculation.
-- **Where we use it:** In `web/` and `scripts/launch_web_portal.py`. Provides a beautiful, bold scientific web application featuring interactive Frank-Wolfe solvers, Mesa agent simulation explorers, and KaTeX mathematical typography.
-
-### KaTeX Mathematical Typography
-- **What it is:** The fastest math typesetting library for the web, developed by Khan Academy. Renders complex LaTeX equations synchronously into semantic HTML and MathML.
-- **Where we use it:** In `web/src/components/common/MathBlock.tsx` and all research step sections. Formulates the Spatial Arbitrage Payoff equation, Inverse Demand curve, Gaussian Spatial Adjacency kernel, and Joint Beckmann Congestion integral with zero flicker and crisp typography.
-
-### Client-Side Frank-Wolfe & Mesa ABM Engines
-- **What it is:** Fully browser-native TypeScript implementations of the Multi-Origin Frank-Wolfe Wardrop equilibrium solver and Mesa macroeconomic agent simulation model.
-- **Where we use it:** In `web/src/services/frankWolfeSolver.ts` and `web/src/services/mesaSimulationEngine.ts`. Enables users to adjust harvest sliders and agent parameters in real time with instant sub-millisecond recomputation without backend API roundtrips.
-
-### Oxlint & Rolldown/Vite 8
-- **What it is:** Ultra-fast Rust-based JavaScript/TypeScript linter and bundler tooling designed for sub-100ms static analysis and modern module bundling.
-- **Where we use it:** In `web/package.json`. Executes instant linting across all React TypeScript components and mathematical engine modules (`pnpm --dir web lint`).
+### React 19, TypeScript 6, Vite 8 & KaTeX
+- **What it is:** Single-Page Application research portal powered by `oxlint`, Vite 8, KaTeX mathematical typesetting (`MathBlock.tsx`), and browser-native TypeScript optimization/simulation services.
+- **Where we use it:** `web/src/services/` (`frankWolfeSolver.ts`, `mesaSimulationEngine.ts`, `cartelDetector.ts`, `bayesianGate.ts`) and `web/src/components/`.
 
 ---
 
 ## 2. Mathematical & ML Concepts
 
-### Haversine Geodesic Math
-- **What it is:** A formula used to calculate the great-circle distance between two points on a sphere given their longitudes and latitudes.
-- **Where we use it:** In `scripts/build_graph.py`. The Earth is not flat, so simple Euclidean math (a² + b² = c²) is inaccurate over long distances. We use the Haversine formula to calculate the exact physical distance in kilometers between every single APMC market in India.
+### Haversine Geodesic Math & Canonical Market Disambiguation
+- **What it is:** Great-circle sphere distance over `(lat, lon)` coordinates keyed canonically by `(state_name, district_name, market_center_name)` to prevent cross-state market-name collisions.
+- **Where we use it:** `scripts/build_graph.py` (`1,054` canonical nodes in `market_spatial_graph_v2.pt`).
 
-### Gaussian Kernel Adjacency Matrix ($W_{ij}$)
-- **What it is:** A mathematical function that converts physical distance into a measure of "influence" or "similarity," ranging from 0 to 1. It decays exponentially.
-- **Where we use it:** In `scripts/build_graph.py`. If two markets are 10km apart, their prices strongly influence each other (weight ~0.99). If they are 500km apart, they have almost zero influence (weight ~0.00). This matrix ($W_{ij}$) tells our Neural Network exactly how the markets are connected physically.
+### Gaussian Kernel Adjacency Matrix ($W_{ij}$) & Top-K Sparsification
+- **What it is:** Distance-decayed spatial affinity $W_{ij} = \exp(-d_{ij}^2 / (2\sigma^2))$ pruned by threshold (`>= 0.05`) and top-$k$ (`k = 16`, preserving explicit self-loops $W_{ii} = 1.0$).
+- **Where we use it:** `scripts/build_graph.py` ($\sigma = 100\text{ km}$, `16,805` edges) and `src/routing/adversarial_defense.py` / `web/src/services/cartelDetector.ts` ($\sigma = 180\text{ km}$).
 
-### Graph Attention Network (GATv2Conv)
-- **What it is:** A specific type of neural network layer that allows a node (a market) to dynamically weigh the importance of its neighbors' features.
-- **Where we use it:** This will be the spatial layer of our ST-GNN. If Market A is crashing, GATv2 allows Market B to "pay attention" to Market A's panic, ignoring other stable neighbors.
+### Graph Attention Network v2 (`GATv2Conv`) & Causal Dilated TCN
+- **What it is:** Dynamic query-conditioned spatial attention paired with left-padded causal dilated 1D convolutions (`dilations = 1, 2, 4`).
+- **Where we use it:** `src/models/st_gnn.py` (`add_self_loops=False` to preserve explicit $W_{ii} = 1.0$ weights, achieving `38–47 ms` CPU latency).
 
-### Temporal Convolutional Network (TCN)
-- **What it is:** A neural network architecture that uses 1D convolutions (looking back in time) to capture sequence patterns without suffering from the vanishing gradient problems of older models like LSTMs.
-- **Where we use it:** This will be the temporal layer of our ST-GNN. It looks at the past 14 days of prices for a market to detect seasonal arrival cycles and momentum before a crash.
+### Precision-Recall AUC, Tie-Safe Average Precision & Valid-Observation Masking (`IGNORE_INDEX = -100`)
+- **What it is:** Imbalanced event evaluation focused on Crash/Spike precision-recall while masking unobserved trading days (`-100`) to prevent missing-data zero-price Crash artifacts, paired with tie-safe step-function `average_precision_score` (avoiding linear trapezoidal inflation on constant/tied baselines).
+- **Where we use it:** `src/data/apmc_dataset.py`, `src/models/trainer.py`, `scripts/train.py`, `scripts/benchmark_forecasting_baselines.py`.
 
-### Precision-Recall Area Under Curve (PR-AUC)
-- **What it is:** A metric used to evaluate a model's performance when the classes are heavily imbalanced (i.e., normal days are common, market crashes are rare).
-- **Where we use it:** In `src/models/trainer.py`. We explicitly avoid standard ROC-AUC because it can give overly optimistic scores when true negatives (normal days) dominate. PR-AUC focuses strictly on how well we detect the rare, catastrophic crashes.
+### Expected Calibration Error (ECE), Classwise ECE & Multiclass Brier Score
+- **What it is:** Proper scoring and reliability metrics measuring alignment between predicted class probabilities and observed empirical frequencies (top-label ECE, one-vs-rest per-class ECE, and multiclass Brier Score $\frac{1}{N}\sum_{i,c}(p_{ic}-y_{ic})^2 \in [0, 2]$).
+- **Where we use it:** `src/models/calibration.py` and `scripts/benchmark_forecasting_baselines.py`.
 
-### Class-Weighted Cross-Entropy Loss
-- **What it is:** A modification to the standard loss function that penalizes the AI more heavily for making specific mistakes.
-- **Where we use it:** In `scripts/train.py`. We assign a weight of 3.0 to the "Crash" class. If the AI misses a crash (false negative), it receives a massive error penalty, forcing it to learn early momentum indicators.
+### Post-Hoc Temperature & Class-Bias Calibration ($z/T + \mathbf{b}$)
+- **What it is:** Validation-fit logit scaling and class-prior offset calibration correcting both neural overconfidence ($T$) and class-weight / base-rate distribution shift ($\mathbf{b}$) prior to `BayesianExogenousGate` log-odds updates.
+- **Where we use it:** `src/models/calibration.py` and `scripts/benchmark_forecasting_baselines.py` (reducing `ST_GNN v2` `CrashECE` from `0.2448` to `0.0487`).
 
-### ONNX Runtime
-- **What it is:** Open Neural Network Exchange (ONNX) is an open format to represent deep learning models. The ONNX Runtime executes these models in highly optimized C++.
-- **Where we use it:** In `scripts/export_to_onnx.py` and `src/models/onnx_inference.py`. We exported the ST-GNN into ONNX format and proved mathematical zero-loss accuracy ($1.91 \times 10^{-6}$ max logit discrepancy and 0% prediction mismatch across all 1,058 nodes).
+### Causal TCN Spatial Ablation & Perturbation-Decomposed Fidelity+
+- **What it is:** Controlled architectural ablation (`TemporalCausalTCN`, `GCN_TCN`, `GraphSAGE_TCN`) alongside decomposed `Fidelity+` (separating temporal lag masking, top-3 edge removal, and full non-self neighbor removal) stratified by spatial coupling weight tertiles.
+- **Where we use it:** `src/models/baselines.py` and `scripts/benchmark_forecasting_baselines.py`.
 
-### Multi-Origin Beckmann Network Flow (OD Matrix Game Theory)
-- **What it is:** A mathematical formulation extending Wardrop User Equilibrium from a single origin to a network of multiple origin production belts dispatching to shared regional destination terminals. It minimizes the joint Beckmann integral over a product of simplices.
-- **Where we use it:** In `src/routing/multi_origin_frank_wolfe.py` and `src/routing/multi_origin_router.py`. It eliminates cross-village traffic jams (where multiple districts independently dump harvest onto the same APMC at 4:00 AM), dropping regional price volatility by 77.47% (PDI: 0.3628 -> 0.0817).
+### ONNX Runtime & Thread Tuning
+- **What it is:** Cross-platform graph compilation (`st_gnn_v2.onnx`) configured with `ORT_SEQUENTIAL`, `inter_op_num_threads=1`, `ORT_ENABLE_ALL`, and `allow_spinning=0`.
+- **Where we use it:** `scripts/export_to_onnx.py` and `src/models/onnx_inference.py` (`7.2e-7` max `B=1` logit delta, `5.96e-8` `B=2` equivariance, `0%` mismatch across `1,054` nodes).
 
-### Frank-Wolfe Algorithm (Convex Optimization)
-- **What it is:** An iterative optimization algorithm that solves complex geometry problems without requiring computationally expensive "projections" back into the feasible space. It relies on a Linear Minimization Oracle.
-- **Where we use it:** In `src/routing/frank_wolfe.py`. It is the engine that calculates the Wardrop Equilibrium probability split in under 15 milliseconds.
+### Pairwise Frank-Wolfe & Analytical Beckmann Potential
+- **What it is:** Projection-free conditional gradient optimization shifting mass directly between the best and worst active destinations (`S_best - S_away`) with exact 1D scalar root-finding / directional-VI bisection.
+- **Where we use it:** `src/routing/frank_wolfe.py` (~`4.15 ms`), `src/routing/multi_origin_frank_wolfe.py` (~`45.64 ms`), and `web/src/services/frankWolfeSolver.ts`.
 
-### Anticipatory Capacity Buffering (Rogue Herder Immunization)
-- **What it is:** A game-theoretic technique where the router anticipates human non-compliance ($\theta < 1.0$), calculating the rogue volume $(1-\theta)V$ and pre-deducting it from the target market's available capacity before computing the equilibrium for compliant actors.
-- **Where we use it:** In `src/routing/router.py`. It immunizes the market against uncoordinated free-riders dumping produce into high-price markets.
+### Anticipatory Capacity Buffering (Background Rogue Volume)
+- **What it is:** Evaluating compliant flows against `background_volumes + x * V_compliant` on unmodified `baseline_capacities`, where rogue volume targets the highest *unsanitized* raw price.
+- **Where we use it:** `src/routing/router.py`, `src/routing/multi_origin_router.py`, `web/src/services/mesaSimulationEngine.ts`.
 
 ### Real-Time Disruption Impedance Scaling
-- **What it is:** Scaling physical network geodesic distances by the inverse of corridor accessibility ($d_{\text{eff}} = d / R_{\text{access}}$) when verified weather or transport shocks occur.
-- **Where we use it:** In `src/routing/router.py`. It automatically reroutes compliant trucks away from flooded or blocked highways, preserving farmer profits by +53.67%.
+- **What it is:** Scaling effective corridor distance by $d_{\text{eff}} = d / \max(0.05, R_{\text{access}})$ during verified highway blockades or floods.
+- **Where we use it:** `src/routing/router.py`, `src/routing/multi_origin_router.py`, `src/simulation/model.py`.
 
-### Price Dispersion Index (Coefficient of Variation)
-- **What it is:** A statistical measure of how spread out data is relative to its mean ($CV = \sigma / \mu$). 
-- **Where we use it:** In `src/simulation/metrics.py`. We use it to measure macroeconomic stability. A high index means prices are volatile (some markets crashed, some skyrocketed). A low index means perfect spatial market integration.
+### GATv2 Attention Attribution, Temporal Saliency & XAI Fidelity (`Fidelity+` / `Fidelity-`)
+- **What it is:** Extracting `GATv2Conv` $\alpha_{ij}$ and multi-channel `autograd.grad` temporal saliency, evaluated via neutral mean-baseline comprehensiveness (`Fidelity+`) and retained-subgraph sufficiency (`Fidelity-`).
+- **Where we use it:** `src/explainability/graph_explainer.py` and `scripts/test_fidelity.py` (`Fidelity+ = +0.1566`, `Fidelity- = 0.0459`).
 
-### GATv2 Attention Attribution
-- **What it is:** Extracting the dynamic attention weights $\alpha_{ij}$ computed by the Graph Attention Network during the forward pass to measure which neighbor nodes had the strongest message-passing influence.
-- **Where we use it:** In `src/explainability/graph_explainer.py`. It tells us which surrounding mandis drove price contagion or price stability for the target market.
-
-### Temporal Gradient Saliency
-- **What it is:** Computing the partial derivative of the model's output score with respect to its temporal inputs ($\left|\frac{\partial \hat{y}}{\partial X}\right|$).
-- **Where we use it:** In `src/explainability/graph_explainer.py`. It pinpoints which specific days in the 14-day historical rolling window triggered the forecast.
-
-### Bayesian Residual Disruption Gate
-- **What it is:** A Bayesian belief-updating mechanism that dynamically modulates the ST-GNN's prior forecast probabilities $\mathbf{p} = [p_{\text{stable}}, p_{\text{crash}}, p_{\text{spike}}]$ when verified real-world supply disruption signals ($S_{\text{disruption}} \in [-1, 1]$) and highway accessibility ($R_{\text{access}} \in [0, 1]$) are detected.
-- **Where we use it:** In `src/explainability/exogenous_gate.py` and `scripts/test_exogenous_override.py`. It overrules false crash warnings during catastrophic supply-destroying weather shocks (such as the real July 2023 tomato floods case), shifting beliefs from Crash to Spike.
-
-### Sankey Mass-Conservation Flow Networks
-- **What it is:** A directed network visualization where flow width is directly proportional to quantity, enforcing strict nodal mass balance $\sum_{j} X_{ij} = V_i$.
-- **Where we use it:** In `src/visualization/multi_origin_visualizer.py` and `docs/visuals/04_multi_origin_dispatch_equilibrium.html`. Demonstrates how origin harvests from Nashik, Sangli, and Satara are decomposed into destination mandis to balance terminal capacity.
-
-### Economic Phase Transition & Bifurcation Curves
-- **What it is:** A mathematical diagram illustrating qualitative regime changes in equilibrium allocations as an external parameter (e.g., diesel fuel tariff) passes a critical threshold $D^*$.
-- **Where we use it:** In `src/visualization/stress_test_visualizer.py` and `docs/visuals/06_diesel_bifurcation_phase_transition.png`. Visualizes the sudden termination of long-haul metropolitan arbitrage at INR 110/L diesel.
-
-### Spatial Highway Graph & Attention Topology Mapping
-- **What it is:** Geodesic 2D network cartography embedding spatial coordinates, road corridor physical distances, nodal absorption limits, and dynamic GATv2 spatial attention weights ($\alpha_{ij}$).
-- **Where we use it:** In `src/visualization/spatial_network_visualizer.py` and `docs/visuals/07_spatial_mandi_network.png`. Maps Maharashtra APMC hubs, illustrating how price shocks propagate across interstate highway corridors.
+### Bayesian Log-Odds Residual Disruption Gate
+- **What it is:** Updating ST-GNN prior probabilities in log-odds space ($\log P(c) + \beta S_{\text{eff}} L_c$) normalized via softmax.
+- **Where we use it:** `src/explainability/exogenous_gate.py`, `scripts/test_exogenous_override.py`, `web/src/services/bayesianGate.ts`.
 
 ---
 
 ## 3. Economic Theories
 
-### Neuro-Symbolic AI
-- **What it is:** The fusion of deep neural networks (sub-symbolic pattern recognition) with symbolic reasoning and language models to produce explainable, grounded intelligence.
-- **Where we use it:** Our entire Phase 4 explainability tier. The ST-GNN extracts non-linear numerical features, while the LLM verbalizes the causal drivers without hallucination.
+### Performative Prediction & Cobweb Sawtooth Dynamics
+- **What it is:** Reflexive distribution shift where deterministic "best mandi" advice induces 2-day cobweb boom-and-bust price oscillations across markets.
+- **Where we use it:** `src/simulation/model.py` and `web/src/services/mesaSimulationEngine.ts`.
 
 ### Wardrop User Equilibrium
-- **What it is:** A principle from traffic/congestion game theory stating that in an equilibrium state, no individual can achieve a lower cost (or higher payout) by unilaterally changing their route. 
-- **Where we use it:** In our final Routing Engine. Instead of telling all farmers to go to the single "best" market (which would cause a massive traffic jam and price crash there), the engine calculates an equilibrium spread so that every recommended market offers exactly the same net payout after travel costs.
+- **What it is:** Mixed-strategy equilibrium where no farmer can unilaterally improve net realized profit by switching routes.
+- **Where we use it:** `src/routing/frank_wolfe.py`, `src/routing/multi_origin_frank_wolfe.py`, `web/src/services/frankWolfeSolver.ts`.
 
-### Performative Prediction
-- **What it is:** A scenario where the act of making a prediction publicly changes the behavior of the agents, thereby altering the outcome and invalidating the prediction.
-- **Where we use it:** This is the core problem we are solving. If we just predict "Tomato prices will spike in Pune," thousands of farmers will drive to Pune, causing prices to crash. Our entire architecture is designed to achieve *performative stability*—making a prediction that remains true even after farmers act on it.
+### Prospect Theory (Loss Aversion, $\lambda = 2.25$)
+- **What it is:** Kahneman & Tversky's asymmetric value weighting ($-\lambda L^{0.88}$) penalizing downside crash risk in routing decisions.
+- **Where we use it:** `src/simulation/agents.py` and `web/src/services/mesaSimulationEngine.ts`.
 
-### Prospect Theory (Loss Aversion)
-- **What it is:** A behavioral economics theory (Kahneman & Tversky) stating that humans feel the pain of a loss (e.g., losing money) roughly twice as intensely as the joy of an equivalent gain. They are inherently risk-averse.
-- **Where we use it:** In `src/simulation/agents.py`. We injected this psychological bias into our synthetic farmers to ensure our simulation accurately reflects irrational human behavior, rather than perfectly rational robotic behavior.
+### Piecewise-Exponential Inverse Demand Function
+- **What it is:** Congestion price-clearing model $P_j(V_j) = P_0 \exp(-\gamma \max(0, V_j/C_j - 1))$ with $\gamma = 0.721$ calibrated from RBI tomato ARDL elasticity benchmarks (distinguishing demand elasticity $\varepsilon_d$ from exponential congestion sensitivity $\gamma$).
+- **Where we use it:** `src/routing/payoff_functions.py` and `web/src/services/frankWolfeSolver.ts`.
 
-### Inverse Demand Function (Price Elasticity)
-- **What it is:** A mathematical relationship mapping the quantity of a good supplied to the price consumers are willing to pay. 
-- **Where we use it:** In `src/routing/payoff_functions.py`. We used the exact elasticity coefficient for Indian Tomatoes ($-0.721$) sourced from the Reserve Bank of India to simulate how fast the price crashes when a market exceeds its capacity.
+### Two-Pass Spatial Consensus Anomaly Detection (Cartel Defense)
+- **What it is:** Pass 1 isolates price manipulators using a robust weighted median (50% breakdown point); Pass 2 recomputes neighbor consensus excluding flagged nodes before clamping spoofed prices.
+- **Where we use it:** `src/routing/adversarial_defense.py`, `web/src/services/cartelDetector.ts`.
 
-### Spatial Consensus Anomaly Detection (Cartel Spoofing Defense)
-- **What it is:** A graph-theoretic defense algorithm that evaluates candidate APMC prices against a spatially-weighted Gaussian neighbor consensus ($\hat{P}_i = \sum_{j \in \mathcal{N}(i)} \frac{W_{ij}}{\sum_k W_{ik}} P_j$). If a mandi reports an artificial price pump exceeding +35% above its geographic neighbors, it is flagged as an unscrupulous cartel baiting trap and sanitized to safe bounds.
-- **Where we use it:** In `src/routing/adversarial_defense.py` and `src/routing/router.py`. Neutralizes fake price spikes advertised by predatory traders, preventing catastrophic -30.3% post-arrival supply glut crashes.
-
-### Diesel Fuel Price Elasticity & Arbitrage Tipping Point ($D^*$)
-- **What it is:** A parametric sensitivity and bifurcation analysis evaluating how macroeconomic fuel inflation ($c(d) = \text{base} + (\text{diesel}/\text{mileage}) \cdot d$) interacts with perishable market elasticity. Pinpoints the critical diesel price threshold $D^*$ where long-haul arbitrage to distant metropolitan terminals ceases to be profitable, causing an abrupt bifurcation into local market lock-in.
-- **Where we use it:** In `scripts/test_adversarial_and_diesel_stress.py` and `src/routing/router.py`. Quantified that under standard harvest (400t), $D^* = \text{INR } 110/\text{L}$ terminates long-haul arbitrage completely (100% local allocation), whereas under harvest surges (600t), capacity spillover dynamics preserve a residual ~12% distant flow to shield local mandis from localized price crashes.
-
-### Price Dispersion Index (PDI) & Spatial Market Integration
-- **What it is:** A macroeconomic metric defined as the spatial Coefficient of Variation ($\text{CV} = \sigma / \mu$) of commodity prices across interconnected regional mandis. Under uncoordinated El Farol herding, localized supply gluts drive PDI to extreme highs ($0.74 - 0.78$), whereas Wardrop equilibrium routing dampens regional price oscillation, collapsing PDI to $0.08 - 0.29$ (a 60% to 77.5% volatility reduction).
-- **Where we use it:** In `src/simulation/metrics.py`, `scripts/test_trust_simulation.py`, `scripts/test_multi_origin_routing.py`, and `web/src/services/mesaSimulationEngine.ts`. Used as the primary quantitative objective proving macroeconomic supply chain stabilization.
-
-
+### Diesel Fuel Bifurcation Tipping Point ($D^*$) & Price Dispersion Index (PDI)
+- **What it is:** Parametric sweep identifying $D^* = \text{INR } 110/\text{L}$ where long-haul arbitrage collapses into local lock-in, and regional $\text{PDI} = \sigma / \mu$ measuring macroeconomic spatial integration.
+- **Where we use it:** `scripts/test_adversarial_and_diesel_stress.py`, `src/simulation/metrics.py`, `web/src/components/sections/Step5StressTestingSection.tsx`.

@@ -246,6 +246,24 @@ p {
   border: 1px solid var(--border-indigo);
 }
 
+.badge-emerald {
+  background: var(--accent-moss-bg);
+  color: var(--accent-moss-light);
+  border: 1px solid var(--border-moss);
+}
+
+.badge-cyan {
+  background: rgba(82, 137, 181, 0.14);
+  color: var(--accent-cyan-light);
+  border: 1px solid rgba(82, 137, 181, 0.35);
+}
+
+.badge-rose {
+  background: var(--accent-tomato-bg);
+  color: var(--accent-tomato-light);
+  border: 1px solid var(--border-tomato);
+}
+
 /* Tactile Buttons */
 .btn {
   display: inline-flex;

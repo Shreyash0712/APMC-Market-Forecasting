@@ -1,148 +1,193 @@
 """
 File: src/routing/router.py
 Role: Core Routing Interface
-Description: The primary entry point for generating routing recommendations. It 
-aggregates the ST-GNN predictions and physical constraints, passing them to the 
-Frank-Wolfe algorithm to generate a stable, equilibrium-bound distribution of farmers.
-Dependencies: numpy
+Description: Primary entry point for generating congestion-aware Wardrop routing
+recommendations. Integrates statutory state APMC fees (with deterministic fallback),
+adversarial cartel consensus sanitization, exogenous road disruption impedance scaling,
+and anticipatory rogue-herder background volume buffering.
+Dependencies: numpy, psycopg2, python-dotenv, src.routing.frank_wolfe, src.routing.adversarial_defense
 """
 
-import numpy as np
 import os
+import time
+import numpy as np
 import psycopg2
 from dotenv import load_dotenv
-from src.routing.frank_wolfe import compute_wardrop_equilibrium
+
 from src.routing.adversarial_defense import CartelAnomalyDetector
+from src.routing.frank_wolfe import compute_wardrop_equilibrium
+
+DEFAULT_STATE_FEES = {
+    "Punjab": 0.085,
+    "Haryana": 0.065,
+    "Madhya Pradesh": 0.035,
+    "Maharashtra": 0.020,
+    "Gujarat": 0.015,
+    "DEFAULT": 0.030,
+}
+
 
 class GameTheoreticRouter:
     _tax_cache = {}
-    _db_available = None
+    _db_retry_after = 0.0
+    _db_warned = False
 
     def __init__(self, state="DEFAULT", enable_adversarial_defense=False, divergence_threshold=0.35):
         self.state = state
         self.state_fee_rate = self._fetch_state_fee_from_db(state)
         self.enable_adversarial_defense = enable_adversarial_defense
-        self.detector = CartelAnomalyDetector(divergence_threshold=divergence_threshold)
-        
-    def _fetch_state_fee_from_db(self, state_name):
-        """Fetches the latest gazetted APMC tax rate for the state from TimescaleDB with caching and fast failover."""
+        self.detector = (
+            CartelAnomalyDetector(divergence_threshold=divergence_threshold)
+            if enable_adversarial_defense
+            else None
+        )
+
+    def _fetch_state_fee_from_db(self, state_name: str) -> float:
+        """Fetches gazetted APMC tax rate from TimescaleDB with deterministic state fallback."""
         if state_name in GameTheoreticRouter._tax_cache:
             return GameTheoreticRouter._tax_cache[state_name]
 
-        if GameTheoreticRouter._db_available is False:
-            fee = 0.030
-            GameTheoreticRouter._tax_cache[state_name] = fee
-            return fee
+        fallback_fee = DEFAULT_STATE_FEES.get(state_name, DEFAULT_STATE_FEES["DEFAULT"])
 
         load_dotenv()
         db_url = os.environ.get("DB_URL")
-        
+        if not db_url or time.monotonic() < GameTheoreticRouter._db_retry_after:
+            GameTheoreticRouter._tax_cache[state_name] = fallback_fee
+            return fallback_fee
+
         try:
-            conn = psycopg2.connect(db_url, connect_timeout=1)
-            cursor = conn.cursor()
-            # Fetch specific state, fallback to DEFAULT if not found in db
-            cursor.execute("SELECT tax_rate_decimal FROM state_apmc_taxes WHERE state_name = %s", (state_name,))
-            result = cursor.fetchone()
-            
-            if not result:
-                cursor.execute("SELECT tax_rate_decimal FROM state_apmc_taxes WHERE state_name = 'DEFAULT'")
-                result = cursor.fetchone()
-                
-            cursor.close()
-            conn.close()
-            
-            GameTheoreticRouter._db_available = True
-            fee = float(result[0]) if result else 0.030
+            with psycopg2.connect(db_url, connect_timeout=1) as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT tax_rate_decimal FROM state_apmc_taxes WHERE state_name = %s",
+                        (state_name,),
+                    )
+                    result = cursor.fetchone()
+                    if not result:
+                        cursor.execute(
+                            "SELECT tax_rate_decimal FROM state_apmc_taxes WHERE state_name = 'DEFAULT'"
+                        )
+                        result = cursor.fetchone()
+            fee = float(result[0]) if result else fallback_fee
             GameTheoreticRouter._tax_cache[state_name] = fee
             return fee
-        except Exception as e:
-            if GameTheoreticRouter._db_available is None:
-                print(f"Warning: Database connection failed, falling back to 3% default fee. Error: {e}")
-            GameTheoreticRouter._db_available = False
-            fee = 0.030
-            GameTheoreticRouter._tax_cache[state_name] = fee
-            return fee
-        
-    def generate_recommendation(self, mandi_names, predicted_prices, distances, 
-                              total_village_volume, baseline_capacities,
-                              adherence_rate=1.0, disruptions=None,
-                              spatial_weights=None, diesel_price=None, elasticity=None,
-                              truck_mileage=None, return_defense_diagnostics=False):
+        except Exception as exc:
+            if not GameTheoreticRouter._db_warned:
+                print(
+                    f"Info: Database unavailable ({exc}); using statutory fallback rate "
+                    f"{fallback_fee*100:.1f}% for {state_name}."
+                )
+                GameTheoreticRouter._db_warned = True
+            # Retry DB at most once every 60s instead of spamming timeouts
+            GameTheoreticRouter._db_retry_after = time.monotonic() + 60.0
+            GameTheoreticRouter._tax_cache[state_name] = fallback_fee
+            return fallback_fee
+
+    @staticmethod
+    def _format_allocation(mandi_names, optimal_split: np.ndarray, min_pct_threshold: float = 0.01) -> dict:
+        """Prunes negligible tails (<1%), renormalizes, and ensures percentages sum cleanly to 100.00%."""
+        cleaned = np.where(optimal_split > min_pct_threshold, optimal_split, 0.0)
+        if float(np.sum(cleaned)) <= 0.0:
+            best_idx = int(np.argmax(optimal_split))
+            cleaned[best_idx] = 1.0
+        else:
+            cleaned = cleaned / np.sum(cleaned)
+
+        active_indices = [i for i, w in enumerate(cleaned) if w > 0.0]
+        raw_pcts = [round(float(cleaned[i]) * 100.0, 2) for i in active_indices]
+        if raw_pcts:
+            diff = round(100.0 - sum(raw_pcts), 2)
+            max_pos = int(np.argmax(raw_pcts))
+            raw_pcts[max_pos] = round(raw_pcts[max_pos] + diff, 2)
+
+        return {mandi_names[idx]: pct for idx, pct in zip(active_indices, raw_pcts) if pct > 0.0}
+
+    def generate_recommendation(
+        self,
+        mandi_names,
+        predicted_prices,
+        distances,
+        total_village_volume,
+        baseline_capacities,
+        adherence_rate=1.0,
+        disruptions=None,
+        spatial_weights=None,
+        diesel_price=None,
+        elasticity=None,
+        truck_mileage=None,
+        max_iter=200,
+        tol=1e-5,
+        return_defense_diagnostics=False,
+    ):
         """
-        Calculates the Wardrop User Equilibrium with anticipatory compliance buffering,
-        real-time exogenous disruption impedance, and adversarial cartel defense.
-        
-        Args:
-            mandi_names (list): Names of candidate destination mandis.
-            predicted_prices (list/array): Predicted price for each mandi (INR/tonne).
-            distances (list/array): Geodesic driving distances to each mandi (km).
-            total_village_volume (float): Total tonnes of produce to route.
-            baseline_capacities (list/array): Organic daily capacity of each mandi.
-            adherence_rate (float): Estimated fraction of farmers complying (0.0 to 1.0).
-            disruptions (dict): Optional {mandi_name: {'road_accessibility': float, 'supply_disruption': float}}.
-            spatial_weights (np.ndarray): Optional [M, M] spatial adjacency weights for cartel anomaly detection.
-            diesel_price (float): Optional diesel price in INR/L.
-            elasticity (float): Optional price flexibility elasticity coefficient.
-            return_defense_diagnostics (bool): Whether to return anomaly detection metrics.
-            
-        Returns:
-            dict or tuple: Mapping of {mandi_name: percentage_allocation}, optionally with defense diagnostics.
+        Calculates Wardrop User Equilibrium with anticipatory rogue-herder background volume,
+        exogenous road disruption impedance scaling, and optional adversarial cartel defense.
         """
-        # Convert to numpy arrays
-        predicted_prices = np.array(predicted_prices, dtype=np.float64)
-        distances = np.array(distances, dtype=np.float64)
-        capacities = np.array(baseline_capacities, dtype=np.float64)
-        
+        num_mandis = len(mandi_names)
+        if num_mandis == 0:
+            raise ValueError("mandi_names cannot be empty.")
+
+        raw_prices = np.asarray(predicted_prices, dtype=np.float64).copy()
+        eff_distances = np.asarray(distances, dtype=np.float64).copy()
+        capacities = np.asarray(baseline_capacities, dtype=np.float64).copy()
+
+        if not (len(raw_prices) == len(eff_distances) == len(capacities) == num_mandis):
+            raise ValueError("All mandi input arrays must match len(mandi_names).")
+        if np.any(capacities <= 0):
+            raise ValueError("All baseline_capacities must be strictly positive.")
+        if total_village_volume < 0:
+            raise ValueError("total_village_volume must be non-negative.")
+        if not (0.0 <= adherence_rate <= 1.0):
+            raise ValueError("adherence_rate must be in [0.0, 1.0].")
+
         # 0. Adversarial Cartel Defense (Spatial Graph Consensus)
         defense_diagnostics = None
-        if self.enable_adversarial_defense and spatial_weights is not None:
-            defense_diagnostics = self.detector.evaluate_spatial_consensus(predicted_prices, spatial_weights)
-            predicted_prices = defense_diagnostics["sanitized_prices"]
-        
-        # 1. Apply Exogenous Disruption Penalties (Road Accessibility & Floods)
+        sanitized_prices = raw_prices
+        if self.enable_adversarial_defense:
+            if spatial_weights is None:
+                raise ValueError("spatial_weights must be provided when enable_adversarial_defense=True.")
+            w_arr = np.asarray(spatial_weights, dtype=np.float64)
+            if w_arr.shape != (num_mandis, num_mandis):
+                raise ValueError(f"spatial_weights shape {w_arr.shape} must match ({num_mandis}, {num_mandis}).")
+            if self.detector is None:
+                self.detector = CartelAnomalyDetector()
+            defense_diagnostics = self.detector.evaluate_spatial_consensus(raw_prices, w_arr)
+            sanitized_prices = defense_diagnostics["sanitized_prices"]
+
+        # 1. Exogenous Disruption Penalties (Road Accessibility)
         if disruptions:
             for i, name in enumerate(mandi_names):
                 if name in disruptions:
-                    d_info = disruptions[name]
-                    road_acc = float(d_info.get("road_accessibility", 1.0))
-                    # Scale distance inversely with road accessibility (submerged road = severe transit penalty)
+                    road_acc = float(disruptions[name].get("road_accessibility", 1.0))
                     if road_acc < 1.0:
-                        distances[i] = distances[i] / max(0.05, road_acc)
-                        
-        # 2. Anticipatory Compliance Buffering (Shield against Rogue Herders)
-        effective_volume = total_village_volume
-        if adherence_rate < 1.0:
-            rogue_volume = total_village_volume * (1.0 - adherence_rate)
-            compliant_volume = total_village_volume * adherence_rate
-            
-            # Identify the target market that naive rogue herders will attack (highest raw price)
-            rogue_target_idx = int(np.argmax(predicted_prices))
-            
-            # Pre-deduct the rogue volume from that market's capacity buffer
-            capacities[rogue_target_idx] = max(10.0, capacities[rogue_target_idx] - rogue_volume)
-            effective_volume = compliant_volume
+                        eff_distances[i] = eff_distances[i] / max(0.05, road_acc)
 
-        # 3. Run Frank-Wolfe Convex Optimization
+        # 2. Anticipatory Compliance Buffering (Background Rogue Volume)
+        # Rogue herders ignore AI sanitization and chase the highest RAW reported price.
+        background_volumes = np.zeros(num_mandis, dtype=np.float64)
+        compliant_volume = float(total_village_volume)
+        if adherence_rate < 1.0 and total_village_volume > 0:
+            rogue_volume = float(total_village_volume) * (1.0 - adherence_rate)
+            compliant_volume = float(total_village_volume) * adherence_rate
+            rogue_target_idx = int(np.argmax(raw_prices))
+            background_volumes[rogue_target_idx] = rogue_volume
+
+        # 3. Frank-Wolfe Convex Optimization with Exact Line Search
         optimal_split = compute_wardrop_equilibrium(
-            predicted_prices=predicted_prices,
-            distances=distances,
-            total_village_volume=effective_volume,
+            predicted_prices=sanitized_prices,
+            distances=eff_distances,
+            total_village_volume=compliant_volume,
             baseline_capacities=capacities,
             apmc_fee_rate=self.state_fee_rate,
-            max_iter=200,
-            tol=1e-5,
+            max_iter=max_iter,
+            tol=tol,
             elasticity=elasticity,
             diesel_price=diesel_price,
-            truck_mileage=truck_mileage
+            truck_mileage=truck_mileage,
+            background_volumes=background_volumes,
         )
-        
-        # Format the output as a percentage allocation for compliant farmers
-        routing_allocation = {}
-        for i, name in enumerate(mandi_names):
-            if optimal_split[i] > 0.01:
-                routing_allocation[name] = round(float(optimal_split[i]) * 100, 2)
-                
+
+        routing_allocation = self._format_allocation(mandi_names, optimal_split)
         if return_defense_diagnostics:
             return routing_allocation, defense_diagnostics
-            
         return routing_allocation

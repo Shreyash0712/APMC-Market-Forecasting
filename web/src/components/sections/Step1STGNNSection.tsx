@@ -54,7 +54,7 @@ export const Step1STGNNSection: React.FC = () => {
             />
 
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0.75rem 0 0' }}>
-              Nearby markets (e.g., Pune to Vashi: 165 km) exhibit strong edge weights (<InlineMath math="W_{ij} \approx 0.72" />), enabling the 
+              Nearby markets (e.g., Nashik to Vashi: 165 km at <InlineMath math="\sigma = 180\text{ km}" />, or Pune to Vashi: 148 km) exhibit strong edge weights (<InlineMath math="W_{ij} \approx 0.66\text{–}0.71" />), enabling the 
               neural network to transmit arrival volume pressure, whereas distant markets (<InlineMath math="d > 500\text{ km}" />) decay to zero.
             </p>
           </div>
@@ -99,14 +99,14 @@ export const Step1STGNNSection: React.FC = () => {
           </div>
 
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', marginBottom: '1rem', overflowWrap: 'break-word' }}>
-            To guarantee sub-50ms cloud microservice inference on cost-effective CPU instances, the trained PyTorch Geometric model 
-            was compiled into an optimized <strong>ONNX computation graph</strong> (<code className="break-code">data/processed/st_gnn.onnx</code>). 
-            Numerical verification across all 1,058 APMC nodes established exact parity:
+            For hardware-agnostic inference, the trained PyTorch Geometric v2 model 
+            was compiled into an optimized <strong>ONNX computation graph</strong> (<code className="break-code">data/processed/st_gnn_v2.onnx</code>). 
+            Numerical verification across all 1,054 canonical APMC nodes (both batch=1 and batch=2) established exact parity:
           </p>
 
           <MathBlock
-            math="\max_{i \in \mathcal{V}} \left|\hat{y}_i^{\text{onnx}} - \hat{y}_i^{\text{pytorch}}\right| \le 1.91 \times 10^{-6} \quad \implies \quad \text{Classification Mismatch} = 0.0\%"
-            caption="Zero classification mismatch across all 1,058 APMC mandis in India."
+            math="\max_{i \in \mathcal{V}} \left|\hat{y}_i^{\text{onnx}} - \hat{y}_i^{\text{pytorch}}\right| \le 7.2 \times 10^{-7} \quad \implies \quad \text{Classification Mismatch} = 0.0\%"
+            caption="Zero classification mismatch across all 1,054 canonical APMC mandis in India."
           />
         </div>
 
@@ -133,7 +133,16 @@ export const Step1STGNNSection: React.FC = () => {
           <div className="grid-2" style={{ alignItems: 'center', gap: '2rem' }}>
             {/* Embedded 300-DPI Map Preview */}
             <div
+              role="button"
+              tabIndex={0}
+              aria-label="Expand Maharashtra APMC Spatial Network Map"
               onClick={() => setModalOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setModalOpen(true);
+                }
+              }}
               style={{
                 position: 'relative',
                 borderRadius: 'var(--radius-md)',

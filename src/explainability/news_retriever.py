@@ -3,7 +3,8 @@ File: src/explainability/news_retriever.py
 Role: Real-Time External Context Engine
 Description: Queries the Tavily Search API for real-time localized disruptions (weather,
 monsoon flooding, transport strikes, supply shocks) targeting specific APMC mandi clusters.
-Dependencies: tavily-python, dotenv
+Returns an empty list on missing credentials or timeouts instead of fake error snippets.
+Dependencies: tavily-python, python-dotenv
 """
 
 import os
@@ -12,51 +13,56 @@ from tavily import TavilyClient
 
 load_dotenv()
 
+
 class NewsRetriever:
     def __init__(self, api_key=None):
         self.api_key = api_key or os.environ.get("TAVILY_API_KEY")
         self.client = TavilyClient(api_key=self.api_key) if self.api_key else None
 
-    def search_disruptions(self, target_mandi, neighbor_mandis=None, commodity="Tomato", query_context="weather flood harvest arrival"):
-        """
-        Executes a targeted search for regional agricultural disruptions.
-        
-        Args:
-            target_mandi: Name of the primary APMC market (e.g., 'Pune').
-            neighbor_mandis: List of dicts with top influential neighbors.
-            commodity: Commodity name (e.g., 'Tomato').
-            query_context: Context keywords to probe (weather, floods, road strikes).
-            
-        Returns:
-            list of dicts containing title, content summary, and source url.
-        """
+    @staticmethod
+    def _clean_mandi_label(name: str) -> str:
+        """Strips canonical district/state suffix and redundant 'Apmc' tokens for clean search."""
+        short = str(name).split(" | ")[0].strip()
+        return short.replace(" Apmc", "").replace(" APMC", "").strip()
+
+    def search_disruptions(
+        self,
+        target_mandi: str,
+        neighbor_mandis=None,
+        commodity: str = "Tomato",
+        query_context: str = "weather flood harvest arrival",
+    ):
+        """Returns verified news snippets or [] when API key is missing/unreachable."""
         if not self.client:
-            return [{"title": "No Search Client", "content": "TAVILY_API_KEY not configured.", "url": ""}]
-            
-        # Build query focusing on the market cluster
-        cluster_names = [target_mandi]
+            return []
+
+        cluster_names = [self._clean_mandi_label(target_mandi)]
         if neighbor_mandis:
             for nbr in neighbor_mandis[:2]:
-                cluster_names.append(nbr.get("mandi", ""))
-                
-        cluster_str = " ".join(cluster_names)
-        query = f"{cluster_str} {commodity} APMC mandi {query_context}"
-        
+                lbl = self._clean_mandi_label(nbr.get("mandi", ""))
+                if lbl and lbl not in cluster_names:
+                    cluster_names.append(lbl)
+
+        cluster_str = " OR ".join(cluster_names)
+        query = f"({cluster_str}) {commodity} mandi APMC {query_context}"
+
         try:
             response = self.client.search(
                 query=query,
                 search_depth="advanced",
                 max_results=3,
-                include_raw_content=False
+                include_raw_content=False,
+                timeout=10,
             )
-            
-            snippets = []
-            for item in response.get("results", []):
-                snippets.append({
+            return [
+                {
                     "title": item.get("title", ""),
                     "content": item.get("content", ""),
-                    "url": item.get("url", "")
-                })
-            return snippets
-        except Exception as e:
-            return [{"title": "Search Error", "content": f"Unable to fetch web context: {e}", "url": ""}]
+                    "url": item.get("url", ""),
+                }
+                for item in response.get("results", [])
+                if item.get("content")
+            ]
+        except Exception as exc:
+            print(f"Warning: Tavily search failed ({exc}); proceeding without external news context.")
+            return []

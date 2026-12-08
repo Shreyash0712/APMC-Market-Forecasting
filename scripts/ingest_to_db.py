@@ -1,15 +1,17 @@
 """
 File: scripts/ingest_to_db.py
 Role: Data Ingestion Pipeline
-Description: Loads the filtered perishables dataset using memory-safe Pandas casting, and executes a bulk insert into the local TimescaleDB instance. Computes PostGIS geometry points on the fly.
-Dependencies: pandas, psycopg2
+Description: Loads the filtered perishables dataset using memory-safe Pandas casting,
+sanitizes IEEE-754 NaN values to SQL NULL, and executes an idempotent bulk insert
+into the local TimescaleDB instance with PostGIS geometry generation.
+Dependencies: pandas, psycopg2, python-dotenv
 """
 
+import os
+import time
 import pandas as pd
 import psycopg2
 import psycopg2.extras
-import time
-import os
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -17,115 +19,115 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FILE_PATH = os.path.join(BASE_DIR, "IDP_APMC_NEW", "filtered_perishables.csv")
 DB_URL = os.environ.get("DB_URL")
 
+REQUIRED_COLS = [
+    "id", "date", "state_name", "district_name", "market_center_name",
+    "latitude", "longitude", "commodity_name", "variety",
+    "arrival_quantity", "min_price", "max_price", "modal_price",
+]
+
+
+def _clean_float(val):
+    return None if pd.isna(val) else float(val)
+
+
+def _clean_int(val):
+    return None if pd.isna(val) else int(val)
+
+
+def _clean_str(val):
+    return None if pd.isna(val) else str(val).strip()
+
 
 def load_apmc_data():
     print(f"Loading data from {FILE_PATH}...")
     dtypes = {
-        'state_name': 'category',
-        'district_name': 'category',
-        'market_center_name': 'category',
-        'commodity_name': 'category',
-        'variety': 'category',
-        'arrival_quantity': 'float32',
-        'min_price': 'float32',
-        'max_price': 'float32',
-        'modal_price': 'float32',
-        'latitude': 'float32',
-        'longitude': 'float32'
+        "state_name": "category",
+        "district_name": "category",
+        "market_center_name": "category",
+        "commodity_name": "category",
+        "variety": "category",
+        "arrival_quantity": "float32",
+        "min_price": "float32",
+        "max_price": "float32",
+        "modal_price": "float32",
+        "latitude": "float32",
+        "longitude": "float32",
     }
-    df = pd.read_csv(FILE_PATH, dtype=dtypes, parse_dates=['date'])
-    # Handle NaN values before insertion
-    df = df.where(pd.notnull(df), None)
-    return df
+    available_cols = pd.read_csv(FILE_PATH, nrows=0).columns.tolist()
+    usecols = [c for c in REQUIRED_COLS if c in available_cols]
+    return pd.read_csv(FILE_PATH, usecols=usecols, dtype=dtypes, parse_dates=["date"])
+
+
+def _iter_sanitized_rows(df):
+    has_id = "id" in df.columns
+    for row in df.itertuples(index=False):
+        lat = _clean_float(row.latitude)
+        lon = _clean_float(row.longitude)
+        yield (
+            _clean_int(row.id) if has_id else None,
+            row.date.date() if pd.notnull(row.date) else None,
+            _clean_str(row.state_name),
+            _clean_str(row.district_name),
+            _clean_str(row.market_center_name),
+            lat,
+            lon,
+            lon,
+            lat,
+            _clean_str(row.commodity_name),
+            _clean_str(row.variety),
+            _clean_float(row.arrival_quantity),
+            _clean_float(row.min_price),
+            _clean_float(row.max_price),
+            _clean_float(row.modal_price),
+        )
+
 
 def ingest_data():
+    if not DB_URL:
+        raise RuntimeError("DB_URL environment variable is not set. Configure .env before running ingestion.")
+
     df = load_apmc_data()
     print(f"Data loaded into memory: {len(df)} rows.")
 
-    conn = psycopg2.connect(DB_URL)
-    cursor = conn.cursor()
-
-    # The SQL query creates the PostGIS geometry directly from lat/lon during insertion
     insert_query = """
         INSERT INTO market_arrivals (
-            id, record_date, state_name, district_name, market_center_name, 
-            latitude, longitude, geom, commodity_name, variety, 
+            id, record_date, state_name, district_name, market_center_name,
+            latitude, longitude, geom, commodity_name, variety,
             arrival_quantity, min_price, max_price, modal_price
         ) VALUES %s
         ON CONFLICT DO NOTHING
     """
-    
-    print("Preparing bulk insert payload...")
-    # Generator to yield tuples for insertion
-    def get_tuples():
-        for row in df.itertuples(index=False):
-            # Extract values, handle potential NaN coordinates for geom creation
-            id_val = getattr(row, 'id', None)
-            date_val = row.date
-            lat = row.latitude
-            lon = row.longitude
-            
-            # PostGIS syntax: ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)
-            # However, execute_values escapes inputs, so we can't directly embed ST_MakePoint in the VALUES block via tuple easily.
-            # Instead, we will alter the insert_query slightly or just pass longitude and latitude and compute it inside.
-            pass
-
-    # Let's adjust the query to cast the coordinates properly
-    insert_query = """
-        INSERT INTO market_arrivals (
-            id, record_date, state_name, district_name, market_center_name, 
-            latitude, longitude, geom, commodity_name, variety, 
-            arrival_quantity, min_price, max_price, modal_price
-        ) VALUES %s
-    """
-    
-    # Actually, execute_values requires a template to apply ST_MakePoint. 
-    # Template: ( %s, %s, %s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(CAST(%s AS float), CAST(%s AS float)), 4326), %s, %s, %s, %s, %s, %s )
     template = """(
-        %s, %s, %s, %s, %s, 
-        %s, %s, 
-        ST_SetSRID(ST_MakePoint(%s, %s), 4326), 
+        %s, %s, %s, %s, %s,
+        %s, %s,
+        CASE WHEN %s IS NOT NULL AND %s IS NOT NULL
+             THEN ST_SetSRID(ST_MakePoint(%s, %s), 4326)
+             ELSE NULL END,
         %s, %s, %s, %s, %s, %s
     )"""
-    
-    tuples = []
-    for row in df.itertuples(index=False):
-        # row.longitude goes twice (one for column, one for MakePoint), same for lat
-        # Wait, if longitude is None, ST_MakePoint fails. 
-        lon = row.longitude if pd.notnull(row.longitude) else None
-        lat = row.latitude if pd.notnull(row.latitude) else None
-        
-        tuples.append((
-            getattr(row, 'id', None),
-            row.date,
-            row.state_name,
-            row.district_name,
-            row.market_center_name,
-            lat,
-            lon,
-            lon, # For ST_MakePoint X
-            lat, # For ST_MakePoint Y
-            row.commodity_name,
-            row.variety,
-            row.arrival_quantity,
-            row.min_price,
-            row.max_price,
-            row.modal_price
-        ))
 
-    print("Executing bulk insertion into TimescaleDB...")
-    start_time = time.time()
-    
-    psycopg2.extras.execute_values(
-        cursor, insert_query, tuples, template=template, page_size=10000
-    )
-    
-    conn.commit()
-    cursor.close()
-    conn.close()
-    
-    end_time = time.time()
-    print(f"Ingestion successful! Time elapsed: {end_time - start_time:.2f} seconds.")
+    def _row_generator():
+        for rec in _iter_sanitized_rows(df):
+            # rec[7], rec[8] are lon, lat for CASE + ST_MakePoint
+            yield (
+                rec[0], rec[1], rec[2], rec[3], rec[4],
+                rec[5], rec[6], rec[7], rec[8], rec[7], rec[8],
+                rec[9], rec[10], rec[11], rec[12], rec[13], rec[14],
+            )
+
+    print("Executing streaming bulk insertion into TimescaleDB...")
+    start_time = time.perf_counter()
+
+    with psycopg2.connect(DB_URL) as conn:
+        with conn.cursor() as cursor:
+            psycopg2.extras.execute_values(
+                cursor, insert_query, _row_generator(), template=template, page_size=5000
+            )
+        conn.commit()
+
+    elapsed = time.perf_counter() - start_time
+    print(f"Ingestion successful! Time elapsed: {elapsed:.2f} seconds.")
+
 
 if __name__ == "__main__":
     ingest_data()

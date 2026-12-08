@@ -135,10 +135,12 @@ export const Navbar: React.FC = () => {
 
           {/* Mobile Menu Toggle Button */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="btn btn-outline mobile-menu-btn"
             style={{ padding: '0.4rem', display: 'none' }}
             aria-label="Toggle Navigation Menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -190,14 +192,6 @@ export const Navbar: React.FC = () => {
           }
           .mobile-menu-btn {
             display: inline-flex !important;
-          }
-        }
-        @media (max-width: 640px) {
-          .telemetry-pill {
-            display: none !important;
-          }
-          .hide-mobile-badge {
-            display: none !important;
           }
         }
       `}</style>

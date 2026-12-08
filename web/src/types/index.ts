@@ -1,9 +1,9 @@
 /**
  * File: web/src/types/index.ts
  * Role: Data Contracts & Type Definitions
- * Description: Core TypeScript interfaces representing agricultural origins, 
- * destination APMC mandis, multi-origin flow matrices, agent-based simulation states, 
- * adversarial cartel consensus records, and exogenous weather shock scenarios.
+ * Description: Core TypeScript interfaces representing agricultural origins,
+ * destination APMC mandis, multi-origin flow matrices, agent-based simulation states,
+ * adversarial cartel consensus records, Bayesian gate outputs, and shock scenarios.
  * Dependencies: None
  */
 
@@ -35,11 +35,14 @@ export interface FlowAllocation {
 
 export interface MultiOriginResult {
   allocations: FlowAllocation[];
-  destinationStates: Record<string, {
-    clearingPrice: number;
-    totalArrivingTonnes: number;
-    capacityUtilizationPct: number;
-  }>;
+  destinationStates: Record<
+    string,
+    {
+      clearingPrice: number;
+      totalArrivingTonnes: number;
+      capacityUtilizationPct: number;
+    }
+  >;
   uncoordinatedArrivals: Record<string, number>;
   uncoordinatedPrices: Record<string, number>;
   iterations: number;
@@ -61,6 +64,8 @@ export interface SimulationDayRecord {
   pdiWardrop: number;
   marketAVolumeBase: number;
   marketAVolumeWardrop: number;
+  avgProfitBase: number;
+  avgProfitWardrop: number;
 }
 
 export interface SimulationRunResult {
@@ -70,6 +75,8 @@ export interface SimulationRunResult {
   volatilityReductionPct: number;
   marketAMeanPriceBase: number;
   marketAMeanPriceWardrop: number;
+  meanProfitBase: number;
+  meanProfitWardrop: number;
 }
 
 export interface CartelAnalysis {
@@ -79,6 +86,20 @@ export interface CartelAnalysis {
   sanitizedPrices: number[];
   divergencePcts: number[];
   flags: boolean[];
+  naivePuneAllocPct: number;
+  defendedPuneAllocPct: number;
+  naivePuneClearingPrice: number;
+  defendedPuneClearingPrice: number;
+  naiveCrashPct: number;
+}
+
+export interface BayesianGateResult {
+  originalPrediction: 'Stable' | 'Crash' | 'Spike';
+  updatedPrediction: 'Stable' | 'Crash' | 'Spike';
+  originalProbs: { Stable: number; Crash: number; Spike: number };
+  updatedProbs: { Stable: number; Crash: number; Spike: number };
+  overrideOccurred: boolean;
+  effectiveShock: number;
 }
 
 export interface ShockScenario {

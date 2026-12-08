@@ -25,15 +25,15 @@ export const ImageModal: React.FC<ImageModalProps> = ({
   onClose,
 }) => {
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -42,6 +42,9 @@ export const ImageModal: React.FC<ImageModalProps> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="image-modal-title"
       style={{
         position: 'fixed',
         inset: 0,
@@ -83,7 +86,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
           }}
         >
           <div>
-            <h4 style={{ fontSize: '1.1rem', margin: 0, color: 'var(--text-primary)' }}>{title}</h4>
+            <h4 id="image-modal-title" style={{ fontSize: '1.1rem', margin: 0, color: 'var(--text-primary)' }}>{title}</h4>
             {subtitle && (
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0.2rem 0 0' }}>
                 {subtitle}
@@ -103,6 +106,8 @@ export const ImageModal: React.FC<ImageModalProps> = ({
               <Download size={14} /> Full Res
             </a>
             <button
+              type="button"
+              aria-label="Close modal"
               onClick={onClose}
               className="btn btn-outline"
               style={{ padding: '0.4rem 0.6rem', color: 'var(--text-secondary)' }}

@@ -1,80 +1,91 @@
 """
 File: scripts/test_routing.py
 Role: Validation Script
-Description: Tests the Game-Theoretic Routing Engine to ensure the Frank-Wolfe algorithm 
-prevents the Herding Dilemma. Validates that even if one market has a massive price premium, 
-the router probabilistically splits the traffic to maintain equilibrium.
-Dependencies: sys, os
+Description: Validates the Game-Theoretic Routing Engine (Frank-Wolfe with exact
+Beckmann line search) to ensure Wardrop User Equilibrium equalizes marginal net payoffs
+across utilized mandis and meets the sub-50ms latency target.
+Dependencies: sys, os, time, numpy, src.routing.router, src.routing.payoff_functions
 """
 
-import sys
 import os
+import sys
 import time
+import numpy as np
 
-# Add src to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.routing.router import GameTheoreticRouter
 from src.routing.payoff_functions import compute_net_payoff
+from src.routing.router import GameTheoreticRouter
+
 
 def test_routing_equilibrium():
     print("Initializing Wardrop Routing Engine (State: Maharashtra)...")
     router = GameTheoreticRouter(state="Maharashtra")
-    
-    # Scenario setup:
-    # Market A has a massive price premium (25,000 INR/tonne) but is slightly further away.
-    # Market B has a standard price (15,000 INR/tonne) and is close.
-    # Market C has a low price (10,000 INR/tonne) but is extremely close.
-    # The village has 500 tonnes of produce to sell today.
-    mandi_names = ["Market A (Premium)", "Market B (Standard)", "Market C (Low)"]
-    predicted_prices = [25000, 15000, 10000] # INR per tonne
-    distances = [120, 40, 10]                # km from village
-    baseline_capacities = [200, 150, 100]    # Tonnes per day before price crashes
-    total_village_volume = 500               # Massive volume that will crash any single market
-    
+
+    mandis = ["Market A (Premium)", "Market B (Standard)", "Market C (Low)"]
+    predicted_prices = [25000.0, 15000.0, 10000.0]
+    distances = [120.0, 40.0, 10.0]
+    capacities = [200.0, 150.0, 100.0]
+    total_volume = 500.0
+
     print("\n--- Test Scenario ---")
-    print(f"Total Volume to Route: {total_village_volume} tonnes")
-    print(f"Candidate Mandis: {mandi_names}")
+    print(f"Total Volume to Route: {total_volume} tonnes")
+    print(f"Candidate Mandis: {mandis}")
     print(f"Base Predicted Prices: {predicted_prices}")
-    
-    # Run the engine
-    start_time = time.time()
+
+    # Warmup + perf_counter benchmark
+    _ = router.generate_recommendation(mandis, predicted_prices, distances, total_volume, capacities)
+    t0 = time.perf_counter()
     allocation = router.generate_recommendation(
-        mandi_names=mandi_names,
+        mandi_names=mandis,
         predicted_prices=predicted_prices,
         distances=distances,
-        total_village_volume=total_village_volume,
-        baseline_capacities=baseline_capacities
+        total_village_volume=total_volume,
+        baseline_capacities=capacities,
     )
-    end_time = time.time()
-    
+    latency_ms = (time.perf_counter() - t0) * 1000.0
+
     print("\n--- Wardrop Equilibrium Results ---")
-    for mandi, percentage in allocation.items():
-        tonnes_assigned = (percentage / 100.0) * total_village_volume
-        print(f"{mandi}: {percentage}% ({tonnes_assigned:.1f} tonnes)")
-        
-    print(f"\nOptimization Latency: {(end_time - start_time) * 1000:.2f} ms")
-    
-    # Verification: Ensure no market got 100% of the volume
-    assert len(allocation) > 1, "ROUTING FAILED: The algorithm routed everyone to a single market (Herding Dilemma occurred!)."
-    
-    # Verify Equilibrium: The net payoffs at all utilized markets should be roughly equal
+    for mandi, pct in allocation.items():
+        vol = (pct / 100.0) * total_volume
+        print(f"{mandi}: {pct:.2f}% ({vol:.1f} tonnes)")
+
+    print(f"\nOptimization Latency: {latency_ms:.2f} ms")
+    assert abs(sum(allocation.values()) - 100.0) < 0.05, f"Allocations do not sum to 100%: {allocation}"
+    assert len(allocation) > 1, "Router failed to split traffic and caused herding!"
+    assert latency_ms < 50.0, f"Routing latency {latency_ms:.2f} ms exceeded 50 ms budget!"
+
     print("\n--- Verifying Equilibrium (Checking Marginal Payoffs) ---")
-    for mandi, percentage in allocation.items():
-        idx = mandi_names.index(mandi)
-        allocated_vol = (percentage / 100.0) * total_village_volume
-        
-        payoff = compute_net_payoff(
-            predicted_price_per_tonne=predicted_prices[idx],
-            distance_km=distances[idx],
-            volume_tonnes=1.0,
-            allocated_volume=allocated_vol,
-            baseline_capacity=baseline_capacities[idx],
-            apmc_fee_rate=router.state_fee_rate
-        )
-        print(f"Net Marginal Payoff at {mandi}: INR {payoff:.2f} / tonne")
-        
-    print("\nSUCCESS: The Frank-Wolfe algorithm successfully distributed the volume to equalize payoffs and prevent a crash!")
+    active_payoffs = []
+    for idx, name in enumerate(mandis):
+        if name in allocation:
+            vol = (allocation[name] / 100.0) * total_volume
+            payoff = compute_net_payoff(
+                predicted_prices[idx], distances[idx], 1.0, vol, capacities[idx], router.state_fee_rate
+            )
+            active_payoffs.append(payoff)
+            print(f"Net Marginal Payoff at {name}: INR {payoff:.2f} / tonne")
+
+    payoff_spread = max(active_payoffs) - min(active_payoffs)
+    print(f"Equilibrium Payoff Spread: INR {payoff_spread:.2f} / tonne")
+    assert payoff_spread < 5.0, f"Wardrop equilibrium not converged: spread={payoff_spread:.2f}"
+
+    # Edge case verification: Anticipatory Rogue Herder Buffering when rogue volume >= capacity
+    buffered_alloc = router.generate_recommendation(
+        mandi_names=mandis,
+        predicted_prices=predicted_prices,
+        distances=distances,
+        total_village_volume=700.0,
+        baseline_capacities=[300.0, 300.0, 100.0],
+        adherence_rate=0.5,  # 350t rogue goes to Market A (>300t capacity!)
+    )
+    assert abs(sum(buffered_alloc.values()) - 100.0) < 0.05
+    assert buffered_alloc.get("Market A (Premium)", 0.0) < 50.0, (
+        f"Compliant volume should divert away from rogue-flooded Market A: {buffered_alloc}"
+    )
+
+    print("\nSUCCESS: Exact Wardrop Equilibrium & Rogue Capacity Buffering verified!")
+
 
 if __name__ == "__main__":
     test_routing_equilibrium()

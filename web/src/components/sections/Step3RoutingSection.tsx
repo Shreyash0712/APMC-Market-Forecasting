@@ -31,10 +31,12 @@ export const Step3RoutingSection: React.FC = () => {
     return solveMultiOriginEquilibrium([nashikHarvest, sangliHarvest, sataraHarvest]);
   }, [nashikHarvest, sangliHarvest, sataraHarvest]);
 
-  const vashiCoordPrice = solution.destinationStates['Vashi (Mumbai) APMC']?.clearingPrice || 23584;
-  const vashiUncoordPrice = solution.uncoordinatedPrices['Vashi (Mumbai) APMC'] || 7761.52;
-  const vashiRecoveryPct = ((vashiCoordPrice - vashiUncoordPrice) / vashiUncoordPrice) * 100.0;
-  const pdiCollapsePct = ((solution.uncoordinatedPDI - solution.coordinatedPDI) / solution.uncoordinatedPDI) * 100.0;
+  const vashiCoordPrice = solution.destinationStates['Vashi (Mumbai) APMC']?.clearingPrice || 22968;
+  const vashiUncoordPrice = solution.uncoordinatedPrices['Vashi (Mumbai) APMC'] || 7725.79;
+  const vashiUncoordVol = solution.uncoordinatedArrivals['Vashi (Mumbai) APMC'] || 2593.4;
+  const vashiOverloadPct = (vashiUncoordVol / 900.0) * 100.0;
+  const vashiRecoveryPct = ((vashiCoordPrice - vashiUncoordPrice) / Math.max(1, vashiUncoordPrice)) * 100.0;
+  const pdiCollapsePct = ((solution.uncoordinatedPDI - solution.coordinatedPDI) / Math.max(1e-6, solution.uncoordinatedPDI)) * 100.0;
 
   return (
     <section id="step-3-routing" className="section-wrapper">
@@ -67,7 +69,7 @@ export const Step3RoutingSection: React.FC = () => {
             </p>
 
             <MathBlock
-              math="\min_{\mathbf{X}} \sum_{m \in \mathcal{D}} \int_0^{y_m} -P_m(w)\,dw + \sum_{o \in \mathcal{O}} \sum_{m \in \mathcal{D}} X_{o, m} \cdot \left(\text{TransportCost}(o, m) + \text{Tax}_m\right)"
+              math="\min_{\mathbf{X}} \sum_{m \in \mathcal{D}} \int_0^{y_m} -(1 - \gamma_m)(1 - \delta \tau) P_m(w)\,dw + \sum_{o \in \mathcal{O}} \sum_{m \in \mathcal{D}} X_{o, m} \cdot \text{TransportCost}(o, m)"
               caption="Where y_m = \sum_o X_{o,m} is total arriving tonnage at destination m, subject to \sum_m X_{o,m} = V_o."
             />
           </div>
@@ -77,18 +79,18 @@ export const Step3RoutingSection: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1rem' }}>
               <Zap size={20} color="var(--accent-moss)" />
               <h3 style={{ fontSize: '1.15rem', color: 'var(--text-primary)' }}>
-                4.2 The Frank-Wolfe Linear Minimization Oracle
+                4.2 Pairwise Frank-Wolfe &amp; Linear Minimization Oracle
               </h3>
             </div>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '0.75rem', fontSize: '0.925rem' }}>
               Standard gradient projection methods fail because projecting high-dimensional flows back onto 
               multi-origin product simplices <InlineMath math="\prod_o \Delta^{|\mathcal{D}|}" /> is computationally massive. 
-              The <strong>Frank-Wolfe algorithm</strong> is projection-free:
+              <strong>Pairwise Frank-Wolfe</strong> is projection-free and shifts mass directly from worst active mandis to best mandis:
             </p>
 
             <MathBlock
-              math="\mathbf{S}^{(k)} = \arg\min_{\mathbf{S} \in \mathcal{X}} \langle \nabla F(\mathbf{X}^{(k)}), \mathbf{S} \rangle, \quad \mathbf{X}^{(k+1)} = (1 - \gamma_k) \mathbf{X}^{(k)} + \gamma_k \mathbf{S}^{(k)}"
-              caption="Where step size \gamma_k = \frac{2}{k + 2} guarantees the convex combination stays strictly within the feasible set."
+              math="\mathbf{D}^{(k)} = \mathbf{S}_{\text{best}}^{(k)} - \mathbf{S}_{\text{away}}^{(k)}, \quad \mathbf{X}^{(k+1)} = \mathbf{X}^{(k)} + \alpha_k \mathbf{D}^{(k)}"
+              caption="Where \alpha_k is solved via exact 1D directional-VI bisection, keeping flows strictly within the feasible simplex."
             />
 
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0.75rem 0 0' }}>
@@ -130,6 +132,7 @@ export const Step3RoutingSection: React.FC = () => {
               </div>
               <input
                 type="range"
+                aria-label="Nashik Belt Harvest Volume"
                 min="200"
                 max="2500"
                 step="50"
@@ -148,6 +151,7 @@ export const Step3RoutingSection: React.FC = () => {
               </div>
               <input
                 type="range"
+                aria-label="Sangli Belt Harvest Volume"
                 min="200"
                 max="2500"
                 step="50"
@@ -166,6 +170,7 @@ export const Step3RoutingSection: React.FC = () => {
               </div>
               <input
                 type="range"
+                aria-label="Satara Belt Harvest Volume"
                 min="100"
                 max="1500"
                 step="50"
@@ -183,7 +188,7 @@ export const Step3RoutingSection: React.FC = () => {
             <MetricCard
               label="Uncoordinated Vashi Crash"
               value={`₹${vashiUncoordPrice.toLocaleString()}`}
-              delta="287.5% Overload"
+              delta={`${vashiOverloadPct.toFixed(1)}% Overload`}
               deltaType="negative"
               subtext="Tragedy of the commons"
               accentColor="rose"

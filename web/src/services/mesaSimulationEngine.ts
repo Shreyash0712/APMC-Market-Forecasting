@@ -1,77 +1,28 @@
 /**
  * File: web/src/services/mesaSimulationEngine.ts
  * Role: Macroeconomic Agent-Based Simulation Engine (Browser Runtime)
- * Description: Client-side simulator replicating the Python Mesa ABM architecture.
- * Simulates autonomous farmer agents making daily harvest dispatch decisions over 
- * a multi-day horizon under both uncoordinated herding (Baseline) and Wardrop 
- * User Equilibrium routing (Intervention) with Prospect Theory loss aversion.
- * Exactly replicates the simulation loop from src/simulation/model.py and scripts/generate_all_visuals.py.
- * Dependencies: ../types/index.ts, ./frankWolfeSolver.ts
+ * Description: Client-side simulator replicating src/simulation/model.py and agents.py.
+ * Uses seeded heterogeneous agent volumes (1-5t), Bernoulli adherence draws conserving
+ * total harvest mass, pre-congestion baseline prices for Wardrop routing, and
+ * Kahneman-Tversky Prospect Theory loss aversion (lambda=2.25).
+ * Dependencies: ../types/index.ts, ./frankWolfeSolver.ts, ../data/researchConstants.ts
  */
 
 import type { SimulationRunResult, SimulationDayRecord } from '../types';
-import { inverseDemandFunction } from './frankWolfeSolver';
+import { ECONOMIC_BASELINES } from '../data/researchConstants';
+import {
+  calculateTransportCost,
+  computeSpoilageFactor,
+  inverseDemandFunction,
+  solveSingleOriginWardrop,
+} from './frankWolfeSolver';
 
 export interface SimConfig {
-  numAgents: number; // 100 to 1500 (default 500 for Fig 1, 800 for Benchmark)
-  horizonDays: number; // 10 to 60 (default 30)
-  adherenceRatePct: number; // 0 to 100% (default 100% for Fig 1, 85% for XAI)
+  numAgents: number;
+  horizonDays: number;
+  adherenceRatePct: number;
 }
 
-/**
- * Solves single-origin Wardrop User Equilibrium using the Frank-Wolfe conditional gradient algorithm.
- * Evaluates net payoffs (clearing price * (1 - tax) - transport cost) across active mandis.
- */
-function solveSingleOriginWardrop(
-  basePrices: number[],
-  capacities: number[],
-  distances: number[],
-  volume: number,
-  apmcFeeRate: number = 0.03,
-  dieselPrice: number = 90.0,
-  mileage: number = 15.0,
-  elasticity: number = 0.721,
-  maxIter: number = 120
-): number[] {
-  const n = basePrices.length;
-  let x = Array.from({ length: n }, () => 1.0 / n);
-
-  const fuelCostPerKm = dieselPrice / Math.max(0.5, mileage); // 6.0 INR/km
-  const transportCosts = distances.map((d) => 500 + fuelCostPerKm * d);
-
-  for (let k = 0; k < maxIter; k++) {
-    // Current marginal payoffs per tonne
-    const payoffs = x.map((frac, i) => {
-      const arrivingVol = frac * volume;
-      const clearP = inverseDemandFunction(basePrices[i], arrivingVol, capacities[i], elasticity);
-      return clearP * (1.0 - apmcFeeRate) - transportCosts[i];
-    });
-
-    // LMO: index of highest net payoff
-    let bestIdx = 0;
-    let maxPayoff = payoffs[0];
-    for (let i = 1; i < n; i++) {
-      if (payoffs[i] > maxPayoff) {
-        maxPayoff = payoffs[i];
-        bestIdx = i;
-      }
-    }
-
-    const s = Array.from({ length: n }, (_, i) => (i === bestIdx ? 1.0 : 0.0));
-    const currentExpected = x.reduce((sum, frac, i) => sum + frac * payoffs[i], 0);
-    const gap = maxPayoff - currentExpected;
-    if (gap < 1.0) break; // within 1 INR/tonne convergence
-
-    const gamma = 2.0 / (k + 2.0);
-    x = x.map((frac, i) => (1.0 - gamma) * frac + gamma * s[i]);
-  }
-
-  return x;
-}
-
-/**
- * Linear congruential generator with fixed seed for deterministic, jitter-free render cycles.
- */
 function createPrng(seed: number = 42) {
   let s = seed % 2147483647;
   if (s <= 0) s += 2147483646;
@@ -81,84 +32,127 @@ function createPrng(seed: number = 42) {
   };
 }
 
+function applyProspectAversion(
+  probs: number[],
+  downsideRisks: number[],
+  lambda: number = 2.25
+): number[] {
+  const weighted = probs.map((p, i) => {
+    const disutility = lambda * Math.pow(Math.max(0.0, downsideRisks[i]), 0.88) * 0.2;
+    return p * Math.max(0.25, 1.0 - disutility);
+  });
+  const total = weighted.reduce((a, b) => a + b, 0);
+  return total > 0 ? weighted.map((w) => w / total) : probs;
+}
+
+function computeAgentProfit(
+  clearingPrice: number,
+  distanceKm: number,
+  volumeTonnes: number,
+  feeRate: number
+): number {
+  const effectiveVol = volumeTonnes * computeSpoilageFactor(distanceKm);
+  const netRevenue = clearingPrice * effectiveVol * (1.0 - feeRate);
+  const transport = calculateTransportCost(distanceKm, volumeTonnes);
+  return netRevenue - transport;
+}
+
 export function runAgentBasedSimulation(config: SimConfig): SimulationRunResult {
   const { numAgents, horizonDays, adherenceRatePct } = config;
   const adherenceFraction = adherenceRatePct / 100.0;
+  const feeRate = ECONOMIC_BASELINES.apmcFeeRateMaharashtra;
 
-  // Initial market configurations matching Python Mesa Model (src/simulation/model.py)
-  const basePrices = [25000.0, 15000.0, 10000.0]; // Market A (Premium), Market B (Standard), Market C (Low)
+  const basePrices = [25000.0, 15000.0, 10000.0];
   const capacities = [500.0, 300.0, 200.0];
   const distances = [120.0, 40.0, 10.0];
 
-  // Mean volume per farmer = 3.0 tonnes (uniform 1.0 to 5.0 tonnes)
-  const totalDailyVolume = numAgents * 3.0;
+  const rng = createPrng(42);
+  const agentVolumes = Array.from({ length: numAgents }, () => 1.0 + rng() * 4.0);
+  const totalDailyVolume = agentVolumes.reduce((a, b) => a + b, 0);
 
-  // Running market prices
   let currentPriceBase = [...basePrices];
   let currentPriceWardrop = [...basePrices];
+  const downsideRisks = [0.0, 0.0, 0.0];
 
-  const rng = createPrng(42);
   const records: SimulationDayRecord[] = [];
 
   for (let day = 1; day <= horizonDays; day++) {
-    // -------------------------------------------------------------
-    // 1. BASELINE: UNCOORDINATED HERDING (COBWEB SAWTOOTH DYNAMICS)
-    // -------------------------------------------------------------
-    // Farmers look at yesterday's nominal clearing price.
-    // 100% of naive agents herd into the single highest nominal market.
+    // 1. BASELINE HERDING
     let bestBaseIdx = 0;
     for (let i = 1; i < 3; i++) {
       if (currentPriceBase[i] > currentPriceBase[bestBaseIdx]) bestBaseIdx = i;
     }
-
     const volBase = [0.0, 0.0, 0.0];
     volBase[bestBaseIdx] = totalDailyVolume;
+    currentPriceBase = basePrices.map((bp, i) => inverseDemandFunction(bp, volBase[i], capacities[i]));
 
-    // Apply inverse demand elasticity to calculate today's cleared price
-    currentPriceBase = basePrices.map((bp, i) => inverseDemandFunction(bp, volBase[i], capacities[i], 0.721));
-
-    // Baseline PDI (Coefficient of Variation = std / mean)
     const meanBasePrice = (currentPriceBase[0] + currentPriceBase[1] + currentPriceBase[2]) / 3.0;
     const varBase = currentPriceBase.reduce((acc, p) => acc + Math.pow(p - meanBasePrice, 2), 0) / 3.0;
     const pdiBase = Math.sqrt(varBase) / meanBasePrice;
 
-    // -------------------------------------------------------------
-    // 2. INTERVENTION: WARDROP EQUILIBRIUM WITH ADHERENCE
-    // -------------------------------------------------------------
-    let bestWardIdx = 0;
-    for (let i = 1; i < 3; i++) {
-      if (currentPriceWardrop[i] > currentPriceWardrop[bestWardIdx]) bestWardIdx = i;
+    let totalProfBase = 0.0;
+    for (let a = 0; a < numAgents; a++) {
+      totalProfBase += computeAgentProfit(
+        currentPriceBase[bestBaseIdx],
+        distances[bestBaseIdx],
+        agentVolumes[a],
+        feeRate
+      );
     }
 
-    const rogueFraction = 1.0 - adherenceFraction;
-    const compliantFraction = adherenceFraction;
-    const rogueVol = totalDailyVolume * rogueFraction;
-    const compliantVol = totalDailyVolume * compliantFraction;
+    // 2. INTERVENTION: WARDROP + PROSPECT THEORY + ANTICIPATORY BUFFERING
+    let highestRawIdx = 0;
+    for (let i = 1; i < 3; i++) {
+      if (currentPriceWardrop[i] > currentPriceWardrop[highestRawIdx]) highestRawIdx = i;
+    }
 
-    // Buffer capacity for compliant farmers against rogue herders
-    const bufferedCaps = [...capacities];
-    bufferedCaps[bestWardIdx] = Math.max(10.0, bufferedCaps[bestWardIdx] - rogueVol);
+    const bgVols = [0.0, 0.0, 0.0];
+    bgVols[highestRawIdx] = totalDailyVolume * (1.0 - adherenceFraction);
+    const compliantVol = totalDailyVolume * adherenceFraction;
 
-    // Solve Wardrop equilibrium on current market clearing prices
-    const split = solveSingleOriginWardrop(currentPriceWardrop, bufferedCaps, distances, compliantVol);
+    const wardropSplit = solveSingleOriginWardrop(
+      basePrices,
+      capacities,
+      distances,
+      compliantVol,
+      feeRate,
+      ECONOMIC_BASELINES.dieselPriceBenchmark,
+      ECONOMIC_BASELINES.truckMileageKmpl,
+      Math.abs(ECONOMIC_BASELINES.tomatoPriceElasticityRBI),
+      bgVols
+    );
+    const prospectProbs = applyProspectAversion(wardropSplit, downsideRisks, 2.25);
 
     const volWardrop = [0.0, 0.0, 0.0];
-    volWardrop[bestWardIdx] += rogueVol;
-
-    // Compliant agents discrete multinomial choice
-    const compliantAgents = Math.round(numAgents * compliantFraction);
-    for (let a = 0; a < compliantAgents; a++) {
-      const r = rng();
-      const choice = r < split[0] ? 0 : r < split[0] + split[1] ? 1 : 2;
-      volWardrop[choice] += 3.0;
+    const agentChoices = new Array<number>(numAgents);
+    for (let a = 0; a < numAgents; a++) {
+      let choice: number;
+      if (rng() >= adherenceFraction) {
+        choice = highestRawIdx;
+      } else {
+        const r = rng();
+        choice = r < prospectProbs[0] ? 0 : r < prospectProbs[0] + prospectProbs[1] ? 1 : 2;
+      }
+      agentChoices[a] = choice;
+      volWardrop[choice] += agentVolumes[a];
     }
 
-    currentPriceWardrop = basePrices.map((bp, i) => inverseDemandFunction(bp, volWardrop[i], capacities[i], 0.721));
+    currentPriceWardrop = basePrices.map((bp, i) => inverseDemandFunction(bp, volWardrop[i], capacities[i]));
+    for (let i = 0; i < 3; i++) {
+      const drop = Math.max(0.0, (basePrices[i] - currentPriceWardrop[i]) / basePrices[i]);
+      downsideRisks[i] = 0.7 * downsideRisks[i] + 0.3 * drop;
+    }
 
-    // Wardrop PDI
     const meanWardropPrice = (currentPriceWardrop[0] + currentPriceWardrop[1] + currentPriceWardrop[2]) / 3.0;
-    const varWardrop = currentPriceWardrop.reduce((acc, p) => acc + Math.pow(p - meanWardropPrice, 2), 0) / 3.0;
+    const varWardrop =
+      currentPriceWardrop.reduce((acc, p) => acc + Math.pow(p - meanWardropPrice, 2), 0) / 3.0;
     const pdiWardrop = Math.sqrt(varWardrop) / meanWardropPrice;
+
+    let totalProfWardrop = 0.0;
+    for (let a = 0; a < numAgents; a++) {
+      const c = agentChoices[a];
+      totalProfWardrop += computeAgentProfit(currentPriceWardrop[c], distances[c], agentVolumes[a], feeRate);
+    }
 
     records.push({
       day,
@@ -172,15 +166,18 @@ export function runAgentBasedSimulation(config: SimConfig): SimulationRunResult 
       pdiWardrop: Math.round(pdiWardrop * 1000) / 1000,
       marketAVolumeBase: Math.round(volBase[0]),
       marketAVolumeWardrop: Math.round(volWardrop[0]),
+      avgProfitBase: Math.round(totalProfBase / Math.max(1, numAgents)),
+      avgProfitWardrop: Math.round(totalProfWardrop / Math.max(1, numAgents)),
     });
   }
 
   const meanPdiBase = records.reduce((acc, r) => acc + r.pdiBase, 0) / records.length;
   const meanPdiWardrop = records.reduce((acc, r) => acc + r.pdiWardrop, 0) / records.length;
   const volatilityReductionPct = Math.max(0, ((meanPdiBase - meanPdiWardrop) / meanPdiBase) * 100.0);
-
   const marketAMeanPriceBase = records.reduce((acc, r) => acc + r.marketAPriceBase, 0) / records.length;
   const marketAMeanPriceWardrop = records.reduce((acc, r) => acc + r.marketAPriceWardrop, 0) / records.length;
+  const meanProfitBase = records.reduce((acc, r) => acc + r.avgProfitBase, 0) / records.length;
+  const meanProfitWardrop = records.reduce((acc, r) => acc + r.avgProfitWardrop, 0) / records.length;
 
   return {
     records,
@@ -189,5 +186,7 @@ export function runAgentBasedSimulation(config: SimConfig): SimulationRunResult 
     volatilityReductionPct: Math.round(volatilityReductionPct * 10) / 10,
     marketAMeanPriceBase: Math.round(marketAMeanPriceBase),
     marketAMeanPriceWardrop: Math.round(marketAMeanPriceWardrop),
+    meanProfitBase: Math.round(meanProfitBase),
+    meanProfitWardrop: Math.round(meanProfitWardrop),
   };
 }

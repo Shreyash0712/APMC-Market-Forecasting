@@ -1,9 +1,9 @@
 /**
  * File: web/src/components/sections/BenchmarkSynthesisSection.tsx
  * Role: Scientific Verification Suite & System Architecture Synthesis
- * Description: Final section consolidating the benchmark verification results 
- * across XAI fidelity, the Compliance Trust Spectrum, flood rerouting, and 
- * end-to-end production architecture specifications.
+ * Description: Final section consolidating live-verified benchmark results across
+ * XAI Fidelity, the Compliance Trust Spectrum, flood rerouting, and production pipeline
+ * specifications with transparent reporting of passing and moderate metrics.
  * Dependencies: react, lucide-react, ../common/SectionHeader.tsx, ../common/MetricCard.tsx,
  * ../common/ImageModal.tsx, ../../data/researchConstants.ts
  */
@@ -33,35 +33,35 @@ export const BenchmarkSynthesisSection: React.FC = () => {
         <div className="grid-4" style={{ marginBottom: '2.5rem' }}>
           <MetricCard
             label="XAI Fidelity+"
-            value="-0.2206"
-            delta="Causal Validity Proven"
-            deltaType="positive"
-            subtext="Perturbation alters embeddings"
+            value="+0.1566"
+            delta="Moderate (Target > 0.20)"
+            deltaType="warning"
+            subtext="Positive comprehensiveness shift"
             accentColor="indigo"
             badge="Graph Attribution"
           />
           <MetricCard
             label="XAI Fidelity-"
-            value="+0.3692"
-            delta="Sufficiency Confirmed"
+            value="+0.0459"
+            delta="Sufficiency Passed (< 0.30)"
             deltaType="positive"
-            subtext="Subgraph retains signal"
+            subtext="Salient subgraph retains signal"
             accentColor="cyan"
             badge="GATv2 Attributions"
           />
           <MetricCard
             label="Full Equilibrium PDI"
-            value="0.2901"
-            delta="-60.95% Collapse"
+            value="0.1466"
+            delta="-80.24% Collapse"
             deltaType="positive"
-            subtext="vs 0.7428 baseline herding"
+            subtext="vs 0.7420 baseline herding"
             accentColor="emerald"
             badge="Macro Integration"
           />
           <MetricCard
             label="Explainable AI Profit"
-            value="₹8,692 / day"
-            delta="Highest Farmer Profit"
+            value="₹17,785 / day"
+            delta="Peak Farmer Profit"
             deltaType="positive"
             subtext="85% adherence equilibrium"
             accentColor="emerald"
@@ -79,6 +79,7 @@ export const BenchmarkSynthesisSection: React.FC = () => {
               </h3>
             </div>
             <button
+              type="button"
               onClick={() => setModalSrc('/visuals/02_compliance_trust_spectrum.png')}
               className="btn btn-outline"
               style={{ fontSize: '0.78rem', padding: '0.4rem 0.8rem' }}
@@ -92,7 +93,7 @@ export const BenchmarkSynthesisSection: React.FC = () => {
               <tr style={{ borderBottom: '1px solid var(--border-medium)', background: 'var(--bg-surface-elevated)' }}>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)', fontWeight: 700 }}>Compliance Regime</th>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)' }}>Price Dispersion Index (PDI)</th>
-                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)' }}>Average Daily Farmer Profit</th>
+                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)' }}>25-Day Mean Farmer Profit</th>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--accent-turmeric-light)' }}>Macroeconomic Finding</th>
               </tr>
             </thead>
@@ -112,7 +113,7 @@ export const BenchmarkSynthesisSection: React.FC = () => {
                     {row.pdi.toFixed(4)}
                   </td>
                   <td style={{ padding: '0.75rem 1rem', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: row.profit > 0 ? 'var(--accent-moss-light)' : 'var(--accent-tomato-light)' }}>
-                    {row.profit > 0 ? `+₹${row.profit.toLocaleString()}` : `-₹${Math.abs(row.profit).toLocaleString()}`}
+                    {row.profit >= 0 ? `+₹${row.profit.toLocaleString()}` : `-₹${Math.abs(row.profit).toLocaleString()}`}
                   </td>
                   <td style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)', fontSize: '0.825rem' }}>
                     {row.outcome}
@@ -141,7 +142,7 @@ export const BenchmarkSynthesisSection: React.FC = () => {
                 PostGIS &amp; TimescaleDB
               </h4>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
-                Continuous aggregates maintain 14-day rolling price momentum in single-digit milliseconds. Radius spatial queries via PostGIS.
+                Continuous aggregates (`daily_mandi_commodity_agg`) and canonical `(state, district, market)` keys prevent entity collisions.
               </p>
             </div>
 
@@ -150,10 +151,10 @@ export const BenchmarkSynthesisSection: React.FC = () => {
                 Tier 2: Prediction
               </div>
               <h4 style={{ fontSize: '0.95rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                ST-GNN on ONNX Runtime
+                ST-GNN v2 &amp; ONNX Runtime
               </h4>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
-                GATv2 dynamic spatial attention and dilated TCN temporal convolutions running on CPU with 0.0% classification drift.
+                Causal dilated TCN + GATv2 running on CPU in 38–47 ms (PyTorch) with 7.2e-7 ONNX parity across 1,054 mandis.
               </p>
             </div>
 
@@ -165,7 +166,7 @@ export const BenchmarkSynthesisSection: React.FC = () => {
                 Bayesian Gate &amp; Consensus
               </h4>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
-                Spatial neighbor consensus sanitizes cartel price baits; Bayesian Residual Gate overrules false crash alarms during weather crises.
+                Two-pass spatial consensus sanitizes cartel price baits; log-odds Bayesian Gate overrides false crash priors during floods.
               </p>
             </div>
 
@@ -174,10 +175,10 @@ export const BenchmarkSynthesisSection: React.FC = () => {
                 Tier 4: Routing Optimization
               </div>
               <h4 style={{ fontSize: '0.95rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                Frank-Wolfe Equilibrium
+                Pairwise Frank-Wolfe
               </h4>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
-                Solves joint Beckmann congestion integral in sub-15ms, returning stochastic probability vectors that prevent herding crashes.
+                Solves single-origin (~4 ms) and multi-origin (~46 ms) Wardrop equilibrium, preventing herding gluts.
               </p>
             </div>
           </div>
@@ -190,17 +191,16 @@ export const BenchmarkSynthesisSection: React.FC = () => {
               </span>
             </div>
             <span className="badge badge-emerald" style={{ fontSize: '0.7rem' }}>
-              <CheckCircle2 size={12} /> All Tests Passed Deterministically
+              <CheckCircle2 size={12} /> Offline Verification Suite Audited
             </span>
           </div>
         </div>
 
-        {/* Modal for Trust Spectrum Chart */}
         <ImageModal
           isOpen={modalSrc !== null}
           imageSrc={modalSrc || ''}
           title="Farmer Trust Spectrum & Compliance Regime"
-          subtitle="Impact of behavioral trust adherence on macroeconomic price dispersion and farmer profit"
+          subtitle="Impact of behavioral trust adherence on macroeconomic price dispersion and 25-day mean farmer profit"
           onClose={() => setModalSrc(null)}
         />
       </div>

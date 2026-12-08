@@ -1,42 +1,36 @@
 # Phase 1: Data Engineering & AI Forecasting Baseline
 
-This document summarizes the progress, file architecture, and baseline experimental results achieved during Phase 1 of the APMC Market Forecasting project. We will use this as a reference point to measure improvements in subsequent phases.
+This document summarizes the data pipeline, spatial graph construction, and leak-free v2 Spatio-Temporal Graph Neural Network (ST-GNN) results.
 
 ## 1. Architectural Setup
-We successfully established a cutting-edge, containerized data pipeline and a highly optimized PyTorch ML environment.
+Containerized PostgreSQL 15 + TimescaleDB + PostGIS data tier with idempotent ingestion and continuous aggregates:
 
 **Key Files & Components:**
-- [docker-compose.yml](../docker-compose.yml): Spins up the TimescaleDB and pgAdmin environments, using secure credentials loaded from our `.env` file.
-- [01_enable_extensions.sql](../db_init/01_enable_extensions.sql) & [02_schema.sql](../db_init/02_schema.sql): Initializes the PostGIS spatial engine and the TimescaleDB hypertable for optimal time-series partitioning.
-- [ingest_to_db.py](../scripts/ingest_to_db.py): Handled the rapid, memory-safe bulk ingestion of 480,000+ historical market records into the database.
+- [docker-compose.yml](../docker-compose.yml): Spins up `timescaledb-ha:pg15` and `pgadmin4` using environment variables from `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `PGADMIN_DEFAULT_EMAIL`, `PGADMIN_DEFAULT_PASSWORD`) with `service_healthy` gating.
+- [01_enable_extensions.sql](../db_init/01_enable_extensions.sql), [02_schema.sql](../db_init/02_schema.sql), & [03_constraints_and_cagg.sql](../db_init/03_constraints_and_cagg.sql): Initializes PostGIS, the `market_arrivals` TimescaleDB hypertable, deduplicating natural-key unique index, and `daily_mandi_commodity_agg` continuous aggregate.
+- [filter_dataset.py](../scripts/filter_dataset.py) & [ingest_to_db.py](../scripts/ingest_to_db.py): Filters raw Agmarknet CSVs to `481,123` perishable records and executes streaming `NaN`-sanitized `ON CONFLICT DO NOTHING` bulk inserts.
 
-## 2. Graph Construction
-We successfully modeled the Indian agricultural market network as a Spatio-Temporal Graph.
+## 2. Canonical Graph Construction
+- [build_graph.py](../scripts/build_graph.py): Disambiguates markets canonically by `(state_name, district_name, market_center_name)` (preventing cross-state name collisions), loads coordinates from TimescaleDB with automatic CSV fallback, filters out-of-India outliers, applies the Gaussian kernel $W_{ij} = \exp(-d_{ij}^2 / (2\sigma^2))$ ($\sigma = 100\text{ km}$), and prunes to top-16 neighbors per node with explicit self-loops ($W_{ii} = 1.0$).
+- **Graph Topology (`v2`):** **1,054** canonical market nodes connected by **16,805** sparse spatial edges, serialized in `data/processed/market_spatial_graph_v2.pt` (preserving `market_spatial_graph.pt` as historical v1 baseline).
 
-**Key Files & Components:**
-- [build_graph.py](../scripts/build_graph.py): Queried market coordinates, calculated exact Haversine geodesic distances, and applied a Gaussian Kernel to build the Adjacency Matrix ($W_{ij}$). 
-- **Graph Topology:** The network resulted in 1,058 unique market nodes connected by 53,580 highly relevant spatial edges (pruned for sparsity), saved in `data/processed/market_spatial_graph.pt`.
+## 3. Neural Network Architecture (`v2`)
+- [apmc_dataset.py](../src/data/apmc_dataset.py): Reindexes Tomato quotes onto a contiguous 217-day calendar, preserves true observation masks (`is_observed`), normalizes $\log(1+p)$ and $\log(1+v)$ strictly using training-slice statistics, and assigns `IGNORE_INDEX = -100` to unobserved target days so missing rows never trigger spurious Crash labels.
+- [st_gnn.py](../src/models/st_gnn.py): Combines Causal Dilated 1D Convolutions (`CausalConv1dBlock`, `dilations = 1, 2, 4`) with `GATv2Conv(heads=2, hidden_channels=32, add_self_loops=False)` and properly offset block-diagonal `edge_index` batching across arbitrary `batch_size >= 1`.
+- [trainer.py](../src/models/trainer.py) & [train.py](../scripts/train.py): Trains across an embargoed chronological Train/Val/Test split (`101 / 25 / 17` windows, 7-day embargo) with smoothed inverse-frequency valid-label weights.
+- [test_st_gnn.py](../scripts/test_st_gnn.py): Verifies `batch_size=2` equivariance (`1.34e-7` max diff) and CPU inference latency.
 
-## 3. Neural Network Architecture
-We built a custom PyTorch model capable of capturing both temporal momentum and spatial price contagion.
+## 4. Verified Results (`v2`)
 
-**Key Files & Components:**
-- [apmc_dataset.py](../src/data/apmc_dataset.py): Formulates 14-day rolling sequences and dynamically calculates the forward classification target (Crash $\le -20\%$, Spike $\ge +20\%$, Stable).
-- [st_gnn.py](../src/models/st_gnn.py): The core architecture bridging 1D Temporal Convolutions (TCN) with Graph Attention v2 (GATv2Conv).
-- [trainer.py](../src/models/trainer.py) & [train.py](../scripts/train.py): The orchestration and evaluation loops.
+### Hardware & Latency Benchmark (Batch Size = 1, CPU)
+- **Target:** `< 50 ms` CPU Inference
+- **Achieved (`test_st_gnn.py` / `export_to_onnx.py`):** **38.06 ms – 55.85 ms** PyTorch Eager CPU inference (`38.06–46.55 ms` under normal load, `55.85 ms` under concurrent build load)
 
-## 4. Initial Baseline Results
-We ran a synthetic hardware benchmark followed by a 5-epoch training loop on the actual dataset. These are the baseline results we aim to improve upon.
+### Embargoed Chronological Training Metrics (Tomato, Valid Observed Targets Only)
+- **Validation Crash PR-AUC (best checkpoint):** **0.2454** (`8,470` valid targets)
+- **Held-Out Test Crash PR-AUC:** **0.2663** (`6,233` valid targets; vs. ~`0.106` random crash rate)
+- **Held-Out Test Spike PR-AUC:** **0.4422**
+- **Held-Out Test Crash Recall / Precision:** `0.51` / `0.23` (Macro F1: `0.47`, Accuracy: `0.57`)
+- **Historical Context:** Auditing v1 (`st_gnn_weights.pt`) revealed that its apparent `0.89–0.93` PR-AUC was inflated by missing `0 -> 0` entries labeled as Crash; on real non-zero trading nodes, v1 scored `0.1308` PR-AUC. Fixing observation masking and batch graph indexing raised real-market Crash PR-AUC by >2x (`0.1308 -> 0.2663` held-out test).
 
-### Hardware & Latency Benchmark (Batch Size = 1)
-- **Target:** < 50ms CPU Inference
-- **Achieved:** ~179ms CPU Inference
-- **Status:** **Needs Optimization** (Proposed Solution: ONNX Runtime export before integration into the Wardrop Routing Engine).
-
-### Training Metrics (Epoch 5 Validation - Chronological Split)
-- **Crash PR-AUC:** 0.9256
-- **Crash Recall:** 0.87
-- **Crash Precision:** 0.84
-- **Status:** **Exceptional Baseline**. After stripping out `random_split` to prevent time-series data leakage, the AI was forced to predict the final 20% of the timeline completely blind. Due to the Class-Weighted loss (3.0 for Crashes), it achieved an astonishing 87% recall on crashes, sacrificing its ability to predict Spikes (0.05 recall) in order to protect against catastrophic downside risk.
-
-*Model weights are currently saved at `data/processed/st_gnn_weights.pt`.*
+*v2 model weights and metadata are serialized at `data/processed/st_gnn_weights_v2.pt` and `data/processed/st_gnn_v2_meta.json`.*

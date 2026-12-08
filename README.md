@@ -1,146 +1,99 @@
 # APMC Market Forecasting & Game-Theoretic Routing
 
-An advanced operations research and machine learning platform designed to predict agricultural price crashes and actively prevent the **Herding Dilemma** (Performative Prediction) using stochastic convex optimization and neuro-symbolic explainability.
+An operations research and machine learning platform designed to forecast agricultural price volatility and prevent the **Herding Dilemma** (Performative Prediction) using **Pairwise Frank-Wolfe** convex optimization, **Mesa Agent-Based Modeling**, and **Neuro-Symbolic Explainability**.
 
 ## The Problem: The Performative Prediction Paradox
-If an AI simply predicts that "Tomatoes will be highly profitable in Pune tomorrow" and broadcasts this to 10,000 farmers via a mobile app, all 10,000 farmers will drive to Pune. This sudden supply glut mathematically guarantees the price will crash, rendering the AI's prediction performatively false and destroying farmer livelihoods. 
+If an AI simply broadcasts that "Tomatoes will be profitable in Pune tomorrow," thousands of farmers simultaneously divert trucks to Pune. That uncoordinated supply glut mathematically guarantees the local clearing price will crash, invalidating the forecast and destroying farmer margins.
 
-## The Solution: 4-Phase Architecture
-This repository solves the paradox via a comprehensive four-phase architecture:
-
+## Architecture Overview
 ```mermaid
 flowchart LR
-    A["TimescaleDB / PostGIS"] --> B["Spatial Graph (W_ij)"]
-    B --> C["ST-GNN (TCN + GATv2)"]
-    C -->|Price Predictions| D["Frank-Wolfe Optimizer"]
-    D -->|Wardrop Probabilities| E["Farmer Routing Engine"]
-    
-    C -.->|Attention Weights| F["Neuro-Symbolic Explainer"]
+    A["TimescaleDB / PostGIS"] --> B["Canonical Spatial Graph (W_ij)"]
+    B --> C["ST-GNN v2 (Causal TCN + GATv2)"]
+    C -->|Volatility Forecast| D["Pairwise Frank-Wolfe Optimizer"]
+    D -->|Wardrop Equilibrium| E["Farmer Routing Engine"]
+    C -.->|Attention & Saliency| F["Neuro-Symbolic Explainer"]
     G["Tavily Real-Time Context"] --> F
-    F --> H["Grounded Advisories (Groq)"]
-    G -.->|Disruption Signals| D
+    F --> H["Grounded Advisories (Groq / Fallback)"]
+    G -.->|Disruption Signals| I["Bayesian Log-Odds Gate"]
+    I -.-> D
 ```
 
 ---
 
-## Project Milestones & Statistics
+## Verified Project Milestones & Metrics
 
-### Phase 1: Spatio-Temporal GNN (ST-GNN)
-We built a PyTorch Geometric model combining **GATv2Conv** (Spatial Attention) and **Temporal Convolutional Networks** to detect early momentum indicators of impending price crashes across interconnected state markets.
-- **Data Filtering:** Cleaned 40M+ rows of Indian APMC data down to memory-safe perishables.
-- **Performance:** Achieved a **0.9256 PR-AUC** (Precision-Recall Area Under Curve), explicitly tuned to penalize False Negatives (missing a crash) via Class-Weighted Cross-Entropy.
+### Phase 1: Spatio-Temporal GNN (`v2` Leak-Free Pipeline)
+- **Canonical Graph (`build_graph.py`):** Disambiguated `(state, district, market)` nodes (`1,054` canonical nodes, `16,805` top-16 Gaussian highway edges in `market_spatial_graph_v2.pt`).
+- **Leak-Free Dataset (`apmc_dataset.py`):** Contiguous daily panels, train-only $\log(1+x)$ normalization, and `IGNORE_INDEX = -100` target masking (eliminating missing-data zero-price Crash artifacts).
+- **Performance:** Embargoed held-out Test Crash PR-AUC = **0.2663** (Spike PR-AUC = **0.4422**; >2x improvement over v1's real-node `0.1308` PR-AUC), executing CPU forward passes in **38.06–46.55 ms** (`< 50 ms` target).
 
 ### Phase 2: Game-Theoretic Routing Engine
-Instead of deterministic "go here" routing, we built a probabilistic API. It applies the **Frank-Wolfe algorithm** to find the **Wardrop User Equilibrium** without needing computationally expensive geometrical projections.
-- **Empirical Realism:** Integrated exact ARDL Elasticity coefficients (-0.721) for Indian Tomatoes (from the RBI) and NABCONS post-harvest transit spoilage rates.
-- **Dynamic Math:** Automatically calculates real-time freight costs based on diesel prices, pulling live statutory APMC tax deductions from the PostgreSQL database.
-- **Performance:** The algorithm balances probabilities and equalizes net farmer payoffs across a state in **~14 milliseconds**, operating well under standard 50ms API constraints.
+- **Pairwise Frank-Wolfe (`frank_wolfe.py`):** Exact 1D scalar root-finding on the concave Beckmann potential with anticipatory background rogue buffering (`background_volumes`).
+- **Empirical Realism (`payoff_functions.py`):** RBI-calibrated congestion sensitivity ($\gamma = 0.721$), bounded transit spoilage (`0.001/hr`), diesel freight (`90.0 INR/L`, `15.0 km/L`), and PostgreSQL statutory taxes (`2.0%` Maharashtra fallback).
+- **Performance:** Converges single-origin Wardrop equilibrium (`68.45% / 31.55%`, spread `INR 1.48/t`) in **4.15 ms**.
 
-### Phase 3: Agent-Based Simulation (Mesa)
-To mathematically prove the routing engine stabilizes the macroeconomy, we instantiated 1,000 autonomous `FarmerAgents` programmed with psychological Loss Aversion (Prospect Theory).
-- **Baseline Scenario (Herding):** Farmers routed via word-of-mouth (chasing yesterday's highest price).
-- **Intervention Scenario:** Farmers routed probabilistically via our API.
-- **Result:** The Price Dispersion Index (Volatility) dropped from `0.7875` to `0.4734`. **The API successfully reduced regional market volatility by ~40%!**
+### Phase 3: Agent-Based Simulation (Mesa 3.5)
+- **Behavioral Realism:** `1,000` autonomous `FarmerAgent`s over `30` days (`seed=42`) with Kahneman-Tversky Prospect Theory ($\lambda = 2.25$).
+- **Result (`run_simulation.py`):** PDI collapses from **0.7858** to **0.1611** (**-79.50% volatility reduction**), turning mean daily farmer profit from **-INR 891.63** to **+INR 10,834.55**.
 
-### Phase 4: Neuro-Symbolic Explainability & Disruption Routing
-To overcome the "black box" adoption barrier and dynamically handle real-world crises (like floods or strikes), we built an explainability and adaptive rerouting tier:
-- **Mathematical Attribution (`graph_explainer.py`):** Hooks into GATv2 attention weights ($\alpha_{ij}$) and temporal gradients to pinpoint causal neighbor mandis and lag days in **1,011 ms**.
-- **Real-Time Context (`news_retriever.py`):** Uses Tavily to probe targeted market clusters for live weather and logistics disruptions.
-- **Ultra-Fast Synthesis (`advisory_generator.py`):** Uses Groq's `qwen/qwen3.8-27b` to generate hallucination-resistant farmer advisories in **656 ms**!
-- **Anticipatory Capacity Buffering:** The router anticipates non-compliant "rogue herders" and pre-deducts their volume from capacity buffers. Under full coordination, the Price Dispersion Index collapses to **0.2901 (a 60.95% volatility collapse)**!
-- **Flood Disruption Shield:** During severe monsoon floods (e.g., July 2023 case), the router scales highway impedance and reroutes trucks, **protecting farmer incomes by +53.67%** (INR 6,233 $\rightarrow$ INR 9,578)!
-### Phase 5: Production Hardening, Multi-Origin Game Theory & Stress Testing
-To eliminate cross-village market gluts and guarantee production-grade resilience:
-- **Zero-Accuracy-Loss ONNX Export:** Compiled ST-GNN into ONNX Runtime (`data/processed/st_gnn.onnx`) with mathematical verification showing a max logit discrepancy of just $1.91 \times 10^{-6}$ and **0% prediction mismatch** across all 1,058 nodes.
-- **Multi-Origin Distributed Routing (`multi_origin_router.py`):** Solves the joint Beckmann congestion integral across multiple farming belts (e.g., Nashik, Sangli, and Satara dispatching 2,700t simultaneously). Eliminates the 287% terminal market crash in Vashi, raising clearing prices by **+203.8%** and dropping regional price volatility by **77.47% (PDI: 0.3628 $\rightarrow$ 0.0817)** in **93 ms**!
-- **Adversarial Cartel Defense & Fuel Stress (`test_adversarial_and_diesel_stress.py`):** Neutralizes predatory price-pump cartel traps (+60% spoofing) via Spatial Neighbor Consensus, preventing a **-30.3% post-arrival market crash**. Swept diesel tariffs (INR 70 to 150/L) to pinpoint the exact economic tipping point (**$D^* = \text{INR } 110/\text{L}$**) where long-haul arbitrage bifurcates into localized lock-in.
+### Phase 4: Neuro-Symbolic Explainability & Disruption Overrides
+- **XAI Fidelity (`test_fidelity.py`):** `Fidelity- (Sufficiency) = 0.0459` (**PASSED** `< 0.30`), `Fidelity+ (Comprehensiveness) = +0.1566` (**MODERATE** vs `> 0.20`).
+- **Compliance Trust Spectrum (`test_trust_simulation.py`, 800 farmers, 25-day mean):** PDI drops from **0.7420** (0% herding) to **0.1466** (100% equilibrium, **-80.24% collapse**); peak mean profit **INR 17,785.28/day** at 85% explainable trust.
+- **Flood Disruption Shield:** Protects farmer mean profit by **+7.83%** (`INR 14,128.50 -> INR 15,234.86`) during highway floods.
+- **Bayesian Log-Odds Gate (`exogenous_gate.py`):** Overrules false `Crash (85.0%)` priors to `Spike (95.7%)` under severe monsoon floods and `Spike (95.5%)` under transport strikes.
+
+### Phase 5: ONNX Portability, Multi-Origin Routing & Adversarial Defense
+- **Zero-Loss ONNX Export (`st_gnn_v2.onnx`):** Max `B=1` logit discrepancy **`7.2e-7`**, `B=2` equivariance **`5.96e-8`**, **`0 / 1,054`** prediction mismatches.
+- **Multi-Origin Coordination (`multi_origin_router.py`):** Solves `2,700t` across Nashik, Sangli, and Satara in **45.64 ms** (`< 50 ms`), cutting Vashi overload from `288.2%` (`INR 7,725.79`) to `137.0%` (`INR 22,967.98`) and collapsing regional PDI by **78.71%** (`0.3637 -> 0.0774`).
+- **Two-Pass Cartel Defense (`adversarial_defense.py`):** Flags `+60%` Pune bait (`+70.2%` divergence), preventing a **-30.3%** crash (`INR 17,433.19 -> INR 25,000.00`). Sweeping diesel tariffs identifies **$D^* = \text{INR } 110/\text{L}$** lock-in.
 
 ---
 
-## 🛠️ Quick Start
+## Quick Start
 
 ### 1. Requirements
-- **Python 3.12+** (We strongly recommend using [uv](https://github.com/astral-sh/uv) for lightning-fast dependency resolution).
-- **PostgreSQL 16+** with **TimescaleDB** and **PostGIS** extensions installed.
+- **Python 3.12+** with [uv](https://github.com/astral-sh/uv)
+- **Node.js 22+ & pnpm** (for the React 19 web portal)
+- **PostgreSQL 15+** with **TimescaleDB** & **PostGIS** (optional; all routing/simulation benchmarks run offline with deterministic fallbacks)
 
-### 2. Environment Setup
-Copy the example environment file and insert your local credentials:
+### 2. Environment & Installation
 ```bash
 cp .env.example .env
-```
-
-Configure your API keys and economic variables inside `.env`:
-```env
-# Database Credentials
-DB_URL=postgres://apmc_admin:yourpassword@localhost:5432/apmc_forecasting
-
-# Dynamic Economic & Logistics Configurations
-CURRENT_DIESEL_PRICE=90.0
-TRUCK_MILEAGE_KMPL=15.0
-
-# Optional API Keys for Live Phase 4 Explainability
-GROQ_API_KEY=your_groq_api_key
-TAVILY_API_KEY=your_tavily_api_key
-```
-
-### 3. Installation
-Using `uv`, install the dependencies into a virtual environment:
-```bash
 uv venv
-# On Windows:
 .\.venv\Scripts\activate
-# Install requirements:
-uv pip install -r requirements.txt
+pnpm --dir web install
 ```
 
-### 4. Running the Pipelines
-
-#### Launch the Interactive Research Web Portal:
+### 3. Running Pipelines & Verification Suites
 ```bash
+# Web Portal
 uv run python scripts/launch_web_portal.py
-# or navigate to web directory directly:
-cd web && pnpm dev
-```
 
-#### Generate All Publication Figures & Interactive Charts:
-```bash
+# Live Publication Visuals (syncs PNGs to web/public/visuals/)
 uv run python scripts/generate_all_visuals.py
-```
 
-#### Run the Phase 3 Agent-Based Simulation:
-```bash
+# Phase 1-5 Benchmarks & Tests
+uv run python scripts/test_st_gnn.py
+uv run python scripts/export_to_onnx.py
+uv run python scripts/test_routing.py
 uv run python scripts/run_simulation.py
-```
-
-#### Run the Phase 4 Neuro-Symbolic Explainability Test:
-```bash
 uv run python scripts/test_explainability.py
-```
-
-#### Run the Master Benchmark Suite (Fidelity, Trust Spectrum, & Flood Overrides):
-```bash
 uv run python scripts/run_all_benchmarks.py
-```
-
-#### Run the Phase 5 Multi-Origin Distributed Routing Benchmark:
-```bash
 uv run python scripts/test_multi_origin_routing.py
-```
-
-#### Run the Phase 5 Adversarial & Diesel Stress Testing Suite:
-```bash
 uv run python scripts/test_adversarial_and_diesel_stress.py
 ```
 
 ---
 
-## 📚 Documentation
-For an in-depth dive into the mathematical and economic theories powering this repo, see:
-- [docs/VISUALIZATION_SUITE.md](docs/VISUALIZATION_SUITE.md) - Full catalog of publication figures, interactive charts, and live dashboard capabilities.
-- [docs/KNOWLEDGE_CHART.md](docs/KNOWLEDGE_CHART.md) - Theoretical map of all ML, game theory, and economic concepts.
-- [docs/PHASE_1_SUMMARY.md](docs/PHASE_1_SUMMARY.md) - Baseline ST-GNN architecture and chronological split validation.
-- [docs/PHASE_2_SUMMARY.md](docs/PHASE_2_SUMMARY.md) - Frank-Wolfe Wardrop equilibrium and diesel logistics math.
-- [docs/PHASE_3_SUMMARY.md](docs/PHASE_3_SUMMARY.md) - Initial Mesa Agent-Based Simulation results.
-- [docs/PHASE_4_SUMMARY.md](docs/PHASE_4_SUMMARY.md) - Neuro-symbolic explainability engine details.
-- [docs/PHASE_5_SUMMARY.md](docs/PHASE_5_SUMMARY.md) - ONNX zero-loss compilation & multi-origin distributed routing.
-- [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md) - Full quantitative scorecard across fidelity, trust, and disruption rerouting.
+## Documentation
+- [docs/VISUALIZATION_SUITE.md](docs/VISUALIZATION_SUITE.md)
+- [docs/KNOWLEDGE_CHART.md](docs/KNOWLEDGE_CHART.md)
+- [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md)
+- [docs/PROJECT.md](docs/PROJECT.md)
+- [docs/PLAN.md](docs/PLAN.md)
+- [docs/PHASE_1_SUMMARY.md](docs/PHASE_1_SUMMARY.md)
+- [docs/PHASE_2_SUMMARY.md](docs/PHASE_2_SUMMARY.md)
+- [docs/PHASE_3_SUMMARY.md](docs/PHASE_3_SUMMARY.md)
+- [docs/PHASE_4_SUMMARY.md](docs/PHASE_4_SUMMARY.md)
+- [docs/PHASE_5_SUMMARY.md](docs/PHASE_5_SUMMARY.md)

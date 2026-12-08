@@ -1,63 +1,49 @@
 # Visual Analytics Suite: Simulation, Multi-Origin Equilibrium & Stress Testing
 
-This document details the visual suite developed for the APMC Market Forecasting and Game-Theoretic Routing platform. It bridges theoretical operations research with publication-grade empirical visuals, interactive HTML dashboards, and a high-performance React 19 Single-Page Research Web Portal.
+This document details the live-computed visual suite and React 19 interactive web portal for the APMC Market Forecasting and Game-Theoretic Routing platform.
 
 ---
 
-## 1. Quick Overview: Generated Visual Assets
+## 1. Generated Visual Assets (`docs/visuals/` & `web/public/visuals/`)
 
-All static visual artifacts are exported at **300 DPI** in `docs/visuals/`, alongside standalone interactive **Plotly HTML** figures.
+All static figures are computed live from the underlying Mesa simulation, Pairwise Frank-Wolfe solvers, and v2 ST-GNN attention weights at **300 DPI** in `docs/visuals/`, with all PNGs automatically synced to `web/public/visuals/`, alongside standalone interactive **Plotly HTML** charts in `docs/visuals/`.
 
-| Asset | Type | Description | Key Metric / Insight |
+| Asset | Type | Source Engine | Verified Highlight |
 | :--- | :--- | :--- | :--- |
-| **`01_simulation_herding_vs_wardrop.png`** / `.html` | 4-Panel Plot | 30-Day ABM price dynamics, PDI volatility trajectory, daily arrival volume vs capacity, and farmer daily profits. | **-56.3% Volatility Reduction**; Eliminates negative distress dumpings. |
-| **`02_compliance_trust_spectrum.png`** | Dual-Axis Bar | Farmer adherence trust spectrum (0% Herding, 35% Black-Box AI, 85% Explainable AI, 100% Equilibrium). | Farmer income surges from -INR 2,338 to **+INR 8,692/day** under explainability. |
-| **`03_flood_disruption_rerouting.png`** | Comparative Bar | Naive vs Disruption-Aware routing during catastrophic highway floods (July 2023 case). | **+53.67% Farmer Profit Protected** by dynamic impedance routing. |
-| **`04_multi_origin_dispatch_equilibrium.png`** / `.html` | 4-Panel + Sankey | Joint Beckmann Multi-Origin Routing: Nashik, Sangli, and Satara dispatching 2,700t across 4 mandis. | Vashi clearing price recovered by **+203.8%**; Regional PDI collapses by **77.49%** in 7.35ms. |
-| **`05_adversarial_cartel_defense.png`** | Dual-Panel Bar | Cartel price spoofing (+60% pump at Pune APMC) vs Spatial Neighbor Consensus Defense. | Cartel trap neutralized; Prevents **-30.3% post-arrival crash**. |
-| **`06_diesel_bifurcation_phase_transition.png`** / `.html` | Phase Diagram | Parametric diesel fuel tariff sweep (INR 70 to 150/L) across demand elasticities ($\gamma \in [0.4, 0.721, 1.2]$). | Identifies critical tipping point **$D^* = \text{INR } 110/\text{L}$** for localized lock-in. |
-| **`07_spatial_mandi_network.png`** | 2D Graph Map | Maharashtra APMC spatial highway topology, physical distances, mandi capacities, and GATv2 attention weights ($\alpha_{ij}$). | Visualizes price shock contagion corridors across Maharashtra. |
+| **`01_simulation_herding_vs_wardrop.png`** / `.html` | 4-Panel Plot | `APMCMesaModel` (`1,000` agents, `30` days, `seed=42`) | **-79.50% PDI Reduction** (`0.7858 -> 0.1611`); profit `-INR 892 -> +INR 10,835`. |
+| **`02_compliance_trust_spectrum.png`** | Dual-Axis Bar | `run_trust_benchmark()` (`800` agents, `25` days) | PDI drops `0.7420 -> 0.1466` (`-80.24%`); profit rises `INR 690 -> INR 17,785/day`. |
+| **`03_flood_disruption_rerouting.png`** | Comparative Bar | `run_trust_benchmark()` Flood Stress Test | **+7.83% Farmer Profit Protected** (`INR 14,129 -> INR 15,235/day`). |
+| **`04_multi_origin_dispatch_equilibrium.png`** / `.html` | 4-Panel + Sankey | `MultiOriginRouter` (`2,700t`, `3` origins -> `4` mandis) | Vashi recovery **+197.3%**; Regional PDI drops **78.71%** (`0.3637 -> 0.0774`). |
+| **`05_adversarial_cartel_defense.png`** | Dual-Panel Bar | `GameTheoreticRouter` + `CartelAnomalyDetector` | Two-pass defense flags `+70.2%` anomaly; shields Pune clearing at `INR 25,000/t` vs `-30.3%` crash. |
+| **`06_diesel_bifurcation_phase_transition.png`** / `.html` | Phase Diagram | `GameTheoreticRouter` sweep (`4.0 km/L`, $\gamma \in [0.40, 0.721, 1.20]$) | Identifies **$D^* = \text{INR } 110/\text{L}$** lock-in threshold and surge safety valve. |
+| **`07_spatial_mandi_network.png`** | 2D Graph Map | `ST_GNN` (`v2`) + `market_spatial_graph_v2.pt` | Plots 18 active Maharashtra hubs with real `GATv2Conv` attention weights and crash probabilities. |
 
 ---
 
 ## 2. Interactive Research Web Portal (React 19 + TypeScript)
 
-A full-featured live web application has been provided in `web/` and can be launched via `scripts/launch_web_portal.py`.
+The interactive single-page web application lives in `web/` and launches via [`scripts/launch_web_portal.py`](../scripts/launch_web_portal.py).
 
-### Architecture & Design System:
-- **Framework & Tooling:** Powered by React 19, TypeScript, Vite 8, and pnpm.
-- **Client-Side Optimization Solvers:** Implements in-browser Frank-Wolfe Wardrop equilibrium calculations (`frankWolfeSolver.ts`) and macroeconomic Mesa simulation engines (`mesaSimulationEngine.ts`) with sub-millisecond recalculation latency.
-- **Mathematical Typography:** Seamless LaTeX rendering via Khan Academy's KaTeX (`MathBlock.tsx`) with zero layout shift.
-- **Modern Dark & Light Aesthetics:** Clean Inter typography, responsive card layouts, and semantic status indicators:
-  - Green (`#34D399`): Optimal equilibrium, protected margins, pass states.
-  - Red (`#F87171`): Market crash, uncoordinated herding, cartel anomaly.
-  - Amber (`#FBBF24`): Sub-optimal compliance, diesel lock-in regime.
-- **Interactive Visualizers:** Interactive parameter sliders, scenario selectors, and real-time comparative charts.
+- **Framework & Tooling:** React 19, TypeScript 6, Vite 8, Oxlint, and pnpm.
+- **Client-Side Mathematical Engines (`web/src/services/`):**
+  - `frankWolfeSolver.ts`: Exact Golden-Section single-origin & 1D directional-VI multi-origin Frank-Wolfe solvers.
+  - `mesaSimulationEngine.ts`: Seeded ABM with heterogeneous agent volumes, Bernoulli adherence, and Prospect Theory ($\lambda = 2.25$).
+  - `cartelDetector.ts`: Two-pass outlier-masked Gaussian spatial consensus & clearing price simulator.
+  - `bayesianGate.ts`: Live log-odds Bayesian disruption updater.
+- **Mathematical Typography:** Synchronous LaTeX rendering via KaTeX (`MathBlock.tsx`).
 
-### How to Run:
-Using the launcher script:
+### Running the Web Portal
 ```bash
+pnpm --dir web install
 uv run python scripts/launch_web_portal.py
+# or:
+pnpm --dir web dev
 ```
-Or directly from the web directory using pnpm:
-```bash
-cd web
-pnpm dev
-```
-
-### Web Portal Modules:
-1. **Interactive Simulation Explorer:** Adjust farmer population (100–1,500), simulation duration, and compliance trust rates with real-time browser-based Mesa dynamics.
-2. **Multi-Origin Spatial Arbitrage:** Interactive sliders for harvest supply (Nashik, Sangli, Satara) and destination capacities with instant Frank-Wolfe convergence.
-3. **Adversarial Cartel & Disruption Shield:** Interactive inspection of cartel price spoofing, spatial neighbor consensus defense, and highway flood rerouting.
-4. **Mathematical Theory & KaTeX Formulations:** Complete academic formulation of Performative Prediction, Inverse Demand Elasticity, and the Joint Beckmann Congestion integral.
 
 ---
 
-## 3. How to Regenerate All Visuals
-
-To re-run the underlying models and refresh all PNG and HTML visual assets, run:
-
+## 3. Regenerating All Visuals
 ```bash
 uv run python scripts/generate_all_visuals.py
 ```
-Total generation pipeline runs in **~25–30 seconds**.
+The full live-computed generation and sync pipeline completes in **~70 seconds**.

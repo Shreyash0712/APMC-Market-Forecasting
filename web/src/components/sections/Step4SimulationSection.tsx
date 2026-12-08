@@ -34,7 +34,16 @@ export const Step4SimulationSection: React.FC = () => {
     });
   }, [simAgents, simDays, simTrust]);
 
-  const { records, meanPdiBase, meanPdiWardrop, volatilityReductionPct, marketAMeanPriceBase, marketAMeanPriceWardrop } = simResults;
+  const {
+    records,
+    meanPdiBase,
+    meanPdiWardrop,
+    volatilityReductionPct,
+    marketAMeanPriceBase,
+    marketAMeanPriceWardrop,
+    meanProfitBase,
+    meanProfitWardrop,
+  } = simResults;
 
   // SVG Dimensions for Chart 1: Price Dynamics
   const chartWidth = 900;
@@ -201,6 +210,7 @@ export const Step4SimulationSection: React.FC = () => {
               </div>
               <input
                 type="range"
+                aria-label="Number of Farmer Agents"
                 min="100"
                 max="1500"
                 step="50"
@@ -219,6 +229,7 @@ export const Step4SimulationSection: React.FC = () => {
               </div>
               <input
                 type="range"
+                aria-label="Simulation Horizon Days"
                 min="10"
                 max="60"
                 step="5"
@@ -237,6 +248,7 @@ export const Step4SimulationSection: React.FC = () => {
               </div>
               <input
                 type="range"
+                aria-label="Adherence Trust Rate Percentage"
                 min="0"
                 max="100"
                 step="5"
@@ -268,11 +280,11 @@ export const Step4SimulationSection: React.FC = () => {
               accentColor="emerald"
             />
             <MetricCard
-              label="Market A Stabilized Price"
-              value={`₹${marketAMeanPriceWardrop.toLocaleString()}`}
-              delta={`vs ₹${marketAMeanPriceBase.toLocaleString()} Base`}
-              deltaType="positive"
-              subtext="Capacity overshoots eliminated"
+              label="Mean Farmer Profit"
+              value={`₹${meanProfitWardrop.toLocaleString()}`}
+              delta={`vs ₹${meanProfitBase.toLocaleString()} Herding`}
+              deltaType={meanProfitWardrop >= meanProfitBase ? 'positive' : 'negative'}
+              subtext={`Market A avg: ₹${marketAMeanPriceWardrop.toLocaleString()} vs ₹${marketAMeanPriceBase.toLocaleString()}`}
               accentColor="cyan"
             />
             <MetricCard
@@ -280,7 +292,7 @@ export const Step4SimulationSection: React.FC = () => {
               value={simTrust >= 85 ? 'High Trust XAI' : simTrust >= 35 ? 'Partial Trust' : 'Distress Herding'}
               delta={`${simTrust}% Compliant`}
               deltaType={simTrust >= 85 ? 'positive' : simTrust >= 35 ? 'warning' : 'negative'}
-              subtext="Prospect Theory verified"
+              subtext="Prospect Theory (λ=2.25) active"
               accentColor="indigo"
             />
           </div>
@@ -320,7 +332,7 @@ export const Step4SimulationSection: React.FC = () => {
 
             {/* Responsive SVG Chart 1 */}
             <div style={{ width: '100%', overflowX: 'auto', background: '#0B0D0F', borderRadius: 'var(--radius-sm)', padding: '0.5rem 0' }}>
-              <svg viewBox={`0 0 ${chartWidth} ${pChartHeight}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+              <svg role="img" aria-label="Daily market price trajectories comparing herding oscillations against Wardrop stabilization" viewBox={`0 0 ${chartWidth} ${pChartHeight}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
                 <defs>
                   <linearGradient id="wardropAreaGradA" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#D95F02" stopOpacity="0.18" />
@@ -394,7 +406,7 @@ export const Step4SimulationSection: React.FC = () => {
 
             {/* Responsive SVG Chart 2 */}
             <div style={{ width: '100%', overflowX: 'auto', background: '#0B0D0F', borderRadius: 'var(--radius-sm)', padding: '0.5rem 0' }}>
-              <svg viewBox={`0 0 ${chartWidth} ${pdiChartHeight}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+              <svg role="img" aria-label="Regional Price Dispersion Index trajectory comparing baseline herding against Wardrop equilibrium" viewBox={`0 0 ${chartWidth} ${pdiChartHeight}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
                 <defs>
                   <linearGradient id="pdiWardropGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#377EB8" stopOpacity="0.25" />

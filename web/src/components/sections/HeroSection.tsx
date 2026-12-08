@@ -54,8 +54,8 @@ export const HeroSection: React.FC = () => {
         <div className="grid-4" style={{ marginBottom: '3rem' }}>
           <MetricCard
             label="Macro Volatility"
-            value="-77.5%"
-            delta="PDI: 0.3628 → 0.0817"
+            value="-78.7%"
+            delta="PDI: 0.3637 → 0.0774"
             deltaType="positive"
             subtext="Eliminates regional price divergence"
             badge="Wardrop Equilibrium"
@@ -67,15 +67,15 @@ export const HeroSection: React.FC = () => {
             value={`${ECONOMIC_BASELINES.frankWolfeAvgSolveTimeMs} ms`}
             delta="Sub-50ms CPU Target"
             deltaType="positive"
-            subtext="Projection-free Frank-Wolfe LMO"
+            subtext="Pairwise Frank-Wolfe LMO"
             badge="Linear Convergence"
             accentColor="turmeric"
             icon={Zap}
           />
           <MetricCard
             label="Flood Income Shield"
-            value="+53.67%"
-            delta="INR 9,578 vs 6,233/t"
+            value="+7.83%"
+            delta="INR 15,235 vs 14,129"
             deltaType="positive"
             subtext="Dynamic flood impedance rerouting"
             badge="July 2023 Real Shock"
@@ -85,10 +85,10 @@ export const HeroSection: React.FC = () => {
           <MetricCard
             label="Model Portability"
             value="0.0% Drift"
-            delta="1.91 × 10⁻⁶ Max Delta"
+            delta="7.2 × 10⁻⁷ Max Delta"
             deltaType="positive"
             subtext="Zero-accuracy-loss ONNX Runtime"
-            badge="1,058 APMC Mandis"
+            badge="1,054 APMC Mandis"
             accentColor="indigo"
             icon={Scale}
           />
@@ -110,8 +110,8 @@ export const HeroSection: React.FC = () => {
                 Agricultural spatial routing exhibits this exact reflexivity:
               </p>
               <MathBlock
-                math="P_j(t) = P_0 \cdot \left(\frac{V_j(t)}{V_0}\right)^{-\frac{1}{\varepsilon_d}}"
-                caption="Where P_0 is the base modal price, V_0 is the terminal daily absorption capacity, and \varepsilon_d = -0.721 is the Reserve Bank of India empirical tomato price elasticity."
+                math="P_j(t) = \begin{cases} P_0 & \text{if } V_j(t) \le V_0 \\ P_0 \cdot \exp\!\left(-\gamma \left(\frac{V_j(t)}{V_0} - 1\right)\right) & \text{if } V_j(t) > V_0 \end{cases}"
+                caption="Where P_0 is the base modal price, V_0 is the terminal daily absorption capacity, and \gamma = 0.721 is the congestion price-decay sensitivity calibrated from RBI tomato elasticity studies."
               />
               <p style={{ color: 'var(--text-secondary)', margin: '1rem 0 0', lineHeight: 1.75 }}>
                 If an informational advisory deterministically broadcasts: <em>"Market A offers the highest price,"</em> 

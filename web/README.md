@@ -1,32 +1,25 @@
-# React + TypeScript + Vite
+# APMC Spatial Intelligence & Game-Theoretic Routing Web Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interactive React 19 + TypeScript + Vite 8 research walkthrough for the **APMC Market Forecasting & Game-Theoretic Routing** platform.
 
-Currently, two official plugins are available:
+## Capabilities
+- **Client-Side Mathematical Engines (`src/services/`):**
+  - `frankWolfeSolver.ts`: Exact Golden-Section single-origin & 1D directional-VI multi-origin Frank-Wolfe Wardrop equilibrium solvers.
+  - `mesaSimulationEngine.ts`: Seeded agent-based herding vs. Wardrop + Kahneman-Tversky Prospect Theory (`lambda = 2.25`) simulation.
+  - `cartelDetector.ts`: Two-pass outlier-masked Gaussian spatial consensus defense against price spoofing.
+  - `bayesianGate.ts`: Log-odds Bayesian belief updater for exogenous weather and freight shocks.
+- **KaTeX Mathematical Typography (`src/components/common/MathBlock.tsx`)**
+- **Synced 300-DPI Publication Figures (`public/visuals/`)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Commands
+```bash
+pnpm --dir web install
+pnpm --dir web dev
+pnpm --dir web lint
+pnpm --dir web build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Or launch from the repository root:
+```bash
+uv run python scripts/launch_web_portal.py
+```

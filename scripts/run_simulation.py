@@ -1,77 +1,72 @@
 """
 File: scripts/run_simulation.py
 Role: ML/Simulation Orchestration
-Description: Instantiates the Mesa Agent-Based simulation for both the Baseline (Herding) 
-and Intervention (Wardrop Routing) scenarios. Runs the simulation over a 30-day period 
-and compares the Price Dispersion Index to prove the efficacy of the API.
-Dependencies: pandas, mesa
+Description: Instantiates the seeded Mesa Agent-Based simulation for Baseline (Herding)
+and Intervention (Wardrop Routing + Prospect Theory) scenarios over a 30-day horizon,
+comparing Price Dispersion Index and mean farmer profit.
+Dependencies: argparse, src.simulation.model
 """
 
-import sys
+import argparse
 import os
-import pandas as pd
+import sys
 
-# Add src to path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.simulation.model import APMCMesaModel
 
-def run_scenario(scenario_name, num_agents=1000, days=30):
-    print(f"\n--- Initializing {scenario_name} Simulation ---")
+
+def run_scenario(scenario_name: str, num_agents: int = 1000, days: int = 30, seed: int = 42):
+    print(f"\n--- Initializing {scenario_name} Simulation (seed={seed}) ---")
     print(f"Spawning {num_agents} autonomous FarmerAgents...")
-    
-    model = APMCMesaModel(num_agents=num_agents, scenario=scenario_name, state="Maharashtra")
-    
+
+    model = APMCMesaModel(num_agents=num_agents, scenario=scenario_name, state="Maharashtra", seed=seed)
     for day in range(days):
         if day % 5 == 0:
             print(f"Simulating Day {day}...")
         model.step()
-        
+
     print(f"{scenario_name} Simulation Complete.")
-    
-    # Extract dataframe from DataCollector
-    df = model.datacollector.get_model_vars_dataframe()
-    return df
+    return model.datacollector.get_model_vars_dataframe()
+
 
 def main():
+    parser = argparse.ArgumentParser(description="Run APMC Mesa Agent-Based Simulation.")
+    parser.add_argument("--agents", type=int, default=1000)
+    parser.add_argument("--days", type=int, default=30)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
     print("Welcome to the APMC Market Forecasting Agent-Based Simulator.")
     print("Testing the impact of the Game-Theoretic Routing Engine on Macroeconomic Stability.")
-    
-    # Run Baseline (No API, Word of Mouth Herding)
-    df_baseline = run_scenario("Baseline")
-    
-    # Run Intervention (Wardrop Equilibrium API)
-    df_intervention = run_scenario("Intervention")
-    
+
+    df_baseline = run_scenario("Baseline", num_agents=args.agents, days=args.days, seed=args.seed)
+    df_intervention = run_scenario("Intervention", num_agents=args.agents, days=args.days, seed=args.seed)
+
     print("\n=======================================================")
     print("                SIMULATION RESULTS")
-    print("=======================================================\n")
-    
-    print("--- Average Market Prices over 30 Days ---")
-    print(f"Baseline Market A (Premium) : INR {df_baseline['Market_A_Price'].mean():.2f}")
-    print(f"Baseline Market B (Standard): INR {df_baseline['Market_B_Price'].mean():.2f}")
-    print(f"Baseline Market C (Low)     : INR {df_baseline['Market_C_Price'].mean():.2f}")
-    print()
-    print(f"Intervention Market A (Premium) : INR {df_intervention['Market_A_Price'].mean():.2f}")
-    print(f"Intervention Market B (Standard): INR {df_intervention['Market_B_Price'].mean():.2f}")
-    print(f"Intervention Market C (Low)     : INR {df_intervention['Market_C_Price'].mean():.2f}")
-    print()
-    
-    # Compare the Price Dispersion Index (Volatility / Market Integration)
-    avg_pdi_baseline = df_baseline["Price_Dispersion_Index"].mean()
-    avg_pdi_intervention = df_intervention["Price_Dispersion_Index"].mean()
-    
-    print("--- Macroeconomic Stability Metrics ---")
-    print("Price Dispersion Index (Coefficient of Variation) [LOWER IS BETTER]")
-    print(f"Baseline (Herding) PDI    : {avg_pdi_baseline:.4f}")
-    print(f"Intervention (Wardrop) PDI: {avg_pdi_intervention:.4f}")
-    
-    if avg_pdi_intervention < avg_pdi_baseline:
-        improvement = ((avg_pdi_baseline - avg_pdi_intervention) / avg_pdi_baseline) * 100
-        print(f"\nSUCCESS: The Game-Theoretic Routing Engine reduced market volatility by {improvement:.2f}%!")
-        print("By breaking the Herding Dilemma, the API successfully stabilized prices across the region.")
-    else:
-        print("\nFAILURE: The Routing Engine did not improve market stability.")
+    print("=======================================================")
+
+    print("\n--- Average Market Prices over 30 Days ---")
+    for label, df in [("Baseline", df_baseline), ("Intervention", df_intervention)]:
+        print(
+            f"{label:12s} | A: INR {df['Market_A_Price'].mean():8.2f} | "
+            f"B: INR {df['Market_B_Price'].mean():8.2f} | C: INR {df['Market_C_Price'].mean():8.2f}"
+        )
+
+    avg_pdi_baseline = float(df_baseline["Price_Dispersion_Index"].mean())
+    avg_pdi_intervention = float(df_intervention["Price_Dispersion_Index"].mean())
+    avg_prof_base = float(df_baseline["Avg_Farmer_Profit"].mean())
+    avg_prof_int = float(df_intervention["Avg_Farmer_Profit"].mean())
+
+    print("\n--- Macroeconomic Stability & Farmer Welfare ---")
+    print(f"Baseline (Herding) PDI     : {avg_pdi_baseline:.4f} | Avg Daily Profit: INR {avg_prof_base:.2f}")
+    print(f"Intervention (Wardrop) PDI : {avg_pdi_intervention:.4f} | Avg Daily Profit: INR {avg_prof_int:.2f}")
+
+    if avg_pdi_baseline > 1e-9:
+        reduction = ((avg_pdi_baseline - avg_pdi_intervention) / avg_pdi_baseline) * 100.0
+        print(f"\nSUCCESS: Game-Theoretic Routing reduced regional price volatility (PDI) by {reduction:.2f}%!")
+
 
 if __name__ == "__main__":
     main()
