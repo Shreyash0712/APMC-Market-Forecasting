@@ -1,0 +1,634 @@
+/**
+ * File: web/src/styles/paper.css
+ * Role: Minimalistic Academic Paper Stylesheet
+ * Description: Archival paper-first design tokens and layout classes inspired by
+ * Distill.pub, Tufte CSS, and LaTeX HTML publications. Provides single-column
+ * editorial measure, sticky margin table of contents, booktabs tables,
+ * theorem/proof blocks, KaTeX light-paper styling, and restrained interactive panels.
+ * Dependencies: katex/dist/katex.min.css
+ */
+
+@import 'katex/dist/katex.min.css';
+
+:root {
+  /* Archival Paper Surface Tokens */
+  --paper-bg: #fcfcfa;
+  --paper-surface: #ffffff;
+  --paper-tint: #f5f4ef;
+  --paper-tint-alt: #efede6;
+  --paper-rule: #e2dfd7;
+  --paper-rule-strong: #1c1917;
+
+  /* Ink Typography Hierarchy */
+  --ink-primary: #18181b;
+  --ink-body: #27272a;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+
+  /* Restrained Semantic Academic Accents */
+  --accent-cobalt: #1e40af;
+  --accent-cobalt-soft: rgba(30, 64, 175, 0.07);
+  --accent-forest: #166534;
+  --accent-forest-soft: rgba(22, 101, 52, 0.07);
+  --accent-crimson: #991b1b;
+  --accent-crimson-soft: rgba(153, 27, 27, 0.07);
+  --accent-ochre: #92400e;
+  --accent-ochre-soft: rgba(146, 64, 14, 0.08);
+
+  /* Fonts */
+  --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Measures */
+  --measure-prose: 740px;
+  --measure-wide: 980px;
+  --radius-paper: 4px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--paper-bg);
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--paper-bg);
+  color: var(--ink-body);
+  line-height: 1.72;
+}
+
+::selection {
+  background: rgba(30, 64, 175, 0.14);
+  color: var(--ink-primary);
+}
+
+/* Typography */
+.paper-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.95rem, 3.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.paper-h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.3vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+  margin: 3.25rem 0 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--paper-rule);
+  scroll-margin-top: 4.5rem;
+}
+
+.paper-h3 {
+  font-family: var(--font-serif);
+  font-size: 1.22rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ink-primary);
+  margin: 2rem 0 0.65rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.paper-h4 {
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink-primary);
+  margin: 1.35rem 0 0.4rem;
+}
+
+.paper-prose p {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.78;
+  color: var(--ink-body);
+  margin: 0 0 1.05rem;
+}
+
+.paper-prose ul,
+.paper-prose ol {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  line-height: 1.75;
+  color: var(--ink-body);
+  margin: 0.5rem 0 1.15rem;
+  padding-left: 1.4rem;
+}
+
+.paper-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.paper-prose strong {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.paper-prose code,
+.mono-code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--paper-tint);
+  border: 1px solid var(--paper-rule);
+  padding: 0.08em 0.34em;
+  border-radius: 3px;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.paper-prose a.cite-link {
+  color: var(--accent-cobalt);
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.paper-prose a.cite-link:hover {
+  text-decoration: underline;
+}
+
+/* Sticky Top Running Header */
+.paper-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(252, 252, 250, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.paper-progress-track {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+}
+
+.paper-progress-fill {
+  height: 100%;
+  background: var(--accent-cobalt);
+  transition: width 80ms linear;
+}
+
+/* Shell Layout: Margin TOC + Manuscript Column */
+.paper-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.paper-toc {
+  position: sticky;
+  top: 4.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  border-right: 1px solid var(--paper-rule);
+  padding-right: 1.15rem;
+}
+
+.paper-toc-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-muted);
+  margin-bottom: 0.75rem;
+}
+
+.paper-toc-link {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.32rem 0.45rem;
+  margin-bottom: 0.15rem;
+  border-radius: 3px;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.paper-toc-link:hover {
+  color: var(--ink-primary);
+  background: var(--paper-tint);
+}
+
+.paper-toc-link.active {
+  color: var(--accent-cobalt);
+  background: var(--accent-cobalt-soft);
+  font-weight: 600;
+}
+
+.paper-main {
+  min-width: 0;
+  max-width: var(--measure-wide);
+}
+
+.paper-column {
+  max-width: var(--measure-prose);
+}
+
+/* Abstract Block */
+.paper-abstract {
+  margin: 1.75rem 0 2rem;
+  padding: 1.25rem 1.4rem;
+  background: var(--paper-tint);
+  border-top: 2px solid var(--paper-rule-strong);
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.paper-abstract-label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-primary);
+  margin-bottom: 0.45rem;
+}
+
+/* Theorem / Lemma / Proof Environments */
+.theorem-box {
+  margin: 1.4rem 0;
+  padding: 1.05rem 1.25rem;
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-rule);
+  border-left: 3px solid var(--accent-cobalt);
+  border-radius: var(--radius-paper);
+}
+
+.theorem-header {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 0.45rem;
+}
+
+.proof-box {
+  margin: 0.65rem 0 1.4rem;
+  padding: 0.75rem 1.15rem;
+  border-left: 2px solid var(--paper-rule);
+  color: var(--ink-secondary);
+  font-family: var(--font-serif);
+  font-size: 0.99rem;
+  line-height: 1.72;
+}
+
+/* Callout / Audit Note */
+.audit-note {
+  margin: 1.25rem 0;
+  padding: 0.95rem 1.15rem;
+  background: var(--paper-tint);
+  border: 1px solid var(--paper-rule);
+  border-left: 3px solid var(--accent-ochre);
+  border-radius: var(--radius-paper);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.62;
+  color: var(--ink-body);
+}
+
+/* KaTeX Math Equations on Light Archival Paper */
+.math-display-container {
+  margin: 1.15rem 0;
+  padding: 0.9rem 1.1rem;
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-rule);
+  border-radius: var(--radius-paper);
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+
+.math-display-container .katex {
+  color: var(--ink-primary) !important;
+  font-size: 1.04rem;
+}
+
+.math-display-container .katex-display {
+  margin: 0.15rem 0 !important;
+}
+
+.inline-math .katex {
+  color: var(--ink-primary) !important;
+  font-size: 1.02em;
+}
+
+/* Booktabs Academic Tables */
+.booktabs-wrap {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}
+
+.booktabs-caption {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin-bottom: 0.55rem;
+  line-height: 1.5;
+}
+
+.booktabs-caption strong {
+  color: var(--ink-primary);
+}
+
+table.booktabs {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: var(--ink-body);
+  border-top: 2px solid var(--paper-rule-strong);
+  border-bottom: 2px solid var(--paper-rule-strong);
+  background: var(--paper-surface);
+}
+
+table.booktabs thead th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--ink-primary);
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--paper-rule-strong);
+  white-space: nowrap;
+}
+
+table.booktabs thead th.num,
+table.booktabs tbody td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+table.booktabs tbody td {
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid #f0eee8;
+  vertical-align: top;
+}
+
+table.booktabs tbody tr:last-child td {
+  border-bottom: none;
+}
+
+table.booktabs tbody tr.row-highlight {
+  background: var(--accent-cobalt-soft);
+  font-weight: 600;
+}
+
+table.booktabs tbody tr.row-divider td {
+  border-top: 1px solid var(--paper-rule);
+}
+
+/* Figures */
+.paper-figure {
+  margin: 1.65rem 0;
+  padding: 0.9rem;
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-rule);
+  border-radius: var(--radius-paper);
+}
+
+.paper-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  cursor: zoom-in;
+}
+
+.paper-figure figcaption {
+  margin-top: 0.65rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.paper-figure figcaption strong {
+  color: var(--ink-primary);
+}
+
+/* Interactive Experiment Frames */
+.interactive-panel {
+  margin: 1.65rem 0;
+  padding: 1.25rem 1.35rem;
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-rule);
+  border-top: 2px solid var(--accent-cobalt);
+  border-radius: var(--radius-paper);
+  font-family: var(--font-sans);
+}
+
+.interactive-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.interactive-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-cobalt);
+  margin-bottom: 0.2rem;
+}
+
+.interactive-title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+/* Minimal Controls & Sliders */
+.paper-control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.paper-control {
+  padding: 0.7rem 0.85rem;
+  background: var(--paper-tint);
+  border: 1px solid var(--paper-rule);
+  border-radius: var(--radius-paper);
+}
+
+.paper-control-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.paper-control-val {
+  font-family: var(--font-mono);
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.paper-control input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #d6d3cb;
+  border-radius: 999px;
+  outline: none;
+}
+
+.paper-control input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-cobalt);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.paper-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.78rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: var(--paper-surface);
+  border: 1px solid var(--paper-rule);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.paper-btn:hover {
+  background: var(--paper-tint);
+  border-color: #a1a1aa;
+}
+
+.paper-btn.active {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+  color: #ffffff;
+}
+
+/* Compact Metric Strip */
+.paper-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 0.9rem 0;
+}
+
+.paper-stat-cell {
+  padding: 0.65rem 0.8rem;
+  background: var(--paper-tint);
+  border: 1px solid var(--paper-rule);
+  border-radius: var(--radius-paper);
+}
+
+.paper-stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.paper-stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-top: 0.15rem;
+}
+
+.paper-stat-sub {
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  margin-top: 0.12rem;
+}
+
+/* Two-column utility */
+.paper-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+/* Responsive adjustments */
+@media (min-width: 720px) {
+  .topbar-sec-indicator {
+    display: inline !important;
+  }
+}
+
+@media (max-width: 1120px) {
+  .paper-shell {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem 1.25rem 4rem;
+  }
+  .paper-toc {
+    display: none;
+  }
+  .paper-main {
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .paper-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .interactive-panel {
+    padding: 1rem;
+  }
+}

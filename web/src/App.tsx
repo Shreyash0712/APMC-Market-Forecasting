@@ -1,62 +1,71 @@
 /**
  * File: web/src/App.tsx
- * Role: Single-Page Application Root Component
- * Description: Master container component assembling the APMC Market Forecasting 
- * & Game-Theoretic Routing research walkthrough. Implements responsive single-page 
- * layout, unified scientific theme, interactive client-side simulation modules, 
- * KaTeX mathematical formulations, and live solvers.
- * Dependencies: react, ./styles/index.css, ./components/layout/*, ./components/sections/*
+ * Role: Interactive Research Paper Root Component
+ * Description: Assembles the minimalistic academic research monograph covering
+ * Phases 1 through 6E of the APMC Market Forecasting & Game-Theoretic Routing
+ * project, complete with sticky margin table of contents, reading progress bar,
+ * KaTeX mathematics, booktabs empirical tables, 12 publication figures, and
+ * interactive browser-native solvers.
+ * Dependencies: react, ./data/paperData.ts, ./components/paper/*
  */
 
-import React from 'react';
-import './styles/index.css';
-
-import { Navbar } from './components/layout/Navbar';
-import { Footer } from './components/layout/Footer';
-import { PrologueSection } from './components/sections/PrologueSection';
-import { HeroSection } from './components/sections/HeroSection';
-import { Step2EconomicsSection } from './components/sections/Step2EconomicsSection';
-import { Step1STGNNSection } from './components/sections/Step1STGNNSection';
-import { Step3RoutingSection } from './components/sections/Step3RoutingSection';
-import { Step4SimulationSection } from './components/sections/Step4SimulationSection';
-import { Step5StressTestingSection } from './components/sections/Step5StressTestingSection';
-import { BenchmarkSynthesisSection } from './components/sections/BenchmarkSynthesisSection';
+import React, { useEffect, useState } from 'react';
+import { PAPER_TOC } from './data/paperData';
+import { PaperFrontmatter } from './components/paper/PaperFrontmatter';
+import { PaperMarginToc, PaperTopBar } from './components/paper/PaperLayout';
+import { Section1Introduction } from './components/paper/Section1Introduction';
+import { Section2Phase1STGNN } from './components/paper/Section2Phase1STGNN';
+import { Section3Phase2Routing } from './components/paper/Section3Phase2Routing';
+import { Section4Phase3Simulation } from './components/paper/Section4Phase3Simulation';
+import { Section5Phase4Explainability } from './components/paper/Section5Phase4Explainability';
+import { Section6Phase5ScaleStress } from './components/paper/Section6Phase5ScaleStress';
+import { Section7Phase6Research } from './components/paper/Section7Phase6Research';
+import { Section8DeploymentReferences } from './components/paper/Section8DeploymentReferences';
 
 export const App: React.FC = () => {
+  const [activeSection, setActiveSection] = useState<string>(PAPER_TOC[0].id);
+
+  useEffect(() => {
+    const elements = PAPER_TOC.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-80px 0px -65% 0px', threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="app-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Sticky Navigation Header with Telemetry Pill */}
-      <Navbar />
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--paper-bg)' }}>
+      <PaperTopBar activeSection={activeSection} />
 
-      {/* Main Single-Page Research Walkthrough */}
-      <main style={{ flex: 1 }}>
-        {/* Prologue: The Human Tragedy & Field Investigation (Nashik Price Crash) */}
-        <PrologueSection />
+      <div className="paper-shell">
+        <PaperMarginToc activeSection={activeSection} />
 
-        {/* Chapter 1: The Performative Paradox & Calibrated Baselines */}
-        <HeroSection />
-
-        {/* Chapter 2: Microeconomic Foundations, Transit Decay & Statutory Taxes */}
-        <Step2EconomicsSection />
-
-        {/* Chapter 3: Spatio-Temporal Graph Neural Networks & Highway Topology */}
-        <Step1STGNNSection />
-
-        {/* Chapter 4: Multi-Origin Beckmann Congestion Flow & Frank-Wolfe Wardrop Solver */}
-        <Step3RoutingSection />
-
-        {/* Chapter 5: Macroeconomic Agent-Based Simulation (Mesa ABM) & Prospect Theory */}
-        <Step4SimulationSection />
-
-        {/* Chapter 6: Adversarial Mandi Defense, Fuel Shock Bifurcation & Climate Gates */}
-        <Step5StressTestingSection />
-
-        {/* Epilogue: Empirical Benchmarks, Trust Spectrum & Production Synthesis */}
-        <BenchmarkSynthesisSection />
-      </main>
-
-      {/* Academic Citations & Project Footer */}
-      <Footer />
+        <main className="paper-main">
+          <PaperFrontmatter />
+          <Section1Introduction />
+          <Section2Phase1STGNN />
+          <Section3Phase2Routing />
+          <Section4Phase3Simulation />
+          <Section5Phase4Explainability />
+          <Section6Phase5ScaleStress />
+          <Section7Phase6Research />
+          <Section8DeploymentReferences />
+        </main>
+      </div>
     </div>
   );
 };

@@ -38,9 +38,9 @@ This document maps the technologies, mathematical algorithms, and economic theor
 - **What it is:** Scientific static (300-DPI PNG) and interactive browser (HTML/Sankey) visualization stack.
 - **Where we use it:** `src/visualization/` and `scripts/generate_all_visuals.py`. Generates all 7 figures strictly from live engine runs and syncs PNGs to `web/public/visuals/`.
 
-### React 19, TypeScript 6, Vite 8 & KaTeX
-- **What it is:** Single-Page Application research portal powered by `oxlint`, Vite 8, KaTeX mathematical typesetting (`MathBlock.tsx`), and browser-native TypeScript optimization/simulation services.
-- **Where we use it:** `web/src/services/` (`frankWolfeSolver.ts`, `mesaSimulationEngine.ts`, `cartelDetector.ts`, `bayesianGate.ts`) and `web/src/components/`.
+### React 19, TypeScript 6, Vite 8 & KaTeX (Archival Interactive Paper Portal)
+- **What it is:** Minimalistic research-paper-style Single-Page Application powered by `oxlint`, Vite 8, KaTeX mathematical typesetting (`MathBlock.tsx`), `booktabs`-style empirical tables, Theorem/Proof blocks, sticky margin TOC, and browser-native TypeScript optimization/simulation solvers covering Phases 1–6E.
+- **Where we use it:** `web/src/components/paper/` (`PaperFrontmatter.tsx`, `PaperLayout.tsx`, `Section1Introduction.tsx`–`Section8DeploymentReferences.tsx`), `web/src/data/paperData.ts`, `web/src/styles/paper.css`, and `web/src/services/` (`frankWolfeSolver.ts`, `mesaSimulationEngine.ts`, `cartelDetector.ts`, `bayesianGate.ts`) (historical v1 layout components remain preserved under `web/src/components/sections/`).
 
 ---
 
