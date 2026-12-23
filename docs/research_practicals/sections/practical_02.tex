@@ -1,0 +1,105 @@
+% File: docs/research_practicals/sections/practical_02.tex
+% Role: Practical 2 — Comparative Analysis of Research Papers (Simple)
+% Description: Compares 7 foundational papers in plain, accessible English across
+% farm economics, graph forecasting, confidence tuning, and crowd routing.
+% Dependencies: practical_template.sty, references.bib, code/practical_02_parameter_audit.py.
+
+\PracticalHeader{2}{Comparative Analysis of Research Papers}
+
+\section{Aim}
+To pick seven key research papers tackling price swings, food spoilage, smart forecasting, and crowd routing, and compare what each paper contributes and what it leaves unsolved.
+
+\section{Theory}
+
+\subsection{How the Seven Papers Connect}
+Even though these seven papers come from economics, AI, and traffic routing, they all study the same core question: \emph{how to predict prices and guide goods cleanly without overloading a market}. I grouped them into three practical themes (Figure~\ref{fig:p2_flow}):
+\begin{enumerate}
+    \item \emph{Farm Market Economics \& Losses:} Roy et al.~\cite{roy2024top}, NABCONS~\cite{nabcons2022postharvest}, and Kumar et al.~\cite{kumar2011estimation} measure how much produce spoils on the road and how sharply tomato prices drop when supply exceeds normal demand.
+    \item \emph{Smarter AI Predictions:} Brody et al.~\cite{brody2022gatv2} show how graph attention lets a model focus on the most relevant neighboring markets, while Guo et al.~\cite{guo2017calibration} show how to fix overconfident AI probabilities.
+    \item \emph{Crowd Behavior \& Route Splitting:} Perdomo et al.~\cite{perdomo2020performative} explain why public predictions change people's choices, and Lacoste-Julien \& Jaggi~\cite{lacoste2015global} provide a fast method (Pairwise Frank--Wolfe) to split flows smoothly across destinations.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.4cm and 0.3cm]
+    \node[pwide, minimum width=2.9cm] (a1) {Farm Economics\\Roy 2024, Kumar 2011,\\NABCONS 2022};
+    \node[pwide, minimum width=2.9cm, right=of a1] (a2) {Graph AI \& Tuning\\Brody 2022 (GATv2),\\Guo 2017 (Calibration)};
+    \node[pwide, minimum width=2.9cm, right=of a2] (a3) {Crowd Routing\\Perdomo 2020,\\Lacoste-Julien 2015};
+    \node[pwide, below=0.45cm of a2, minimum width=7.2cm] (a4) {Combined Project Solution: Honest Forecasts + Balanced Truck Routing};
+    \draw[parrow] (a1.south) -- ++(0,-0.2) -| ($(a4.north)+(-2.1,0)$);
+    \draw[parrow] (a2.south) -- (a4.north);
+    \draw[parrow] (a3.south) -- ++(0,-0.2) -| ($(a4.north)+(2.1,0)$);
+\end{tikzpicture}%
+}
+\caption{How the seven selected papers fit together into our unified system.}
+\label{fig:p2_flow}
+\end{figure}
+
+\clearpage
+\subsection{Side-by-Side Paper Comparison}
+Table~\ref{tab:p2_cmp} compares all seven papers in plain terms, highlighting both what they achieved and where they fall short for Indian mandis.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Seven Selected Research Papers.}
+\label{tab:p2_cmp}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{2.35cm}L{2.4cm}L{3.5cm}Y@{}}
+\toprule
+Paper (Year) & Focus Area & Main Finding & What Is Still Missing \\
+\midrule
+Roy et al.~\cite{roy2024top} (RBI, 2024) & Tomato, onion, potato prices & Excess supply drops tomato prices sharply ($-0.721$ slope); farmers get $33.5\%$ of retail price & Monthly macro view; does not route daily farm trucks \\
+NABCONS~\cite{nabcons2022postharvest} (2022) & Post-harvest crop waste & Tomatoes lose $8.37\%$ on farm and $3.25\%$ in market handling ($11.62\%$ total) & National averages only; no live distance spoilage math \\
+Kumar et al.~\cite{kumar2011estimation} (2011) & Indian food demand & Household vegetable demand responsiveness is $-0.515$ to $-0.917$ & Measures home buying, not wholesale mandi truck arrivals \\
+Perdomo et al.~\cite{perdomo2020performative} (2020) & Feedback from AI tips & Proves public AI predictions shift people's choices and break naive models & Abstract math; does not cover road networks or food spoilage \\
+Brody et al.~\cite{brody2022gatv2} (2022) & Graph attention AI & Lets AI weight neighbor nodes dynamically instead of fixed rankings & Needs time-series memory and holiday gap handling \\
+Guo et al.~\cite{guo2017calibration} (2017) & Honest AI confidence & Simple temperature tuning makes neural confidence scores realistic & Single scale factor cannot fix imbalanced training splits \\
+Lacoste-Julien \& Jaggi~\cite{lacoste2015global} (2015) & Fast route splitting & Pairwise Frank--Wolfe converges much faster than basic splitting & Needs extra handling when multiple towns ship at different spoilage rates \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Three Takeaways That Guided My Design}
+First, comparing RBI~\cite{roy2024top} and Kumar et al.~\cite{kumar2011estimation} showed me not to mix up wholesale arrival price drops ($-0.721$) with household buying elasticity. Second, Guo et al.~\cite{guo2017calibration} needed an extra class-offset adjustment because real test weeks have fewer crashes ($10.6\%$) than training weeks ($27.8\%$). Third, fast pairwise splitting~\cite{lacoste2015global} stops routes from bouncing back and forth across crowded mandis.
+
+\clearpage
+\section{Code}
+This script runs our project's pricing and spoilage helpers to check how crowding hurts prices and how trip length reduces fresh weight.
+\lstinputlisting[style=codestyle]{code/practical_02_parameter_audit.py}
+
+\section{Output}
+\begin{lstlisting}[style=outputstyle]
+Crowd 1.0x -> Price INR    25000/t
+Crowd 1.2x -> Price INR    21643/t
+Crowd 1.5x -> Price INR    17433/t
+Crowd 2.0x -> Price INR    12157/t
+Trip   90 km -> Fresh produce kept 99.78%
+Trip  400 km -> Fresh produce kept 99.00%
+Trip  800 km -> Fresh produce kept 98.00%
+Result: Crowding & spoilage checks PASSED.
+\end{lstlisting}
+
+\section{Observation}
+\begin{enumerate}
+    \item \emph{Crowding Drops Prices Fast:} When twice as many trucks arrive at a mandi ($2.0\times$ capacity), the clearing price falls by more than half ($\text{INR }25{,}000 \to 12{,}157$/t).
+    \item \emph{Distance Matters Too:} Using NABCONS's $3.25\%$ market loss benchmark ($0.1\%$ per hour at $40$\,km/h), an $800$\,km trip loses $2.00\%$ of saleable produce versus only $0.22\%$ on a $90$\,km trip.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Quick Verification Checks for Practical 2.}
+\label{tab:p2_ver}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+Check & What Was Verified & Status \\
+\midrule
+Crowding Effect & Clearing price drops steadily from $1.0\times$ to $2.0\times$ load & Passed \\
+Transit Spoilage & Fresh produce kept drops smoothly from $90$\,km to $800$\,km & Passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Comparing seven papers showed that no single study solves agricultural price crashes on its own. Combining RBI/NABCONS economics, tuned graph forecasting, and fast pairwise route splitting gives us a realistic blueprint for Practical 3.

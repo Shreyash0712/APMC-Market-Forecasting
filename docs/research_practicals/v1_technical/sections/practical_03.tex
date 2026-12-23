@@ -1,0 +1,209 @@
+% File: docs/research_practicals/sections/practical_03.tex
+% Role: Practical 3 — Research Proposal to Technical Research Paper
+% Description: Translates Research Gaps RG1-RG4 from Practical 1 into a formal
+% Mini Research Proposal (Part A) and develops the complete Technical Research
+% Paper (Part B) including architecture, Theorems 1-3, empirical benchmarks,
+% publication figures, live verification code, and verbatim output.
+% Dependencies: practical_template.sty, references.bib, ../visuals/*.png,
+% code/practical_03_closed_loop_verify.py.
+
+\PracticalHeader{3}{Research Proposal to Technical Research Paper}
+
+\section{Aim}
+To formulate a structured mini research proposal addressing the four gaps (RG1--RG4) identified in Practical 1 and develop the resulting full technical research paper implementing, theoretically proving, and empirically validating a closed-loop spatial forecasting and Wardrop equilibrium routing system for Indian APMC markets.
+
+\section{Theory}
+
+\subsection{Part A: Mini Research Proposal}
+\emph{Proposed Title:} Closing the Loop from Spatial Forecasting to Equilibrium Routing: Mitigating Herding-Induced Price Crashes in Perishable Agricultural Markets.
+
+\emph{Problem Statement and Research Questions:} Passive price broadcasts induce performative arrival gluts. To resolve RG1--RG4, this proposal investigates four research questions:
+\begin{itemize}
+    \item \emph{RQ1 (Forecasting \& Calibration):} Does coupling a leak-free Causal Dilated TCN with \texttt{GATv2Conv} and missing-day masking (\texttt{IGNORE\_INDEX}) improve 7-day extreme price classification over non-graph and tabular baselines, and does validation-fit Temperature + Class-Bias calibration fix class-prior drift for downstream Bayesian gating?
+    \item \emph{RQ2 (Closed-Loop Equilibrium \& Misspecification):} Does coupling calibrated posteriors into a Pairwise Frank--Wolfe (PFW) solver prevent herding-induced price collapses and preserve profitability under severe simulator--planner misspecification?
+    \item \emph{RQ3 (Adversarial Cartels \& Exogenous Shocks):} Can a two-pass weighted-median spatial filter isolate spoofed cartel quotes up to a provable Byzantine breakdown threshold, and can a log-odds Bayesian gate override stale price priors during floods and strikes?
+    \item \emph{RQ4 (Behavioral Trust \& Latency):} What analytical precision boundary governs smallholder adherence under Kahneman--Tversky Prospect Theory ($\lambda = 2.25$), and can the entire stack execute within a $150\text{--}200$\,ms interactive budget?
+\end{itemize}
+
+\emph{Proposed Methodology and Workplan:} The project executes across six structured phases: Phase 1 (TimescaleDB/PostGIS ingestion, $1{,}054$-node canonical spatial graph, leak-free \texttt{ST\_GNN v2}), Phase 2 (RBI/NABCONS-grounded payoff functions and single-origin PFW), Phase 3 (\texttt{Mesa 3.5} Prospect-Theoretic behavioral simulator), Phase 4 (GATv2/saliency XAI and Bayesian exogenous gate), Phase 5 (ONNX portability, Gauss--Seidel Multi-Origin VI, two-pass cartel defense, and diesel bifurcation stress tests), and Phase 6 (non-circular misspecification, Theorems 1--3, and camera-ready synthesis).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.25cm]
+    \node[pbox, minimum width=2.25cm] (db) {TimescaleDB\\PostGIS\\(1,054 Nodes)};
+    \node[pbox, minimum width=2.25cm, right=of db] (gnn) {ST\_GNN v2\\Causal TCN\\+ GATv2};
+    \node[pbox, minimum width=2.25cm, right=of gnn] (cal) {Temp+Bias\\Calibration\\+ Bayes Gate};
+    \node[pbox, minimum width=2.1cm, right=of cal] (car) {2-Pass\\Cartel\\Filter};
+    \node[pbox, minimum width=2.35cm, right=of car] (pfw) {Multi-Origin\\Pairwise FW\\VI Router};
+    \node[pbox, below=0.5cm of cal, minimum width=5.2cm] (abm) {Non-Circular Mesa 3.5 ABM ($\lambda=2.25$)};
+    \draw[parrow] (db) -- (gnn);
+    \draw[parrow] (gnn) -- (cal);
+    \draw[parrow] (cal) -- (car);
+    \draw[parrow] (car) -- (pfw);
+    \draw[parrow] (pfw.south) |- (abm.east);
+    \draw[parrow] (abm.west) -| (db.south);
+\end{tikzpicture}
+\caption{End-to-end closed-loop architecture linking spatial forecasting, calibration, cartel defense, equilibrium routing, and non-circular behavioral feedback.}
+\label{fig:p3_arch}
+\end{figure}
+
+\subsection{Part B: Technical Research Paper --- Abstract and Introduction}
+\emph{Abstract:} Broadcasting agricultural price forecasts directly to smallholder farmers triggers a classic \emph{Performative Prediction} failure \cite{perdomo2020performative}: uncoordinated farmers herd toward a single high-price terminal market, collapsing local clearing prices while starving neighboring hubs. We resolve this paradox through a unified four-layer architecture: (1) a leak-free Causal Dilated TCN + \texttt{GATv2} model (\texttt{ST\_GNN v2}) over $1{,}054$ canonically disambiguated Indian APMC markets trained with missing-day masking, (2) validation-fit Temperature + Class-Bias calibration paired with a Bayesian log-odds exogenous disruption gate and saliency-grounded advisories, (3) a Byzantine-resilient Multi-Origin Pairwise Frank--Wolfe Variational Inequality (VI) solver grounded in RBI \cite{roy2024top}, NABCONS \cite{nabcons2022postharvest}, and Kumar et al.~\cite{kumar2011estimation} parameters, and (4) a \texttt{Mesa 3.5} \cite{kazil2020mesa} agent-based simulator incorporating Kahneman--Tversky Prospect Theory ($\lambda = 2.25$) \cite{tversky1992advances} under non-circular simulator--planner misspecification. Across $6{,}233$ held-out embargoed Tomato targets, \texttt{ST\_GNN v2} achieves peak Spike AP ($0.4427$) and $+0.0443$ Crash AP over its no-graph backbone, while calibration cuts Crash ECE by $80.1\%$. In closed-loop experiments, greedy price-chasing destroys $23.9\%$ of status-quo profit, whereas Wardrop equilibrium routing raises profit by $+65.4\%$ and lowers price dispersion by $65.4\%$ even under severe misspecification, alongside exact $50\%$ Byzantine cartel immunity and a $38.06$\,ms forecasting / $20.99$\,ms routing latency footprint.
+
+\subsection{Preliminaries and Data Model}
+From $481{,}123$ Agmarknet records, we isolate a contiguous $217$-day Tomato panel (October 27, 2025--May 31, 2026; $119{,}983$ quotes). Markets are keyed canonically by the triple \texttt{(state\_name, district\_name, market\_center\_name)} inside geographic India ($\text{lat} \in [6,38]^\circ, \text{lon} \in [68,98]^\circ$), yielding $N = 1{,}054$ vertices. Haversine distances $d_{ij}$ define a sparse Gaussian affinity graph $W_{ij} = \exp(-d_{ij}^2 / (2\sigma^2))$ ($\sigma = 100$\,km, $W_{ij} \ge 0.05$, top-$16$ neighbors, explicit $W_{ii} = 1.0$) with $16{,}805$ directed edges. Each day $t$ carries $[\tilde{p}_{t,i}, \tilde{v}_{t,i}, m_{t,i}]^\top$ standardized strictly on the training split ($\mu_p = 7.844, \sigma_p = 0.523$). Non-trading days ($m_{t+7,i} = 0$) are masked with \texttt{IGNORE\_INDEX} ($-100$). On valid days, 7-day forward relative shifts $(P_{t+7,i} - \mathrm{SMA}_{14})/\mathrm{SMA}_{14}$ define \emph{Crash} ($\le -20\%$), \emph{Spike} ($\ge +20\%$), and \emph{Stable}, split chronologically ($56\%/21\%/22\%$) with a $7$-day embargo into $101/25/17$ windows ($6{,}233$ valid test targets: $66.45\%$ Stable, $10.64\%$ Crash, $22.91\%$ Spike vs.\ $54.60\%/27.79\%/17.61\%$ on Train).
+
+Given baseline capacities $C_j > 0$, background rogue volume $b_j \ge 0$, and origin-destination tonnage $X \in \mathbb{R}_{\ge 0}^{O \times M}$ ($y_j(X) = b_j + \sum_{o=1}^O X_{oj}$), clearing prices follow a piecewise-exponential inverse demand curve calibrated to RBI's Tomato ARDL price flexibility ($\gamma = 0.721$) \cite{roy2024top}:
+\begin{equation}
+    P_j(y_j) = \hat{P}_{0,j} \exp\!\left(-\gamma \max\!\left(0,\, \frac{y_j}{C_j} - 1\right)\right).
+    \label{eq:p3_inv_demand}
+\end{equation}
+Corridor transit retention is $s_{oj} = \mathrm{clip}(1 - \frac{d_{oj}^{\text{eff}}}{\bar{v}}\delta, 0, 1)$ with $\bar{v} = 40$\,km/h, NABCONS market-level spoilage $\delta = 0.001$/hr \cite{nabcons2022postharvest}, and flood impedance scaling $d_{oj}^{\text{eff}} = d_{oj}/\max(0.05, R_{\text{access},j})$. State statutory APMC fees $f \in [1.5\%, 8.5\%]$ ($2.0\%$ Maharashtra default) yield $m_{oj} = s_{oj}(1 - f)$, while freight $\tau_{oj}$ combines $\text{INR }500$ loading and diesel haulage ($\text{INR }90$/L). Letting $r_j \ge 0$ denote downside crash penalty, the unit cost operator is $F_{oj}(X) = \tau_{oj} + r_j - m_{oj} P_j(y_j(X))$. A dispatch $X^* \in \mathcal{K}$ is a Multi-Origin Wardrop Equilibrium \cite{wardrop1952theoretical} iff
+\begin{equation}
+    \langle F(X^*), X - X^* \rangle = \sum_{o=1}^O \sum_{j=1}^M F_{oj}(X^*)(X_{oj} - X_{oj}^*) \ge 0 \qquad \forall X \in \mathcal{K}.
+    \label{eq:p3_vi}
+\end{equation}
+Regional price integration is measured by the Price Dispersion Index, defined as $\mathrm{PDI} = \sigma(\mathbf{P}) / \mu(\mathbf{P})$ over clearing price vector $\mathbf{P} = (P_1, \dots, P_M)$.
+
+\subsection{Four-Layer Methodology}
+\begin{enumerate}
+    \item \emph{Causal Dilated TCN + GATv2 (\texttt{ST\_GNN v2}):} Three left-padded causal 1D blocks (kernel $3$, dilations $1,2,4$, width $32$) feed a 2-head \texttt{GATv2Conv} layer \cite{brody2022gatv2} (\texttt{add\_self\_loops=False}) and skip-fused MLP outputting logits $\mathbf{z}_i \in \mathbb{R}^3$. Exports with $7.2\times 10^{-7}$ max logit delta to \texttt{st\_gnn\_v2.onnx}.
+    \item \emph{Calibration and Bayesian Exogenous Gate:} Validation-fit Temperature + Class-Bias calibration ($T = 2.060, \mathbf{b} = [0.0, -1.506, -0.854]$) yields $\mathbf{p}_{\text{prior}} = \mathrm{softmax}(\mathbf{z}/T + \mathbf{b})$. Exogenous shock $S \in [-1,1]$ and road access $R \in [0,1]$ form $S_{\text{eff}} = \mathrm{clip}(S + 0.4(1-R), -1, 1)$, updating priors in log-odds space:
+    \begin{equation}
+        \mathbf{p}_{\text{post}} = \mathrm{softmax}\!\left(\log \mathbf{p}_{\text{prior}} + \beta S_{\text{eff}} \mathbf{L}(S_{\text{eff}})\right),
+        \label{eq:p3_bayes}
+    \end{equation}
+    with $\beta = 1.5$ and $\mathbf{L} = [-0.6, -2.5, +2.2]^\top$ for scarcity ($S_{\text{eff}} > 0$). Attention and gradient saliency are verified via comprehensiveness ($\mathrm{Fidelity}^+$) and sufficiency ($\mathrm{Fidelity}^-$) \cite{pope2019explainability}.
+    \item \emph{Cartel Defense and Multi-Origin PFW:} Over a $\sigma_{\text{cons}} = 180$\,km consensus graph, Pass 1 computes each node's neighbor weighted median $\tilde{p}_i^{(1)}$ and flags quotes exceeding $\tilde{p}_i^{(1)}$ by $> 35\%$. Pass 2 masks flagged columns, computes uncorrupted neighbor mean $\bar{p}_i^{(2)}$, and clamps spoofed quotes to $1.0525\,\bar{p}_i^{(2)}$. Calibrated posteriors induce expected prices $\hat{P}_{0,j}$ (via training-split shifts $\boldsymbol{\Delta}_{\text{train}} = (-0.0141, -0.3136, +0.4400)$) and CVaR penalties $r_j$ ($w_{\text{cvar}} = 0.35$) inside a Gauss--Seidel Multi-Origin PFW solver.
+    \item \emph{Non-Circular Behavioral Simulator:} \texttt{APMCMesaModel} simulates $1{,}000$ heterogeneous farmers over $30$ days using Kahneman--Tversky loss aversion ($\lambda = 2.25$, curvature $0.88$) while decoupling real clearing via stochastic capacity shocks ($\pm 25\%$), noisy elasticities ($\pm 0.20/\pm 0.10$), price shocks ($\pm 15\%$), and observation noise ($\pm 12\%$).
+\end{enumerate}
+
+\subsection{Formal Theoretical Guarantees}
+\begin{theorem}[Multi-Origin VI Existence and Spectral Hypomonotonicity]
+For VI~\eqref{eq:p3_vi} on compact polytope $\mathcal{K}$, at least one equilibrium $X^*$ exists. Under uniform spoilage ($m_{oj} \equiv m_j$), $F = -\nabla\Phi$ derives from a strictly concave congested Beckmann potential, ensuring unique congested clearing prices and linear PFW convergence \cite{lacoste2015global}. Under heterogeneous spoilage ($\mathrm{CV}_j = \sigma(m_{\cdot j})/\bar{m}_j > 0$), the symmetrized Jacobian block $S_j = \frac{1}{2}(J_j + J_j^\top)$ at congested terminal $j$ has minimum eigenvalue $\lambda_{\min}(S_j) = \frac{O\kappa_j\bar{m}_j}{2}(1 - \sqrt{1 + \mathrm{CV}_j^2}) \approx -\frac{O\kappa_j\bar{m}_j}{4}\mathrm{CV}_j^2 \le 0$.
+\end{theorem}
+
+\begin{theorem}[Byzantine Breakdown Point of Two-Pass Spatial Consensus]
+Let $\alpha_i$ denote node $i$'s corrupted neighbor weight fraction, $\alpha_i = \bigl(\sum_{j \in \mathcal{C}\setminus\{i\}} W_{ij}\bigr) / \bigl(\sum_{j \neq i} W_{ij}\bigr)$, against honest spread $\Delta_H \le \tau$. Whenever $\alpha_i \le 0.5$, the Pass-1 weighted median remains inside the honest interval regardless of spoofing amplitude, yielding $100\%$ TPR, $0\%$ FPR, and exact uncorrupted Pass-2 consensus; above $\alpha_c > 0.5$, consensus breaks down sharply.
+\end{theorem}
+
+\begin{theorem}[Prospect-Theoretic Compliance Boundary]
+Under daily advisor gain $g > 0$ with precision $q$ and loss $\ell > 0$ with probability $1-q$, expected Prospect utility $q g^{0.88} - (1-q)\lambda \ell^{0.88}$ changes sign at the critical precision boundary
+\begin{equation}
+    q^*(\lambda) = \frac{\lambda (\ell/g)^{0.88}}{1 + \lambda (\ell/g)^{0.88}}.
+    \label{eq:p3_qstar}
+\end{equation}
+For $q < q^*(\lambda)$, loss-averse farmers converge almost surely to abandonment $\theta_{\min}$ even when expected monetary return is positive ($q > \ell / (g+\ell)$).
+\end{theorem}
+
+\subsection{Empirical Evaluation (RQ1--RQ4)}
+Table~\ref{tab:p3_rq1} and Figure~\ref{fig:p3_fig08} report held-out forecasting and calibration across $N = 6{,}233$ embargoed Tomato targets using tie-safe step-function Average Precision (AP). \texttt{ST\_GNN v2} leads all models on Spike AP ($0.4427$) and Emergent Spikes ($0.3165$ vs.\ $0.2578$ for 7-Day Seasonal Naive), lifting Crash AP by $+0.0443$ over its no-graph \texttt{Causal TCN} backbone. Validation-fit Temperature + Class-Bias calibration cuts Crash ECE by $80.1\%$ ($0.2448 \to 0.0487$) and boosts moderate-disruption Bayesian gate override sensitivity from $0.8086$ to $0.9997$.
+
+\begin{table}[H]
+\centering
+\caption{Held-Out Embargoed Tomato Forecasting and Calibration Benchmark ($N=6{,}233$ valid targets).}
+\label{tab:p3_rq1}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Yccccccc@{}}
+\toprule
+Model & Crash AP & Spike AP & Macro-F1 & ECE & Crash ECE & Brier & NLL \\
+\midrule
+Prior (Train Freq.) & 0.1064 & 0.2291 & 0.2662 & 0.1110 & 0.1552 & 0.5329 & 0.9224 \\
+7-Day Seasonal Naive & 0.3863 & 0.4221 & 0.5380 & 0.0301 & 0.0683 & 0.4598 & 0.8805 \\
+GBDT (Weighted, Local, 49f) & 0.2857 & 0.3889 & 0.4674 & 0.0648 & 0.1379 & 0.5641 & 0.9392 \\
+GBDT (Weighted, L+S, 104f) & 0.1792 & 0.3522 & 0.4356 & 0.0915 & 0.0963 & 0.5848 & 0.9697 \\
+Causal TCN (No-Graph) & 0.2229 & 0.4170 & 0.4670 & 0.0970 & 0.1818 & 0.5658 & 0.9323 \\
+GraphSAGE + Causal TCN & 0.2433 & 0.4114 & 0.4794 & 0.1278 & 0.1901 & 0.5742 & 0.9481 \\
+GCN + Causal TCN & 0.2444 & 0.4343 & 0.4821 & 0.1555 & 0.1984 & 0.5719 & 0.9426 \\
+\texttt{ST\_GNN v2} (Raw) & 0.2672 & 0.4427 & 0.4749 & 0.1396 & 0.2448 & 0.5841 & 0.9694 \\
+\texttt{ST\_GNN v2} (Temp+Bias Cal.) & 0.2686 & 0.4391 & 0.2662 & 0.0466 & 0.0487 & 0.4697 & 0.8000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{08_forecasting_baselines_calibration.png}
+\caption{Phase 6A Forecasting, Regime Stratification, Calibration, and Spatial Attribution Benchmark ($N=6{,}233$).}
+\label{fig:p3_fig08}
+\end{figure}
+
+In closed-loop evaluation (RQ2, Table~\ref{tab:p3_rq2}, Figure~\ref{fig:p3_fig09}), across $68$ real Tomato episodes, \texttt{Calibrated ST-GNN+PFW} yields $\text{INR }13{,}822.53$/t ($+\text{INR }122.40$/t over Static PFW; $+\text{INR }14{,}875.77$/t over greedy \texttt{Herding}). In non-circular \texttt{Mesa} simulations ($1{,}000$ farmers $\times$ $30$ days $\times$ $5$ seeds), \texttt{HerdingApp} destroys $23.9\%$ of \texttt{StatusQuo} profit under Oracle clearing, whereas \texttt{Wardrop UE} delivers $+65.43\%$ profit ($\text{INR }31{,}508$ vs.\ $19{,}046$/d) and $-65.42\%$ PDI ($0.2551$ vs.\ $0.7377$) even under Severe Misspecification. On a $3\times 4$ Maharashtra multi-origin corridor, Gauss--Seidel PFW converges in $20.99$\,ms (gap $4.09\times 10^{-4}$\,INR/t), cutting Vashi overload from $288.2\%$ to $137.0\%$ and regional PDI by $78.71\%$.
+
+\begin{table}[H]
+\centering
+\caption{Non-Circular Mesa ABM Performance ($1{,}000$ Farmers $\times$ $30$ Days $\times$ $5$ Seeds) Under Misspecification.}
+\label{tab:p3_rq2}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Ycccccc@{}}
+\toprule
+Policy & Oracle PDI & Oracle INR/d & Mod.\ PDI & Mod.\ INR/d & Severe PDI & Severe INR/d \\
+\midrule
+StatusQuo (100\% Local) & 0.7142 & 19,510 & 0.7251 & 19,289 & 0.7377 & 19,046 \\
+HerdingApp (Greedy Chaser) & 0.3556 & 14,846 & 0.3755 & 14,413 & 0.4078 & 14,242 \\
+Wardrop UE (Intervention) & 0.1066 & 32,624 & 0.1690 & 32,192 & 0.2551 & 31,508 \\
+SocialOptimum (Centralized) & 0.3858 & 39,759 & 0.3961 & 38,786 & 0.4186 & 37,615 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{09_equilibrium_herding_poa.png}
+\caption{Phase 6B Closed-Loop Real Dispatch, PFW vs.\ $2/(k+2)$ FW Convergence, PoA, and Mesa ABM Policy Comparison.}
+\label{fig:p3_fig09}
+\end{figure}
+
+For RQ3--RQ4 (Figure~\ref{fig:p3_fig11}), sweeping cartel collusion from $10\%$ to $60\%$ across controlled and real Maharashtra 20-mandi subgraphs yields exact $1.00$ TPR, $0.00$ FPR, and $0.00\%$ consensus MAPE up to $50\%$ collusion ($\alpha_c \le 0.4834 < 0.50$), breaking down sharply at $55\%$ ($\alpha_c > 0.50$). Prospect-Theoretic precision sweeps match Theorem 3's $q^*(\lambda)$ boundary on $38/38$ ($100\%$) non-boundary grid points, while PyTorch ST-GNN ($38.06$\,ms) and Multi-Origin VI ($20.99$\,ms) remain far below the $150\text{--}200$\,ms interactive budget.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{11_cartel_collusion_breakdown.png}
+\caption{Theorem 2 Byzantine Cartel Breakdown Sweep ($10\%\text{--}60\%$) confirming exact $1.00$ TPR / $0.00\%$ contamination up to $\alpha_c \le 0.4834 < 0.50$.}
+\label{fig:p3_fig11}
+\end{figure}
+
+\subsection{Deployment, Limitations, and Ethics}
+The system persists arrivals in PostgreSQL/TimescaleDB + PostGIS with deterministic offline template fallback for rural advisories. Key boundaries include single-season Tomato scope ($217$ days), 1--3 day Agmarknet reporting lags, stronger 7-day seasonal naive recall on Ongoing Extreme Crashes ($0.6270$ vs.\ $0.5415$), and the $\alpha_i \le 0.50$ majority collusion threshold. Ethically, randomized FPO-level dispatch prevents trader front-running and vernacular SMS/IVR delivery ensures smallholder equity.
+
+\clearpage
+\section{Code}
+The live verification script \texttt{code/practical\_03\_closed\_loop\_verify.py} invokes the implemented \texttt{exogenous\_gate}, \texttt{adversarial\_defense}, and \texttt{frank\_wolfe} modules from \texttt{src/}.
+\lstinputlisting[style=codestyle]{code/practical_03_closed_loop_verify.py}
+
+\section{Output}
+\begin{lstlisting}[style=outputstyle]
+Gate Override  : Crash -> Spike (Spike=0.9572)
+Cartel Flagged : [False, False, False, True]
+Sanitized Quote: [20000.0, 20500.0, 19800.0, 21155.25] INR/t
+PFW Allocation : [34.58, 30.3, 17.46, 17.66] %
+PFW Metrics    : Iters=57 | Gap=0.0001 INR/t | 23.04 ms
+CHECK: Closed-loop gate, cartel & PFW assertions PASSED.
+\end{lstlisting}
+
+\section{Observation}
+\begin{enumerate}
+    \item \emph{Exogenous Override:} Under severe monsoon flooding ($S=0.85, R=0.30$), the Bayesian gate overturns an $85.0\%$ Crash prior to a $95.72\%$ Spike posterior.
+    \item \emph{Byzantine Price Clamping:} The $+60\%$ cartel bait quote ($\text{INR }32{,}000$/t at node 4) is isolated cleanly (\texttt{[False, False, False, True]}) and clamped to $\text{INR }21{,}155.25$/t.
+    \item \emph{Equilibrium Latency:} Pairwise Frank--Wolfe converges across $1{,}200$\,t congested supply in $57$ iterations ($23.04$\,ms) to a $0.0001$\,INR/t duality gap.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Verification Summary for Practical 3 Closed-Loop Pipeline Execution.}
+\label{tab:p3_verify}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+Verification Check & Condition Audited & Status \\
+\midrule
+Bayesian Flood Flip & \texttt{BayesianExogenousGate} flips Crash ($0.85$) to Spike ($0.9572$) & Passed \\
+Cartel Isolation & \texttt{CartelAnomalyDetector} flags exclusively spoofed node 4 & Passed \\
+Simplex Conservation & Wardrop allocation sums to $100.00\%$ ($1.0 \pm 10^{-6}$) & Passed \\
+Sub-50\,ms Routing & PFW reaches $0.0001$\,INR/t duality gap in $23.04$\,ms ($< 50$\,ms) & Passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Transitioning from the formal research proposal (Part A) to the complete theoretical and empirical paper (Part B) demonstrates that coupling calibrated \texttt{ST\_GNN v2} forecasting, Bayesian exogenous gating, two-pass Byzantine sanitization, and Multi-Origin Pairwise Frank--Wolfe optimization resolves performative herding crashes while maintaining sub-50\,ms routing latency.

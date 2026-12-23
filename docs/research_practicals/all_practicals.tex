@@ -1,0 +1,28 @@
+% File: docs/research_practicals/all_practicals.tex
+% Role: Master Combined LaTeX Document for Semester Research Project Practicals
+% Description: Imports global metadata (config.tex), shared styling
+% (practical_template.sty), all four modular practical sections (01-04) separated
+% by \clearpage, and the unified verified bibliography (references.bib).
+% Dependencies: config.tex, practical_template.sty, sections/practical_01..04.tex,
+% references.bib; compiled via pdflatex -> bibtex -> pdflatex -> pdflatex.
+
+\documentclass[11pt]{article}
+
+\input{config.tex}
+\usepackage{practical_template}
+
+\begin{document}
+
+\input{sections/practical_01.tex}
+\clearpage
+\input{sections/practical_02.tex}
+\clearpage
+\input{sections/practical_03.tex}
+\clearpage
+\input{sections/practical_04.tex}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

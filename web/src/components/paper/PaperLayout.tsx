@@ -142,7 +142,7 @@ export const PaperMarginToc: React.FC<{ activeSection: string }> = ({ activeSect
       <div style={{ fontWeight: 600, color: 'var(--ink-secondary)', marginBottom: '0.25rem' }}>
         Manuscript Scope
       </div>
-      Phases 1–6E · 1,054 Mandis · 6,233 Held-Out Targets · 12 Publication Figures
+      Phases 1–7.3B · 1,466 Mandis · 691,835 Held-Out Targets · 13 Figures
     </div>
   </aside>
 );

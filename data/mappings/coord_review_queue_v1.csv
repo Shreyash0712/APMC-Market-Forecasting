@@ -1,0 +1,224 @@
+canonical_market_id,canonical_state,canonical_district,canonical_market_name,latitude,longitude,coord_source,coord_precision,audit_note
+mkt_n_valmikipuram_fc6474e6b214b457,Andhra Pradesh,Annamayya,Valmikipuram Apmc,,,missing,missing,
+mkt_n_v_kota_sub_yard_of_amc_pa_b31533b9afdbb133,Andhra Pradesh,Chittoor,V. Kota Sub-Yard Of Amc Palamaneru,,,missing,missing,
+mkt_n_kurnool_9ff06562974729b8,Andhra Pradesh,Kurnool,Kurnool Apmc,15.879042,78.585261,idp_new,yard,consensus_delta_km=59.7
+mkt_r_ziro_71f4f582bdfbeead,Arunachal Pradesh,Lower Subansiri,Ziro Apmc,,,missing,missing,
+mkt_s_dhubri_f87273c9fd291e4e,Assam,Dhubri,Dhubri Apmc,,,missing,missing,
+mkt_s_gandhimaidan_b111d8d6b81822d5,Assam,Hojai,Gandhimaidan Apmc,,,missing,missing,
+mkt_s_doomdumia_ca6f2cb146ef6106,Assam,Nagaon,Doomdumia Apmc,,,missing,missing,
+mkt_s_chairaideo_64180bc491191405,Assam,Sivasagar,Chairaideo Apmc,,,missing,missing,
+mkt_h_bilaspur_02c95e32334a127b,Chhattisgarh,Bilaspur,Bilaspur Apmc,22.02342,81.237738,idp_new,yard,consensus_delta_km=94.3
+mkt_e_fruit_vegetable_market_ga_3dd0d43e25db23aa,Delhi,Delhi,"Fruit&Vegetable Market,Gazipur Apmc",,,missing,missing,
+mkt_u_damnagar_4cb3b4a34e2b6242,Gujarat,Amreli,Damnagar Apmc,21.412,71.3052,idp_new,yard,consensus_delta_km=38.8
+mkt_u_kalol_veg_market_kalol_dc3a11165bcae1a3,Gujarat,Gandhinagar,"Kalol(Veg,Market,Kalol) Apmc",23.50008,72.49736,idp_new,yard,consensus_delta_km=28.5
+mkt_u_mehsana_mehsana_veg_2fa595c1f5892f1e,Gujarat,Mahesana,Mehsana(Mehsana Veg) Apmc,23.44803,72.42496,idp_new,yard,consensus_delta_km=18.5
+mkt_u_vankaner_sub_yard_3e293d87e68d9d22,Gujarat,Morbi,Vankaner(Sub Yard) Apmc,22.81,70.82,idp_new,yard,consensus_delta_km=25.5
+mkt_a_naraingarh_0046d9776a9665da,Haryana,Ambala,Naraingarh Apmc,30.189158,77.148979,idp_new,yard,consensus_delta_km=32.0
+mkt_a_pataudi_b98e96a418f080ee,Haryana,Gurgaon,Pataudi Apmc,28.1882939,76.6091676,idp_new,yard,consensus_delta_km=22.7
+mkt_a_dhand_0731abb302cb31c4,Haryana,Kaithal,Dhand Apmc,30.082,77.05504,idp_new,yard,consensus_delta_km=48.1
+mkt_a_pipli_f13cae94c662aa53,Haryana,Kurukshetra,Pipli Apmc,20.1136,85.8315,idp_new,yard,consensus_delta_km=1417.6
+mkt_a_kosli_b111e616a1e75d9e,Haryana,Rewari,Kosli Apmc,28.18,76.62,idp_new,yard,consensus_delta_km=27.9
+mkt_a_radaur_09006179b47d003f,Haryana,Yamunanagar,Radaur Apmc,30.1181644,77.2864324,idp_new,yard,consensus_delta_km=16.7
+mkt_i_smy_namhol_a1076ef86e97163e,Himachal Pradesh,Bilaspur,Smy Namhol,,,missing,missing,
+mkt_i_pmy_chamba_30bd74220864e994,Himachal Pradesh,Chamba,Pmy Chamba,,,missing,missing,
+mkt_i_pmy_hamirpur_93349d83dda8b11f,Himachal Pradesh,Hamirpur,Pmy Hamirpur,,,missing,missing,
+mkt_i_smy_nadaun_3a5b0de0bbd3e569,Himachal Pradesh,Hamirpur,Smy Nadaun,,,missing,missing,
+mkt_i_pmy_kangra_ecb764049dd629e0,Himachal Pradesh,Kangra,Pmy Kangra,,,missing,missing,
+mkt_i_smy_baijnath_9f6417ba557e05b8,Himachal Pradesh,Kangra,Smy Baijnath,,,missing,missing,
+mkt_i_smy_dharamshala_fd21e1abdfa124fd,Himachal Pradesh,Kangra,Smy Dharamshala,,,missing,missing,
+mkt_i_smy_jaisinghpur_7b9487e42476095b,Himachal Pradesh,Kangra,Smy Jaisinghpur,,,missing,missing,
+mkt_i_smy_jassur_5ab42fed9164e8b6,Himachal Pradesh,Kangra,Smy Jassur,,,missing,missing,
+mkt_i_smy_jwalaji_b7ebf28f71daa7d0,Himachal Pradesh,Kangra,Smy Jwalaji,,,missing,missing,
+mkt_i_smy_nagrota_bagwan_a4681b43ff56ef3c,Himachal Pradesh,Kangra,Smy Nagrota Bagwan,,,missing,missing,
+mkt_i_smy_palampur_da08911b76ddf7aa,Himachal Pradesh,Kangra,Smy Palampur,,,missing,missing,
+mkt_i_pmy_kullu_2a3fed1e9762bf2d,Himachal Pradesh,Kullu,Pmy Kullu,,,missing,missing,
+mkt_i_smy_bhuntar_6e123b8adfc785d2,Himachal Pradesh,Kullu,Smy Bhuntar,,,missing,missing,
+mkt_i_smy_chauri_bihal_7181a99e11ce8ea3,Himachal Pradesh,Kullu,Smy Chauri Bihal,,,missing,missing,
+mkt_i_pmy_kangni_f703118f6bedb7e5,Himachal Pradesh,Mandi,Pmy Kangni Mandi,,,missing,missing,
+mkt_i_smy_chail_chowk_eccd25de78cebc59,Himachal Pradesh,Mandi,Smy Chail Chowk,,,missing,missing,
+mkt_i_smy_dhanotu_29b6943ad1270308,Himachal Pradesh,Mandi,Smy Dhanotu,,,missing,missing,
+mkt_i_smy_jogindernagar_7189a1bcada57d73,Himachal Pradesh,Mandi,Smy Jogindernagar,,,missing,missing,
+mkt_i_smy_takoli_d399319c26cc5006,Himachal Pradesh,Mandi,Smy Takoli,,,missing,missing,
+mkt_i_pmy_dhalli_shimla_c7292686c23df270,Himachal Pradesh,Shimla,Pmy Dhalli Shimla,,,missing,missing,
+mkt_i_smy_nerwa_5b80964e61a470a2,Himachal Pradesh,Shimla,Smy Nerwa,,,missing,missing,
+mkt_i_smy_rampur_a6e0140d64b92c2b,Himachal Pradesh,Shimla,Smy Rampur,,,missing,missing,
+mkt_i_smy_rohroo_561f0febf4b6b236,Himachal Pradesh,Shimla,Smy Rohroo,,,missing,missing,
+mkt_i_pmy_paonta_sahib_8c860b9338d67a88,Himachal Pradesh,Sirmaur,Pmy Paonta Sahib,,,missing,missing,
+mkt_i_smy_nahan_1989e6569c859fcb,Himachal Pradesh,Sirmaur,Smy Nahan,,,missing,missing,
+mkt_i_smy_rajgarh_f56bc7a7a3338722,Himachal Pradesh,Sirmaur,Smy Rajgarh,,,missing,missing,
+mkt_i_pmy_una_5f9557301a3a00d7,Himachal Pradesh,Una,Pmy Una,,,missing,missing,
+mkt_i_smy_santoshgarh_00777d5676004d6a,Himachal Pradesh,Una,Smy Santoshgarh,,,missing,missing,
+mkt_i_smy_takarla_a13413ab97c50a28,Himachal Pradesh,Una,Smy Takarla,,,missing,missing,
+mkt_a_bilagi_7fb0da49e7d6d59d,Karnataka,Bagalkote,Bilagi Apmc,,,missing,missing,
+mkt_a_chickkaballapura_8ded9f0dd19533fe,Karnataka,Chikkaballapura,Chickkaballapura Apmc,13.43912,77.71937,idp_new,yard,consensus_delta_km=20.2
+mkt_a_arakalgud_009d69bf42665d03,Karnataka,Hassan,Arakalgud Apmc,12.9852415,76.2195978,idp_new,yard,consensus_delta_km=30.2
+mkt_a_bangarpet_9632ff643863a8c9,Karnataka,Kolar,Bangarpet Apmc,13.006907,78.458483,idp_new,yard,consensus_delta_km=30.4
+mkt_a_k_r_pet_4be97aaaf85c0fda,Karnataka,Mandya,K.R. Pet Apmc,12.657,76.4886,idp_new,yard,consensus_delta_km=24.5
+mkt_e_madhavapuram_2bffa0b2f0a8be56,Kerala,Alappuzha,Madhavapuram Market,9.498,76.3388,idp_new,yard,consensus_delta_km=29.0
+mkt_e_ernakulam_710b1a073c7fd9f1,Kerala,Ernakulam,Ernakulam Market,9.98,76.28,idp_new,yard,consensus_delta_km=31.4
+mkt_e_taliparamba_6150fe2a09d8e795,Kerala,Kannur,Taliparamba Market,12.229,75.2133,idp_new,yard,consensus_delta_km=26.8
+mkt_e_madikai_vfpck_a430dd057f893c7f,Kerala,Kasaragod,Madikai  Vfpck Market,12.194,75.9,idp_new,yard,consensus_delta_km=83.4
+mkt_e_thalakulathur_vfpck_566b8565422a7f32,Kerala,Kozhikode,Thalakulathur Vfpck Market,11.3414,75.7533,idp_new,yard,consensus_delta_km=20.0
+mkt_e_pattambi_2a97c4d625eac7f3,Kerala,Palakkad,Pattambi Market,10.81,76.02,idp_new,yard,consensus_delta_km=18.2
+mkt_e_omalloor_cabd9314afb570a7,Kerala,Pathanamthitta,Omalloor Market,11.741,78.0456,idp_new,yard,consensus_delta_km=311.4
+mkt_a_agar_f_v_850eed2db7cf3f42,Madhya Pradesh,Agar-Malwa,Agar(F&V) Apmc,,,missing,missing,
+mkt_a_soyatkalan_f_v_c9172f7c44c5f803,Madhya Pradesh,Agar-Malwa,Soyatkalan(F&V) Apmc,,,missing,missing,
+mkt_a_anuppur_f_v_af96f5fc42462518,Madhya Pradesh,Anuppur,Anuppur(F&V) Apmc,,,missing,missing,
+mkt_a_sendhwa_f9070e89db298da6,Madhya Pradesh,Barwani,Sendhwa Apmc,21.68,73.09,idp_new,yard,consensus_delta_km=207.5
+mkt_a_hatpiplya_f_v_8d9fca25045af63e,Madhya Pradesh,Dewas,Hatpiplya(F&V) Apmc,,,missing,missing,
+mkt_a_sanwer_f_v_481575e94c975ad3,Madhya Pradesh,Indore,Sanwer(F&V) Apmc,22.9644,75.8307,idp_new,yard,consensus_delta_km=27.4
+mkt_a_khargone_f_v_925953384c45a58b,Madhya Pradesh,Khandwa (East Nimar),Khargone(F&V) Apmc,,,missing,missing,
+mkt_a_sanawad_f_v_d74b931a7ee85bb4,Madhya Pradesh,Khandwa (East Nimar),Sanawad(F&V) Apmc,,,missing,missing,
+mkt_a_sailana_f_v_b39c557358215e86,Madhya Pradesh,Ratlam,Sailana(F&V) Apmc,23.457031,74.932831,idp_new,yard,consensus_delta_km=17.5
+mkt_a_sagar_f_v_44e8a56933dd3fcb,Madhya Pradesh,Sagar,Sagar(F&V) Apmc,28.84528,78.7428,idp_new,yard,consensus_delta_km=557.3
+mkt_a_maihar_f_v_292580e2eb23b35a,Madhya Pradesh,Satna,Maihar(F&V) Apmc,24.55602,81.29791,idp_new,yard,consensus_delta_km=63.1
+mkt_a_sehore_5a386d6e802c94c3,Madhya Pradesh,Sehore,Sehore Apmc,23.35,77.133333,idp_new,yard,consensus_delta_km=17.5
+mkt_a_agar_c0f8cd07bdf257f3,Madhya Pradesh,Shajapur,Agar Apmc,23.724935,76.015102,idp_new,yard,consensus_delta_km=68.2
+mkt_a_kalapipal_b2d5e417fdbd1dc3,Madhya Pradesh,Shajapur,Kalapipal Apmc,23.2031,76.5011,idp_new,yard,consensus_delta_km=37.6
+mkt_a_kalapipal_f_v_9cfe9f55066107fd,Madhya Pradesh,Shajapur,Kalapipal(F&V) Apmc,23.334251,76.836269,idp_new,yard,consensus_delta_km=56.5
+mkt_a_bairad_f_v_8996788d8f43eded,Madhya Pradesh,Shivpuri,Bairad(F&V) Apmc,,,missing,missing,
+mkt_a_barad_d066f6d4f9f9edc1,Madhya Pradesh,Shivpuri,Barad Apmc,25.69718,77.4492,idp_new,yard,consensus_delta_km=36.5
+mkt_a_akole_afaf30702c692046,Maharashtra,Ahmednagar,Akole Apmc,19.10352659554384,74.74071979317945,idp_new,yard,consensus_delta_km=91.2
+mkt_a_jamkhed_9c5ddc6484232458,Maharashtra,Ahmednagar,Jamkhed Apmc,18.60987393415897,74.69368182799322,idp_new,yard,consensus_delta_km=66.5
+mkt_a_karjat_e9f4cbd762abfbbf,Maharashtra,Ahmednagar,Karjat Apmc,18.9130036,73.33173703,idp_new,yard,consensus_delta_km=181.2
+mkt_a_omchatinya_multi_state_ag_05e5d2c219146203,Maharashtra,Ahmednagar,"Omchatinya Multi State Agro Purpose Co-Op Society, Dist Ahilyanagar",,,missing,missing,
+mkt_a_parner_64ca9b6cc304535b,Maharashtra,Ahmednagar,Parner Apmc,18.99974287,74.44058799,idp_new,yard,consensus_delta_km=18.4
+mkt_a_rahata_e8272d8315b574dc,Maharashtra,Ahmednagar,Rahata Apmc,19.79542338688092,74.71196930069031,idp_new,yard,consensus_delta_km=26.1
+mkt_a_rahuri_cd99e86a4f87cc3e,Maharashtra,Ahmednagar,Rahuri Apmc,19.644527591487904,74.66192086448265,idp_new,yard,consensus_delta_km=28.2
+mkt_a_shree_sairaj_krushi_marke_ba442c399d3641b6,Maharashtra,Ahmednagar,"Shree Sairaj Krushi Market, Dist Ahilyanagar",,,missing,missing,
+mkt_a_mumbai_a938269e505da6d2,Maharashtra,Mumbai,Mumbai Apmc,19.0686,73.0087,idp_new,yard,consensus_delta_km=23.2
+mkt_a_parshiwani_3380206fbdfd4cdd,Maharashtra,Nagpur,Parshiwani Apmc,21.18272090787344,79.15013683160265,idp_new,yard,consensus_delta_km=21.5
+mkt_a_dindori_6d19475ab3e97db4,Maharashtra,Nashik,Dindori Apmc,20.20485866,73.83194273,idp_new,yard,consensus_delta_km=808.5
+mkt_a_lasalgaon_niphad_3a393164aa768d6c,Maharashtra,Nashik,Lasalgaon(Niphad) Apmc,20.076296,74.109606,idp_new,yard,consensus_delta_km=15.3
+mkt_a_malharshree_khajgi_krushi_1055127881cad2d9,Maharashtra,Nashik,"Malharshree Khajgi Krushi Utpann Bajar, Chandanpuri Tal Malegaon, Nashik",,,missing,missing,
+mkt_a_nasik_4264e4429f0ecebe,Maharashtra,Nashik,Nasik Apmc,20.144594518164944,73.78795622193147,idp_new,yard,consensus_delta_km=18.0
+mkt_a_pimpalgaon_baswant_saykhe_c3a6915eee48c1e8,Maharashtra,Nashik,Pimpalgaon Baswant(Saykheda) Apmc,20.01275,74.006124,idp_new,yard,consensus_delta_km=17.3
+mkt_a_shivsiddha_govind_produce_8a737fe6a6078f5e,Maharashtra,Nashik,"Shivsiddha Govind Producer Company Ltd Sanchalit Khajgi Krush Utpann Bajar, Samati-Nashik",,,missing,missing,
+mkt_a_shri_rameshwar_krushi_mar_d4dc2ed9d5ed84c1,Maharashtra,Nashik,"Shri Rameshwar Krushi Market, M.Nagar, Tal Deola, Dist Nashik",,,missing,missing,
+mkt_a_pune_pimpri_66daf60bbee4e807,Maharashtra,Pune,Pune(Pimpri) Apmc,18.623946,73.800147,idp_new,yard,consensus_delta_km=52.6
+mkt_a_palus_f02fa94207bfa933,Maharashtra,Sangli,Palus Apmc,16.887911417956033,74.57736199400581,idp_new,yard,consensus_delta_km=28.7
+mkt_a_patan_960e40793ce96138,Maharashtra,Satara,Patan Apmc,17.69996333,74.1549507,idp_new,yard,consensus_delta_km=573.7
+mkt_a_laxmi_sopan_agriculture_p_64bff1a6eebfe8c2,Maharashtra,Solapur,"Laxmi-Sopan Agriculture Produce Marketing Co Ltd, Barshi, Dist Solapur",,,missing,missing,
+mkt_a_bishenpur_a30e5be8ff89208c,Manipur,Bishnupur,Bishenpur Apmc,23.0672,87.3215,idp_new,yard,consensus_delta_km=677.4
+mkt_e_khliehriat_48d79c47fee98cd5,Meghalaya,East Jaintia Hills,Khliehriat Apmc,24.058,92.059,idp_new,yard,consensus_delta_km=148.3
+mkt_e_nongpoh_r_bhoi_fe02ec75accfd4b7,Meghalaya,Ri Bhoi,Nongpoh (R-Bhoi) Apmc,25.52175,91.26425,idp_new,yard,consensus_delta_km=69.0
+mkt_e_garobadha_f3ed244599367b97,Meghalaya,South West Garo Hills,Garobadha Apmc,25.518667,90.218667,idp_new,yard,consensus_delta_km=22.6
+mkt_e_rongram_104ee8cbd3237bab,Meghalaya,West Garo Hills,Rongram Apmc,25.585869,90.023322,idp_new,yard,consensus_delta_km=21.7
+mkt_a_jalukie_9d47a3dbf0a8d868,Nagaland,Kohima,Jalukie Apmc,25.5406,93.5065,idp_new,yard,consensus_delta_km=22.5
+mkt_d_balasore_24f08dcc34abe3dc,Odisha,Baleshwar,Balasore Apmc,,,missing,missing,
+mkt_d_jaleswar_ade2ce55c68ace0c,Odisha,Baleshwar,Jaleswar Apmc,20.459507,82.920733,idp_new,yard,consensus_delta_km=470.1
+mkt_d_digapahandi_578035a1e6f9f307,Odisha,Ganjam,Digapahandi Apmc,19.930124,84.583322,idp_new,yard,consensus_delta_km=61.6
+mkt_d_tikabali_7c1790caa2cadcf8,Odisha,Kandhamal,Tikabali Apmc,20.0614,84.2358,idp_new,yard,consensus_delta_km=23.1
+mkt_d_koraput_6a160cb31bdda9b2,Odisha,Koraput,Koraput Apmc,18.597442,82.905853,idp_new,yard,consensus_delta_km=31.3
+mkt_d_koraput_semilguda_bc06f48e724c6595,Odisha,Koraput,Koraput(Semilguda) Apmc,18.597727,82.906138,idp_new,yard,consensus_delta_km=34.3
+mkt_d_bahadajholla_539bd65721e2c4d1,Odisha,Nayagarh,Bahadajholla Apmc,20.13683,85.104771,idp_new,yard,consensus_delta_km=19.4
+mkt_d_panposh_17ceb8e39c70a545,Odisha,Sundargarh,Panposh Apmc,22.1408,84.462,idp_new,yard,consensus_delta_km=49.9
+mkt_u_rampuraphul_nabha_mandi_bc7f8b078acae8c0,Punjab,Bathinda,Rampuraphul(Nabha Mandi) Apmc,30.27247,75.23897,idp_old,unverified_cluster,old_cluster_size=3
+mkt_u_nawan_shahar_subzi_mandi_0b7b7bf4b5874d06,Punjab,Shahid Bhagat Singh Nagar,Nawan Shahar(Subzi Mandi) Apmc,31.12756,76.11856,idp_old,unverified_cluster,old_cluster_size=4
+mkt_u_bariwala_fc937b2aed6adea8,Punjab,Sri Muktsar Sahib,Bariwala Apmc,30.468447,74.517471,idp_new,yard,consensus_delta_km=15.2
+mkt_u_tarantaran_c0ae27bcdf7441e4,Punjab,Tarn Taran,Tarantaran Apmc,31.9892,76.9182,idp_new,yard,consensus_delta_km=197.8
+mkt_a_ajmer_f_v_636718f54ddf4b55,Rajasthan,Ajmer,Ajmer(F&V) Apmc,25.62,74.92,idp_new,yard,consensus_delta_km=98.3
+mkt_a_churu_9200978b713d4bf6,Rajasthan,Churu,Churu Apmc,28.56,74.42,idp_new,yard,consensus_delta_km=60.6
+mkt_a_dungarpur_e8852dc4b459e843,Rajasthan,Dungarpur,Dungarpur Apmc,23.51274118,70.43284128,idp_new,yard,consensus_delta_km=336.9
+mkt_a_sriganganagar_f_v_f17f235858858aa2,Rajasthan,Ganganagar,Sriganganagar (F&V) Apmc,29.546,73.5225,idp_new,yard,consensus_delta_km=53.1
+mkt_a_dablirathan_c2bd06ba0bb4bf56,Rajasthan,Hanumangarh,Dablirathan Apmc,29.54,73.75955,idp_new,yard,consensus_delta_km=41.8
+mkt_a_jalore_6ce3cfee905d869d,Rajasthan,Jalore,Jalore Apmc,25.34448,72.625374,idp_new,yard,consensus_delta_km=44.8
+mkt_a_abu_road_e924c3db943a4450,Rajasthan,Sirohi,Abu Road Apmc,24.28303,72.46337,idp_new,yard,consensus_delta_km=38.6
+mkt_a_jeyankondam_uzhavar_sandh_a50ada291de498f4,Tamil Nadu,Ariyalur,Jeyankondam (Uzhavar Sandhai ),11.2107,79.3533,idp_new,yard,consensus_delta_km=31.2
+mkt_a_jameenrayapettai_uzhavar_ee10b6b38f2de5b2,Tamil Nadu,Chengalpattu,Jameenrayapettai(Uzhavar Sandhai ),12.9762581,80.1592809,idp_old,unverified_cluster,old_cluster_size=5
+mkt_a_medavakkam_uzhavar_sandha_848293228eed90e1,Tamil Nadu,Chengalpattu,Medavakkam(Uzhavar Sandhai ),12.9762581,80.1592809,idp_old,unverified_cluster,old_cluster_size=5
+mkt_a_nanganallur_uzhavar_sandh_80be790cd2a062a9,Tamil Nadu,Chengalpattu,Nanganallur(Uzhavar Sandhai ),12.9762581,80.1592809,idp_old,unverified_cluster,old_cluster_size=5
+mkt_a_pallavaram_uzhavar_sandha_a2404fcd1cab1fee,Tamil Nadu,Chengalpattu,Pallavaram(Uzhavar Sandhai ),12.9762581,80.1592809,idp_old,unverified_cluster,old_cluster_size=5
+mkt_a_mettupalayam_uzhavar_sand_5330c71baf82145a,Tamil Nadu,Coimbatore,Mettupalayam(Uzhavar Sandhai ),11.0168445,76.9558321,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_udumalpet_289e3e703924eb78,Tamil Nadu,Coimbatore,Udumalpet Apmc,10.588947,77.240407,idp_new,yard,consensus_delta_km=49.1
+mkt_a_vadalur_uzhavar_sandhai_a25c3d486ce512b6,Tamil Nadu,Cuddalore,Vadalur(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_karimangalam_uzhavar_sand_55a4a22776595921,Tamil Nadu,Dharmapuri,Karimangalam(Uzhavar Sandhai),,,missing,missing,
+mkt_a_kancheepuram_uzhavar_sand_1e553e6ae24a7047,Tamil Nadu,Kancheepuram,Kancheepuram(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_kundrathur_uzhavar_sandha_49994d09323468bd,Tamil Nadu,Kancheepuram,Kundrathur(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_padappai_uzhavar_sandhai_ef0df91c8779b44c,Tamil Nadu,Kancheepuram,Padappai(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_sunguvarchatram_uzhavar_s_406ac03420e5efc0,Tamil Nadu,Kancheepuram,Sunguvarchatram(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_gandhigramam_uzhavar_sand_15c250ac9a624d07,Tamil Nadu,Karur,Gandhigramam(Uzhavar Sandhai),,,missing,missing,
+mkt_a_karur_uzhavar_sandhai_922cd0570d6e14b3,Tamil Nadu,Karur,Karur(Uzhavar Sandhai ),10.9561165,78.078431,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_pallapatti_uzhavar_sandha_b4f615fd39208fa8,Tamil Nadu,Karur,Pallapatti (Uzhavar Sandhai ),10.9561165,78.078431,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_velayuthampalayam_uzhavar_9f550ba9edf79fe6,Tamil Nadu,Karur,Velayuthampalayam(Uzhavar Sandhai ),10.9561165,78.078431,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_vengamedu_uzhavar_sandhai_3d3df5aacb873e63,Tamil Nadu,Karur,Vengamedu(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_anaiyur_uzhavar_sandhai_9b312ce5a13f0930,Tamil Nadu,Madurai,Anaiyur(Uzhavar Sandhai ),9.9467437,78.129195,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_chokkikulam_uzhavar_sandh_25fc871560c8f7a0,Tamil Nadu,Madurai,Chokkikulam(Uzhavar Sandhai ),9.9467437,78.129195,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_palanganatham_uzhavar_san_8efcc59a21335194,Tamil Nadu,Madurai,Palanganatham(Uzhavar Sandhai ),9.9467437,78.129195,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_usilampatti_uzhavar_sandh_3dfadea1a7bac1ef,Tamil Nadu,Madurai,Usilampatti(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_mayiladuthurai_uzhavar_sa_364301357fd3df07,Tamil Nadu,Nagapattinam,Mayiladuthurai(Uzhavar Sandhai ),11.09025,79.63386,idp_new,yard,consensus_delta_km=42.7
+mkt_a_vedaranyam_uzhavar_sandha_9b436365296d7dc2,Tamil Nadu,Nagapattinam,Vedaranyam(Uzhavar Sandhai),,,missing,missing,
+mkt_a_paramathivelur_uzhavar_sa_c842195780dc2509,Tamil Nadu,Namakkal,Paramathivelur(Uzhavar Sandhai ),11.111827,78.0024,idp_new,yard,consensus_delta_km=23.9
+mkt_a_ponnamaravathi_uzhavar_sa_3c9d1b3e5a9fbd98,Tamil Nadu,Pudukkottai,Ponnamaravathi(Uzhavar Sandhai),,,missing,missing,
+mkt_a_ammapet_uzhavar_sandhai_6dbbdf02067d5f86,Tamil Nadu,Salem,Ammapet(Uzhavar Sandhai ),10.793754,79.323039,idp_new,yard,consensus_delta_km=156.0
+mkt_a_attayampatti_uzhavar_sand_adc61512b4e6901c,Tamil Nadu,Salem,Attayampatti(Uzhavar Sandhai ),11.6352716,78.1489162,idp_old,unverified_cluster,old_cluster_size=4
+mkt_a_edapadi_uzhavar_sandhai_8ee2d1601803ea3e,Tamil Nadu,Salem,Edapadi (Uzhavar Sandhai ),11.6352716,78.1489162,idp_old,unverified_cluster,old_cluster_size=4
+mkt_a_mecheri_uzhavar_sandhai_3ddf99d7cb256917,Tamil Nadu,Salem,Mecheri(Uzhavar Sandhai),,,missing,missing,
+mkt_a_sooramangalam_uzhavar_san_6162cadd05657ab3,Tamil Nadu,Salem,Sooramangalam(Uzhavar Sandhai ),11.6352716,78.1489162,idp_old,unverified_cluster,old_cluster_size=4
+mkt_a_thathakapatti_uzhavar_san_2ce547cb9aeb331a,Tamil Nadu,Salem,Thathakapatti(Uzhavar Sandhai ),11.6352716,78.1489162,idp_old,unverified_cluster,old_cluster_size=4
+mkt_a_vazhapadi_uzhavar_sandhai_1656fe04a5212c10,Tamil Nadu,Salem,Vazhapadi(Uzhavar Sandhai),,,missing,missing,
+mkt_a_papanasam_uzhavar_sandhai_21280c4d03a0ede1,Tamil Nadu,Thanjavur,Papanasam(Uzhavar Sandhai ),10.7650635,79.1406168,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_pattukottai_uzhavar_sandh_ba1021b9a236c57c,Tamil Nadu,Thanjavur,Pattukottai(Uzhavar Sandhai ),10.7650635,79.1406168,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_peravurani_uzhavar_sandha_4356091e42a331bf,Tamil Nadu,Thanjavur,Peravurani(Uzhavar Sandhai),,,missing,missing,
+mkt_a_thanjavur_uzhavar_sandhai_77b9b40f5002cbd3,Tamil Nadu,Thanjavur,Thanjavur(Uzhavar Sandhai ),10.7650635,79.1406168,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_tirukattupalli_uzhavar_sa_6fffb9ea39c5362c,Tamil Nadu,Thanjavur,Tirukattupalli(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_coonoor_uzhavar_sandhai_381ccead8253b629,Tamil Nadu,The Nilgiris,Coonoor(Uzhavar Sandhai ),11.3469237,76.7994232,idp_old,unverified_cluster,old_cluster_size=4
+mkt_a_gudalur_uzhavar_sandhai_621ed0c092f7a5bf,Tamil Nadu,The Nilgiris,Gudalur(Uzhavar Sandhai ),11.3469237,76.7994232,idp_old,unverified_cluster,old_cluster_size=4
+mkt_a_udhagamandalam_uzhavar_sa_ffd46846a0b0677a,Tamil Nadu,The Nilgiris,Udhagamandalam(Uzhavar Sandhai ),11.3469237,76.7994232,idp_old,unverified_cluster,old_cluster_size=4
+mkt_a_chinnamanur_uzhavar_sandh_a875c74e6801cb6d,Tamil Nadu,Theni,Chinnamanur(Uzhavar Sandhai ),10.0200565,77.4776247,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_devaram_uzhavar_sandhai_db67deb68b76806c,Tamil Nadu,Theni,Devaram(Uzhavar Sandhai ),10.0200565,77.4776247,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_theni_uzhavar_sandhai_792b27f1697d5b59,Tamil Nadu,Theni,Theni(Uzhavar Sandhai ),10.0200565,77.4776247,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_tiruthani_uzhavar_sandhai_e9664e1c8b7dd5c5,Tamil Nadu,Thiruvallur,Tiruthani(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_mannargudi_i_uzhavar_sand_a632a23b7e27a3dd,Tamil Nadu,Thiruvarur,Mannargudi I(Uzhavar Sandhai ),10.6670718,79.454566,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_mannargudi_ii_uzhavar_san_2d3f795cfe4f03df,Tamil Nadu,Thiruvarur,Mannargudi Ii(Uzhavar Sandhai ),10.6670718,79.454566,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_needamangalam_uzhavar_san_ebda644b206cfba8,Tamil Nadu,Thiruvarur,Needamangalam(Uzhavar Sandhai ),10.6670718,79.454566,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_kovilpatti_uzhavar_sandha_96e6387b014f4cb3,Tamil Nadu,Thoothukkudi,Kovilpatti(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_tuticorin_uzhavar_sandhai_16bbc7a53afb35ec,Tamil Nadu,Thoothukkudi,Tuticorin(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_kknagar_uzhavar_sandhai_0b816a61dc147fcc,Tamil Nadu,Tiruchirappalli,Kknagar(Uzhavar Sandhai ),10.7582358,78.6817991,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_lalgudi_uzhavar_sandhai_ec55eedf924fedc5,Tamil Nadu,Tiruchirappalli,Lalgudi(Uzhavar Sandhai ),10.7582358,78.6817991,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_manachanallur_uzhavar_san_254eb8ed3b5736ff,Tamil Nadu,Tiruchirappalli,Manachanallur(Uzhavar Sandhai ),10.7582358,78.6817991,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_thiruverumbur_uzhavar_san_f382c54f7fead4f6,Tamil Nadu,Tiruchirappalli,Thiruverumbur(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_palladam_uzhavar_sandhai_1fe7dab788cbf1e7,Tamil Nadu,Tiruppur,Palladam(Uzhavar Sandhai ),11.0887498,77.3452742,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_tiruppur_south_uzhavar_sa_290c798c37a97fd3,Tamil Nadu,Tiruppur,Tiruppur (South) (Uzhavar Sandhai ),11.0887498,77.3452742,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_cheyyar_uzhavar_sandhai_53c329ee74411c56,Tamil Nadu,Tiruvannamalai,Cheyyar(Uzhavar Sandhai ),12.2252841,79.0746957,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_keelpennathur_uzhavar_san_648f718f2fc28489,Tamil Nadu,Tiruvannamalai,Keelpennathur(Uzhavar Sandhai ),12.2252841,79.0746957,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_tamarainagar_uzhavar_sand_3e8a0011c303cf78,Tamil Nadu,Tiruvannamalai,Tamarainagar(Uzhavar Sandhai ),12.2252841,79.0746957,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_kahithapattarai_uzhavar_s_5ca40877cc8f5e33,Tamil Nadu,Vellore,Kahithapattarai(Uzhavar Sandhai ),12.9735767,79.1373022,idp_old,unverified_cluster,old_cluster_size=3
+mkt_a_pallikonda_uzhavar_sandha_a6bb58eb7f671ae6,Tamil Nadu,Vellore,Pallikonda(Uzhavar Sandhai),,,missing,missing,
+mkt_a_perampet_uzhavar_sandhai_da1d9d42a2e96cbb,Tamil Nadu,Vellore,Perampet(Uzhavar Sandhai),,,missing,missing,
+mkt_a_gingee_uzhavar_sandhai_62fbf8bc8c23ffc3,Tamil Nadu,Viluppuram,Gingee(Uzhavar Sandhai ),,,missing,missing,
+mkt_a_villupuram_uzhavar_sandha_dca79b4fd5a22ca4,Tamil Nadu,Viluppuram,Villupuram(Uzhavar Sandhai ),,,missing,missing,
+mkt_e_gaddiannaram_ef7ed53205324cce,Telangana,Hyderabad,Gaddiannaram Apmc,17.304777,78.740699,idp_new,yard,consensus_delta_km=24.0
+mkt_e_sangareddy_4219a2489af7059d,Telangana,Medak,Sangareddy Apmc,17.617603,78.020275,idp_new,yard,consensus_delta_km=54.2
+mkt_e_kukatpally_rbz_9573ed851626a2b9,Telangana,Ranga Reddy,"Kukatpally,Rbz Apmc",,,missing,missing,
+mkt_e_excise_colony_rbz_4bdb6da1bc476b6d,Telangana,Warangal,"Excise Colony,Rbz Apmc",,,missing,missing,
+mkt_r_chowmanu_ef6e04ceb7640479,Tripura,Dhalai,Chowmanu Apmc,23.853983,91.9957649,idp_new,yard,consensus_delta_km=17.1
+mkt_r_masli_24ba7d008c4bb77a,Tripura,Dhalai,Masli,23.883,92.05,idp_new,yard,consensus_delta_km=16.4
+mkt_r_kadamtala_8434195a573a6b11,Tripura,North Tripura,Kadamtala,24.7257,91.75707,idp_new,yard,consensus_delta_km=53.9
+mkt_t_sultanpur_9c967832538001b6,Uttar Pradesh,Amethi,Sultanpur Apmc,26.247199,82.051287,idp_new,yard,consensus_delta_km=25.8
+mkt_t_panchpedwa_f5b55776f91069e7,Uttar Pradesh,Balrampur,Panchpedwa Apmc,27.522686,82.651284,idp_new,yard,consensus_delta_km=47.6
+mkt_t_anwala_f9ef2a3a7a2b67a8,Uttar Pradesh,Bareilly,Anwala Apmc,28.2665,79.170295,idp_new,yard,consensus_delta_km=27.8
+mkt_t_bijnaur_df895423380df5fe,Uttar Pradesh,Bijnor,Bijnaur Apmc,29.4992342,78.2094688,idp_new,yard,consensus_delta_km=15.8
+mkt_t_dhampur_e4d661e1dcee59fe,Uttar Pradesh,Bijnor,Dhampur Apmc,,,missing,missing,
+mkt_t_anoop_shahar_34fa5f431635416e,Uttar Pradesh,Bulandshahr,Anoop Shahar Apmc,28.355138,78.250952,idp_new,yard,consensus_delta_km=34.6
+mkt_t_chandoli_1cd878b08d4ac50a,Uttar Pradesh,Chandauli,Chandoli Apmc,25.257218,83.29407,idp_new,yard,consensus_delta_km=25.3
+mkt_t_mau_chitrakut_9421d5e231116ddf,Uttar Pradesh,Chitrakoot,Mau(Chitrakut) Apmc,25.96212,83.572085,idp_new,yard,consensus_delta_km=233.4
+mkt_t_aliganj_201694c9a0bb5aef,Uttar Pradesh,Etah,Aliganj Apmc,27.515355,79.014958,idp_new,yard,consensus_delta_km=15.4
+mkt_t_hapur_ae1aaadeb24ad433,Uttar Pradesh,Ghaziabad,Hapur Apmc,28.7261997,77.8123096,idp_new,yard,consensus_delta_km=38.0
+mkt_t_jamanian_398b967eeeaf1e5e,Uttar Pradesh,Ghazipur,Jamanian Apmc,25.417425,83.679022,idp_new,yard,consensus_delta_km=21.5
+mkt_t_shahabad_new_mandi_9fef82b742588ebd,Uttar Pradesh,Hardoi,Shahabad(New Mandi) Apmc,27.654421,79.940553,idp_new,yard,consensus_delta_km=296.7
+mkt_t_sikandraraau_773b3d48dfc1e816,Uttar Pradesh,Hathras,Sikandraraau Apmc,27.68126,78.401865,idp_new,yard,consensus_delta_km=35.9
+mkt_t_choubepur_e3cc1a00876b2c6b,Uttar Pradesh,Kanpur,Choubepur Apmc,26.674761,80.128495,idp_new,yard,consensus_delta_km=57.8
+mkt_t_uttaripura_49b5a2f81c1fdb05,Uttar Pradesh,Kanpur,Uttaripura Apmc,26.730476,80.096774,idp_new,yard,consensus_delta_km=32.5
+mkt_t_banthara_58f94482d6877e81,Uttar Pradesh,Lucknow,Banthara Apmc,26.71720908,81.04537957,idp_new,yard,consensus_delta_km=21.1
+mkt_t_ahirora_755437dc74ed2504,Uttar Pradesh,Mirzapur,Ahirora Apmc,25.010551,83.027936,idp_new,yard,consensus_delta_km=48.6
+mkt_t_lalganj_8bed7b5248989088,Uttar Pradesh,Rae Bareli,Lalganj Apmc,26.162852,80.965455,idp_new,yard,consensus_delta_km=78.1
+mkt_t_salon_e3853e81206314c5,Uttar Pradesh,Rae Bareli,Salon Apmc,26.020407,81.473983,idp_new,yard,consensus_delta_km=30.9
+mkt_t_maholi_e0ea3718ee8b6f9b,Uttar Pradesh,Sitapur,Maholi Apmc,,,missing,missing,
+mkt_t_mishrit_eacaf03b2d150ca8,Uttar Pradesh,Sitapur,Mishrit Apmc,,,missing,missing,
+mkt_t_viswan_5d622d397ba9c187,Uttar Pradesh,Sitapur,Viswan Apmc,27.492345,80.962158,idp_new,yard,consensus_delta_km=29.2
+mkt_e_alipurduar_439bd7f870adf614,West Bengal,Alipurduar,Alipurduar Apmc,26.4843,89.7245,idp_new,yard,consensus_delta_km=19.4
+mkt_e_burdwan_a77d62613b861c99,West Bengal,Bardhaman,Burdwan Apmc,23.238307,87.860793,idp_new,yard,consensus_delta_km=23.1
+mkt_e_birbhum_ecbec3f25c5e82ea,West Bengal,Birbhum,Birbhum Apmc,23.908,87.514,idp_new,yard,consensus_delta_km=16.2
+mkt_e_bolpur_db1c35e55017d200,West Bengal,Birbhum,Bolpur Apmc,23.658,89.697,idp_new,yard,consensus_delta_km=203.5
+mkt_e_karsiyang_matigara_f0af00f09c5d6246,West Bengal,Darjeeling,Karsiyang(Matigara) Apmc,26.8821,88.2789,idp_new_repaired,yard,consensus_delta_km=21.0

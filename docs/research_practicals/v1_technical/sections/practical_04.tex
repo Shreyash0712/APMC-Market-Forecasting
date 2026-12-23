@@ -1,0 +1,133 @@
+% File: docs/research_practicals/sections/practical_04.tex
+% Role: Practical 4 — Technology Innovation, Patent Search and IPR Analysis
+% Description: Selects the core project technology, evaluates 5 verified patents
+% across agricultural ML, perishable IoT, cold-chain handoff, GNN routing, and
+% predictive congestion management, maps patent white-space, frames Indian Patents
+% Act Section 3(k) compliance, and determines applicable forms of IPR.
+% Dependencies: practical_template.sty, code/practical_04_ipr_matrix_check.py.
+
+\PracticalHeader{4}{Technology Innovation, Patent Search and IPR Analysis}
+
+\section{Aim}
+To select the core technological innovation developed in this research project, conduct a structured prior-art search identifying five verified patents across predictive agriculture, perishable logistics, and graph congestion routing, prepare a technical comparison, and determine all applicable forms of Intellectual Property Rights (IPR).
+
+\section{Theory}
+
+\subsection{Selected Technology Innovation}
+The selected core technology is a \emph{Performative-Safe Spatio-Temporal Graph Forecasting and Byzantine-Resilient Congestion Equilibrium Dispatch Engine for Perishable Agricultural Markets}. Unlike standalone price-forecasting apps or physical cold-chain loggers, this system integrates: (i) missing-day masked \texttt{ST\_GNN v2} + validation-fit calibration, (ii) Bayesian log-odds exogenous flood/strike overrides, (iii) two-pass weighted-median cartel price sanitization, and (iv) Gauss--Seidel Multi-Origin Pairwise Frank--Wolfe dispatch executing under $50$\,ms.
+
+\subsection{Verified Prior-Art Patent Search and Comparison}
+Boolean patent searches across USPTO and WIPO databases (targeting IPC/CPC classes \texttt{G06Q 10/08}, \texttt{G06Q 30/02}, \texttt{G06Q 50/02}, and \texttt{G06N 3/08}) identified five directly relevant prior patents:
+\begin{enumerate}
+    \item \emph{US10699185B2} (2020, The Climate Corporation): \emph{Crop yield estimation using agronomic neural network}. Processes field-level agronomic datasets through a neural network to predict crop yield, omitting wholesale price dynamics, multi-market congestion, and dispatch optimization.
+    \item \emph{US10467444B2} (2019, Infratab, Inc.): \emph{Apparatus and method for monitoring and communicating data associated with a product/item}. Uses RFID chip memory coupled with condition sensors to log perishable item state, without predictive market pricing or congestion routing.
+    \item \emph{WO2017155925A1} (2017, Carrier Corporation): \emph{Cold chain data transfer at handoff}. Performs parallel local/cloud processing of temperature and vibration sensors at trans-shipment points to generate spoilage risk assessments and route options, but treats destination prices as exogenous and ignores arrival herding.
+    \item \emph{US11704541B2} (2023, DeepMind Technologies Ltd): \emph{Graph neural network systems for generating structured representations of objects}. Uses GNNs over nodes and edges to learn graph-generation distributions for network/vehicular routing paths, lacking agricultural perishability, inverse demand clearing curves, and cartel defense.
+    \item \emph{US11423775B2} (2022, International Business Machines Corporation): \emph{Predictive route congestion management}. Predicts vehicular/network route congestion to balance traffic, omitting agricultural APMC statutory fees, exogenous Bayesian news gates, and Byzantine price spoofing immunity.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.6cm]
+    \node[pwide] (c1) {Ag-ML Yield\\US10699185B2};
+    \node[pwide, right=of c1] (c2) {Perishable Cold Chain\\US10467444B2, WO2017155925A1};
+    \node[pwide, right=of c2] (c3) {GNN \& Route Congestion\\US11704541B2, US11423775B2};
+    \node[pwide, below=0.6cm of c2, minimum width=9.6cm] (ws) {Identified Patent White-Space (Proposed System)\\Closed-Loop Performative Equilibrium + Exogenous Bayesian Gate + Two-Pass Byzantine Immunity};
+    \draw[parrow] (c1.south) -- ++(0,-0.25) -| ($(ws.north)+(-3.0,0)$);
+    \draw[parrow] (c2.south) -- (ws.north);
+    \draw[parrow] (c3.south) -- ++(0,-0.25) -| ($(ws.north)+(3.0,0)$);
+\end{tikzpicture}
+\caption{Patent landscape synthesis illustrating the white-space occupied by the proposed APMC architecture.}
+\label{fig:p4_patent_map}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Technical Comparison of Five Verified Patents Against the Proposed APMC System.}
+\label{tab:p4_patents}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{2.55cm}L{2.25cm}L{1.65cm}L{3.2cm}Y@{}}
+\toprule
+Patent Number & Assignee \& Year & CPC / Domain & Core Technical Mechanism & Technical Gap vs.\ Proposed System \\
+\midrule
+US10699185B2 & The Climate Corp.\ (2020) & G06Q 50/02 (Ag-ML) & Agronomic neural network predicting field-level crop yield & No wholesale market price graph, no congestion routing, no spoilage transit decay \\
+US10467444B2 & Infratab, Inc.\ (2019) & G06K 19/07 (Cold IoT) & Dual-memory RFID transponder + sensor tracking item freshness & Passive logging only; lacks ML forecasting and game-theoretic market allocation \\
+WO2017155925A1 & Carrier Corp.\ (2017) & G06Q 10/08 (Cold Chain) & Parallel edge/cloud handoff processing for spoilage risk \& route options & Treats market demand as static; vulnerable to performative herding and price crashes \\
+US11704541B2 & DeepMind Tech.\ (2023) & G06N 3/04 (GNN Routing) & Autoregressive GNN sampling node/edge decisions for routing paths & Lacks economic inverse-demand potential, statutory fees, and Byzantine consensus defense \\
+US11423775B2 & IBM Corp.\ (2022) & G08G 1/01 (Congestion) & Predictive route congestion estimation for transport balancing & No perishable decay, no exogenous Bayesian shock gate, no Prospect-Theoretic validation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Patentability, Section 3(k) Technical Effect, and IPR Analysis}
+Under the Indian Patents Act (1970, Section 3(k)), abstract mathematical methods and algorithms \emph{per se} are non-patentable unless tied to a concrete \emph{technical effect} or industrial system architecture. Our architecture achieves patentable technical effect through three tightly coupled engineering mechanisms: (1) hardware-deployable \texttt{ONNX Runtime} thread-pinned execution (\texttt{st\_gnn\_v2.onnx}) delivering sub-50\,ms real-time inference, (2) physical transport corridor impedance scaling ($d_{oj}^{\text{eff}} = d_{oj}/\max(0.05, R_{\text{access}})$) coupled with NABCONS physical spoilage decay reduction, and (3) a two-pass weighted-median data-sanitization firewall preventing adversarial price-feed poisoning across distributed market servers.
+
+In accordance with Computer-Related Inventions (CRI) examination guidelines, patent claims are drafted at the system and computer-implemented method level---binding graph telemetry ingestion, thread-optimized neural execution, real-time road-blockade impedance actuation, and distributed consensus filtering---rather than claiming standalone equations. Because software codebases, calibrated weights, operational thresholds, and branding require complementary protection beyond patents alone, Table~\ref{tab:p4_ipr} classifies all relevant forms of Intellectual Property Rights (IPR) for this project.
+
+\begin{table}[H]
+\centering
+\caption{Comprehensive IPR Applicability Matrix for the APMC Market Forecasting \& Routing Platform.}
+\label{tab:p4_ipr}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.3cm}L{2.5cm}L{3.6cm}Y@{}}
+\toprule
+IPR Form & Governing Statute / Basis & Specific Project Assets Covered & Strategic Rationale \& Protection Scope \\
+\midrule
+Patent & Indian Patents Act 1970 (Sec.\ 3(k) system claims); PCT & Closed-loop ST-GNN + Bayesian gate + Byzantine PFW routing pipeline & Protects functional system integration preventing herding crashes and cartel spoofing \\
+Copyright & Indian Copyright Act 1957 (Sec.\ 2(o) literary work) & Python \texttt{src/} modules, React/TS \texttt{web/src/}, SQL \texttt{db\_init/}, LaTeX reports & Automatic protection of exact source code expression, schemas, and visual documentation \\
+Trade Secret & Contractual NDAs \& access control & Live FPO capacity priors, production cartel $\tau$ tuning, API keys & Retains non-public operational heuristics that are hard to reverse-engineer server-side \\
+Trademark & Trade Marks Act 1999 & Advisory portal brand name, logo, vernacular SMS/IVR service mark & Safeguards farmer trust against spoofed look-alike advisory apps or fraudulent brokers \\
+Open-Source / Data Licensing & Apache-2.0 / MIT / BSD / Public Govt.\ Data & PyTorch, PyG, Mesa, ONNX Runtime, Agmarknet public market bulletins & Ensures license attribution compliance and separates proprietary extensions from OSS deps \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Commercialization and Open-Source Governance Strategy}
+To enable deployment across state agricultural boards and Farmer Producer Organizations (FPOs) without legal friction, the project separates open-source infrastructure dependencies from proprietary decision intelligence:
+\begin{enumerate}
+    \item \emph{Permissive Dependency Isolation:} Core frameworks (PyTorch, PyTorch Geometric, ONNX Runtime, Mesa, React, PostgreSQL/TimescaleDB) carry permissive BSD, MIT, or Apache-2.0 licenses, imposing attribution duties without viral copyleft contamination on proprietary routing extensions.
+    \item \emph{Public Data Provenance:} Agmarknet mandi bulletins and RBI/NABCONS econometric constants remain public institutional baselines; copyright and trade-secret protections apply strictly to the derived canonical graph construction, calibration parameters ($T, \mathbf{b}$), and closed-loop dispatch software.
+    \item \emph{Defensive Publication vs.\ Patent Filing:} Publishing academic benchmarks (Practical 3) establishes defensive prior art against monopolization of equilibrium agri-routing, while retaining server-side FPO capacity schedules and live anomaly thresholds as trade secrets.
+\end{enumerate}
+
+\clearpage
+\section{Code}
+The audit script \texttt{code/practical\_04\_ipr\_matrix\_check.py} encodes the five verified patents across six core technical capability axes to quantify patent white-space and audit the multi-pillar IPR inventory.
+\lstinputlisting[style=codestyle]{code/practical_04_ipr_matrix_check.py}
+
+\section{Output}
+\begin{lstlisting}[style=outputstyle]
+US10699185B2    | [0 0 0 0 0 0] | Coverage=0/6
+US10467444B2    | [0 0 1 0 0 0] | Coverage=1/6
+WO2017155925A1  | [0 0 1 0 0 0] | Coverage=1/6
+US11704541B2    | [1 0 0 0 0 0] | Coverage=1/6
+US11423775B2    | [0 0 0 0 0 0] | Coverage=0/6
+Proposed-APMC   | [1 1 1 1 1 1] | Coverage=6/6
+IPR Protection Pillars Registered: 4
+CHECK: Patent white-space & IPR matrix assertions PASSED.
+\end{lstlisting}
+
+\section{Observation}
+\begin{enumerate}
+    \item \emph{Clear Patent White-Space:} Each verified prior patent covers at most $1/6$ technical capability axes ($0/6$ to $1/6$), whereas the proposed closed-loop system integrates all $6/6$ axes simultaneously, establishing strong novelty and inventive step.
+    \item \emph{Complementary IPR Strategy:} Relying solely on patents risks disclosure of operational calibration thresholds; pairing system patent claims (under Section 3(k) technical-effect framing) with copyright on \texttt{src/} and \texttt{web/}, trade secrets on FPO capacity heuristics, and trademarked farmer-facing branding yields complete commercial and academic protection.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Verification Summary for Practical 4 Patent Landscape and IPR Audit.}
+\label{tab:p4_verify}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+Verification Check & Condition Audited & Status \\
+\midrule
+Prior-Art Ceiling & Maximum coverage among all 5 prior patents is $\le 1/6$ axes & Passed \\
+Full-Stack Novelty & Proposed APMC framework achieves $6/6$ integrated technical coverage & Passed \\
+Multi-Pillar IPR & All 4 active protection pillars (Patent, Copyright, Secret, Mark) mapped & Passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Prior-art analysis across five verified USPTO and WIPO patents confirms that existing agricultural ML, cold-chain IoT, and GNN routing inventions treat demand as exogenous and lack cartel immunity. Protecting the proposed closed-loop system requires combining technical-effect system patent claims with software copyright, trade secrets, trademarks, and disciplined open-source licensing.

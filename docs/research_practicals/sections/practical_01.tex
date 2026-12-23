@@ -1,0 +1,106 @@
+% File: docs/research_practicals/sections/practical_01.tex
+% Role: Practical 1 — Identification of Research Problem and Research Gap (Simple)
+% Description: Plain-language walkthrough of choosing Indian APMC price
+% volatility for the M.E. project, reviewing studies, and isolating 4 real gaps.
+% Dependencies: practical_template.sty, references.bib, code/practical_01_gap_audit.py.
+
+\PracticalHeader{1}{Identification of Research Problem and Research Gap}
+
+\section{Aim}
+To pick a meaningful real-world problem in my M.E. specialization, review existing studies in a structured way, and clearly list the gaps that motivated my semester project.
+
+\section{Theory}
+
+\subsection{Choosing the Research Area}
+For my M.E. work in smart data systems and decision support, I looked at a problem that directly affects millions of Indian farmers: sudden price swings in wholesale agricultural markets (\emph{APMC mandis}). Perishable crops like tomatoes spoil quickly---national studies show about $11.62\%$ of tomatoes are lost after harvest, including $3.25\%$ during market handling and transport \cite{nabcons2022postharvest}. Because farmers have to sell fast, a glut of trucks at one mandi can make prices drop below fuel costs while a neighboring district runs short \cite{roy2024top}.
+
+\subsection{How I Investigated the Literature}
+I followed a simple four-step search across Indian economic reports, machine learning papers, and routing studies (Figure~\ref{fig:p1_flow}):
+\begin{enumerate}
+    \item \emph{Farm Market Reports:} Read RBI and NABCONS studies on tomato prices and crop losses \cite{roy2024top,nabcons2022postharvest,kumar2011estimation,motkuri2020vegetable}, and checked $481{,}123$ real daily mandi records.
+    \item \emph{Forecasting Studies:} Reviewed graph neural networks \cite{brody2022gatv2,kipf2017semi,hamilton2017inductive} and confidence tuning \cite{guo2017calibration} to see how nearby markets influence each other.
+    \item \emph{Crowd \& Routing Studies:} Read work on how public predictions change crowd behavior \cite{perdomo2020performative} and how traffic or trucks can be split fairly \cite{wardrop1952theoretical,lacoste2015global}.
+    \item \emph{Human Behavior:} Studied Prospect Theory \cite{tversky1992advances} and \texttt{Mesa} simulations \cite{kazil2020mesa} to understand why farmers trust or stop using advice apps.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.4cm and 0.25cm]
+    \node[pbox, minimum width=2.55cm] (s1) {1. Farm Problem\\Mandis \& Spoilage};
+    \node[pbox, minimum width=2.55cm, right=of s1] (s2) {2. Read Studies\\Econ, AI, Routing};
+    \node[pbox, minimum width=2.55cm, right=of s2] (s3) {3. Check Real Data\\1,054 Mandis};
+    \node[pbox, minimum width=2.55cm, right=of s3] (s4) {4. Find Gaps\\4 Core Issues};
+    \draw[parrow] (s1) -- (s2);
+    \draw[parrow] (s2) -- (s3);
+    \draw[parrow] (s3) -- (s4);
+\end{tikzpicture}%
+}
+\caption{Four-step literature investigation process used to identify the project gaps.}
+\label{fig:p1_flow}
+\end{figure}
+
+\subsection{The Four Research Gaps Found}
+\begin{itemize}
+    \item \emph{Gap 1 (Holiday Blanks \& False Alarms):} Closed holidays leave blank days that look like crashes if filled with zeros, and raw models raise too many false crash warnings.
+    \item \emph{Gap 2 (Flood Surprises \& Farmer Trust):} Price charts cannot predict floods or truck strikes, and farmers quit apps when bad tips hurt their earnings.
+    \item \emph{Gap 3 (Rush-Hour Gluts \& Fake Quotes):} Sending everyone to the same top mandi crashes prices, and dishonest traders can post fake high prices as bait.
+    \item \emph{Gap 4 (Idealized Tests):} Testing routers without surprise capacity swings or roadblocks hides real-world failures.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Summary of the Four Research Gaps Identified.}
+\label{tab:p1_gaps}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Gap & What Goes Wrong Today & Evidence in Our Audit \\
+\midrule
+Gap 1 & Blank holidays look like crashes; false alarms & Adjusting confidence cuts crash-alert error by $80.1\%$ \\
+Gap 2 & Floods break old trends; farmers quit bad apps & Flood news flips crash warnings ($85\%$) to price spikes ($95.7\%$) \\
+Gap 3 & Chasing one top price creates gluts; fake quotes & Chasing 1 price cuts profit vs.\ staying at a local mandi \\
+Gap 4 & Ideal simulations miss daily surprises & Balanced routing still wins under $\pm 25\%$ surprise shocks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Code}
+This short audit script reads our saved project summaries to verify the exact numbers behind Gaps 1--4.
+\lstinputlisting[style=codestyle]{code/practical_01_gap_audit.py}
+
+\section{Output}
+\begin{lstlisting}[style=outputstyle]
+Markets tracked : 1054 mandis (7-day outlook)
+Crash alert err : 0.2448 -> 0.0487
+Chasing 1 price : INR 14242/day
+Local market    : INR 19046/day
+Balanced routing: INR 31508/day
+Result: All gap checks PASSED.
+\end{lstlisting}
+
+\section{Observation}
+\begin{enumerate}
+    \item \emph{Cleaner Signals:} Tuning confidence lowers crash-warning error from $0.2448$ to $0.0487$ ($1{,}054$ mandis).
+    \item \emph{Why Naive Apps Fail:} Chasing one price ($\text{INR }14{,}242$/d) trails staying local ($\text{INR }19{,}046$/d) and balanced routing ($\text{INR }31{,}508$/d).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Quick Verification Checks for Practical 1.}
+\label{tab:p1_ver}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+Check & What Was Verified & Status \\
+\midrule
+Market Coverage & Metadata tracks $1{,}054$ unique Indian mandis & Passed \\
+Alert Tuning & Tuned crash error ($0.0487$) is lower than raw ($0.2448$) & Passed \\
+Profit Ranking & Chasing 1 price $<$ Local market $<$ Balanced routing & Passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Reviewing past studies and mandi data showed that price forecasting alone is not enough---apps must also handle closed holidays, surprise floods, fake quotes, and crowd rushes.

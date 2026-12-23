@@ -1,0 +1,47 @@
+% File: docs/report/sections/02_literature_review.tex
+% Role: Chapter 2 (Literature Review) of the College Project Report
+% Description: Reviews foundational studies in Indian agri-information systems, TOP crop
+% inflation and post-harvest losses, Graph Neural Networks, Wardrop congestion games,
+% Frank-Wolfe variants, and Prospect Theory, concluding with clear research gaps.
+% Dependencies: Included by docs/report/project_report.tex
+
+\section{Literature Review}
+
+A reliable agricultural routing platform sits at the intersection of five distinct research domains: agricultural market economics, commodity supply-chain studies, spatio-temporal deep learning, game-theoretic optimization, and behavioral decision theory. This chapter summarizes key findings from foundational prior work and identifies the exact gaps left unaddressed.
+
+\subsection{Agricultural Market Information Systems in India}
+
+Early empirical economics research demonstrated that giving producers timely price visibility across fragmented local markets can dramatically improve welfare. In a landmark study of Kerala's coastal fisheries sector, Jensen (2007) showed that the introduction of mobile phone networks allowed fishermen to compare prices across coastal markets while still at sea, nearly eliminating price dispersion and physical fish waste while raising average profits.
+
+However, translating raw price broadcasts into gains for inland smallholder crop farmers proved far harder. Fafchamps and Minten (2012) conducted a large randomized controlled trial in Maharashtra evaluating Reuters Market Light, a commercial SMS service delivering daily crop prices and weather updates to farmers. Their study found no statistically significant average improvement in the prices farmers actually received. Physical transport bottlenecks, credit ties to local intermediaries, and the lack of coordinated dispatch advice prevented individual price messages from turning into sustained economic gains.
+
+\subsection{Commodity Price Volatility and Post-Harvest Losses}
+
+Official Indian policy and econometric studies highlight why perishable vegetables—particularly Tomato, Onion, and Potato (TOP)—require specialized modeling. The Reserve Bank of India Working Paper on Vegetables Inflation (Roy et al., 2024) documented that TOP crops drive severe inflation and farm-gate volatility across India, estimating that farmers typically capture roughly one-third of the final consumer rupee while wholesale prices respond sharply to shifts in local market availability. Earlier demand elasticity studies by Kumar et al. (2011) and supply-chain analyses by Motkuri (2020) similarly underscored high price sensitivity in perishable vegetables.
+
+Complementing price analysis, national post-harvest audits conducted by NABARD Consultancy Services (NABCONS, 2022) for the Ministry of Food Processing Industries measured cumulative tomato losses at 11.62 percent—comprising 8.37 percent at farm handling and 3.25 percent during market transit and auctioning. Together, these studies justify modeling both steep congestion-driven price drops and continuous hour-by-hour transit spoilage inside any realistic mandi routing system.
+
+\subsection{Spatio-Temporal Forecasting and Graph Neural Networks}
+
+Traditional time-series forecasting methods look at each mandi in isolation, missing the fact that wholesale markets connected by highways transmit price shocks to one another. Graph Neural Networks address this by passing learned messages along spatial edges. Kipf and Welling (2017) introduced Graph Convolutional Networks (GCN) for fixed neighborhood aggregation, while Hamilton, Ying, and Leskovec (2017) proposed GraphSAGE for inductive neighborhood sampling.
+
+Crucially, Brody, Alon, and Yahav (2022) proved that early Graph Attention Networks (GAT) suffered from static attention: every market ranked its neighbors in the same fixed order regardless of current market conditions. They introduced GATv2, a dynamic attention mechanism that allows a market to shift attention dynamically toward whichever neighboring mandi is currently driving a price surge or crash. Furthermore, Guo et al. (2017) demonstrated that modern neural networks frequently output miscalibrated, overconfident probabilities—a flaw corrected through post-hoc Temperature Scaling, which becomes essential whenever neural probabilities feed into downstream Bayesian decision gates. For interpreting graph predictions, Pope et al. (2019) established faithfulness metrics (Fidelity+ and Fidelity-) to verify whether attributed nodes and features genuinely cause model predictions.
+
+\subsection{Congestion Games, Wardrop Equilibrium, and Frank-Wolfe Optimization}
+
+To prevent forecasted markets from collapsing under herding, forecasting must be coupled with Performative Prediction theory formalized by Perdomo et al. (2020), which seeks allocations that remain stable even after participants act on the system's recommendations. The mathematical foundation for distributing flows across shared congested facilities dates back to Wardrop's First Principle (Wardrop, 1952) in transportation research: at User Equilibrium, all utilized routes yield identical travel utility, so no individual has an incentive to switch.
+
+Solving equilibrium routing efficiently over probability simplices requires projection-free convex optimization. While classical Frank-Wolfe optimization converges slowly and zig-zags along capacity boundaries, Lacoste-Julien and Jaggi (2015) proved that Pairwise Frank-Wolfe—which shifts mass directly from the worst active choice to the best choice—achieves global linear convergence on polytope domains.
+
+\subsection{Behavioral Economics and Prospect Theory}
+
+Even an optimal routing plan fails if human farmers distrust it and revert to herding. Classical economic models assume humans weigh gains and losses symmetrically. In reality, Tversky and Kahneman (1992) established Cumulative Prospect Theory, proving that humans exhibit strong loss aversion (with a canonical loss-aversion factor around 2.25): a financial loss feels more than twice as painful as an equivalent gain feels rewarding. In agricultural routing, this means farmers judge an advisory app asymmetrically—abandoning it rapidly after false-alarm losses even when following the app produces positive average income. Integrating Agent-Based Modeling via the Mesa framework (Kazil, Masad, and Crooks, 2020) makes it possible to test how loss-averse populations actually behave over multi-week horizons.
+
+\subsection{Summary of Prior Work and Identified Research Gaps}
+
+Reviewing these five bodies of literature reveals three clear gaps that existing agricultural tools fail to bridge:
+\begin{enumerate}
+    \item \textbf{Forecasting Without Reflexivity:} Most agricultural machine learning papers treat mandi price prediction as an isolated accuracy competition, ignoring the Performative Prediction feedback loop where acting on a single-best forecast triggers herding crashes.
+    \item \textbf{Price Alerts Without Physical Logistics:} Prior SMS information interventions delivered raw prices without solving capacity-constrained dispatch across distance, diesel costs, perishability decay, and statutory state fees.
+    \item \textbf{Lack of Shock Resilience, Adversarial Security, and Realistic Validation:} Existing routing prototypes rarely combine real-time exogenous disaster overrides (floods and strikes), defense against colluding cartel price bait, and non-circular testing under severe real-world parameter uncertainty and human loss aversion.
+\end{enumerate}

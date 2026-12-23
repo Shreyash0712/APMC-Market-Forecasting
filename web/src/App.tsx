@@ -20,6 +20,7 @@ import { Section4Phase3Simulation } from './components/paper/Section4Phase3Simul
 import { Section5Phase4Explainability } from './components/paper/Section5Phase4Explainability';
 import { Section6Phase5ScaleStress } from './components/paper/Section6Phase5ScaleStress';
 import { Section7Phase6Research } from './components/paper/Section7Phase6Research';
+import { Section7BPhase7V3 } from './components/paper/Section7BPhase7V3';
 import { Section8DeploymentReferences } from './components/paper/Section8DeploymentReferences';
 
 export const App: React.FC = () => {
@@ -63,6 +64,7 @@ export const App: React.FC = () => {
           <Section5Phase4Explainability />
           <Section6Phase5ScaleStress />
           <Section7Phase6Research />
+          <Section7BPhase7V3 />
           <Section8DeploymentReferences />
         </main>
       </div>

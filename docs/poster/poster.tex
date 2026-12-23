@@ -1,8 +1,9 @@
 % File: docs/poster/poster.tex
 % Role: Single-Page A1 Landscape College Research Poster
-% Description: Clean, minimal academic poster (white cards, single navy accent, larger
-% scalable typography via fix-cm, zero major equations, properly aligned 4-layer
-% architecture diagram, and flush bottom-aligned 3-column layout).
+% Description: Clean, minimal academic poster (white cards, single navy accent, scalable
+% typography via fix-cm, 4-layer architecture diagram, 10-model benchmark, PoA,
+% multi-origin Gauss-Seidel VI coordination, cartel defense, Bayesian flood gate, XAI,
+% diesel stress sweeps, interactive React portal, and IPR/FPO future scope).
 % Dependencies: fix-cm, geometry, xcolor, graphicx, amsmath, hyperref
 
 \RequirePackage{fix-cm}
@@ -30,11 +31,11 @@
 \newcommand{\PosterCard}[2]{%
   \noindent\fcolorbox{BorderGray}{white}{%
     \begin{minipage}[t]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
-      \vspace{4pt}
-      {\fontsize{23}{27}\selectfont\bfseries\color{NavyDark} #1}\\[5pt]
-      {\color{NavyDark}\rule{\linewidth}{2.0pt}}\\[8pt]
-      {\fontsize{17.5}{22.5}\selectfont\color{TextDark} #2}
-      \vspace{4pt}
+      \vspace{3pt}
+      {\fontsize{21.5}{25.5}\selectfont\bfseries\color{NavyDark} #1}\\[4pt]
+      {\color{NavyDark}\rule{\linewidth}{2.0pt}}\\[6pt]
+      {\fontsize{16.2}{20.8}\selectfont\color{TextDark} #2}
+      \vspace{3pt}
     \end{minipage}%
   }%
 }
@@ -43,11 +44,11 @@
 \newcommand{\PosterCardBottom}[2]{%
   \noindent\fcolorbox{BorderGray}{white}{%
     \begin{minipage}[b]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
-      \vspace{4pt}
-      {\fontsize{23}{27}\selectfont\bfseries\color{NavyDark} #1}\\[5pt]
-      {\color{NavyDark}\rule{\linewidth}{2.0pt}}\\[8pt]
-      {\fontsize{17.5}{22.5}\selectfont\color{TextDark} #2}
-      \vspace{4pt}
+      \vspace{3pt}
+      {\fontsize{21.5}{25.5}\selectfont\bfseries\color{NavyDark} #1}\\[4pt]
+      {\color{NavyDark}\rule{\linewidth}{2.0pt}}\\[6pt]
+      {\fontsize{16.2}{20.8}\selectfont\color{TextDark} #2}
+      \vspace{3pt}
     \end{minipage}%
   }%
 }
@@ -55,10 +56,10 @@
 % Clean White Stat Card Macro (4 across on a single row)
 \newcommand{\StatBox}[2]{%
   \fcolorbox{BorderGray}{white}{%
-    \begin{minipage}[c][1.25in][c]{\dimexpr 0.236\linewidth - 2\fboxsep - 2\fboxrule\relax}
+    \begin{minipage}[c][1.22in][c]{\dimexpr 0.236\linewidth - 2\fboxsep - 2\fboxrule\relax}
       \centering
-      {\fontsize{30}{34}\selectfont\bfseries\color{NavyDark} #1}\\[5pt]
-      {\fontsize{14}{17}\selectfont\bfseries\color{MutedText} #2}
+      {\fontsize{29}{33}\selectfont\bfseries\color{NavyDark} #1}\\[4pt]
+      {\fontsize{13.5}{16.5}\selectfont\bfseries\color{MutedText} #2}
     \end{minipage}%
   }%
 }
@@ -68,10 +69,10 @@
   \noindent\fcolorbox{NavyDark}{white}{%
     \begin{minipage}{\dimexpr 0.94\linewidth - 2\fboxsep - 2\fboxrule\relax}
       \centering
-      \vspace{3pt}
-      {\fontsize{17.5}{21}\selectfont\bfseries\color{NavyDark} #1}\\[3pt]
-      {\fontsize{15}{19}\selectfont\color{MutedText} #2}
-      \vspace{3pt}
+      \vspace{2pt}
+      {\fontsize{16.8}{20}\selectfont\bfseries\color{NavyDark} #1}\\[2pt]
+      {\fontsize{14.2}{18}\selectfont\color{MutedText} #2}
+      \vspace{2pt}
     \end{minipage}%
   }%
 }
@@ -79,8 +80,8 @@
 \begin{document}
 \color{TextDark}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
-\setlength{\fboxsep}{11pt}
+\setlength{\parskip}{3pt}
+\setlength{\fboxsep}{10pt}
 \setlength{\fboxrule}{1.2pt}
 
 % ======================================================================
@@ -88,18 +89,18 @@
 % ======================================================================
 \noindent\colorbox{NavyDark}{%
   \begin{minipage}{\dimexpr\textwidth-2\fboxsep\relax}
-    \vspace{10pt}
+    \vspace{9pt}
     \centering
-    {\fontsize{36}{43}\selectfont\bfseries\color{white}
+    {\fontsize{35}{42}\selectfont\bfseries\color{white}
       Closing the Loop from Spatial Forecasting to Equilibrium Routing:\\[4pt]
       Mitigating Herding-Induced Price Crashes in Perishable Agricultural Markets}
-    \\[10pt]
-    {\fontsize{22}{26}\selectfont\bfseries\color{white} Shreyash Arvindbhai Swami}
-    \hspace{22pt}
-    {\fontsize{18}{22}\selectfont\color{BorderGray} | \quad Spatial AI Forecasting, Game-Theoretic Dispatch \& Market Resilience}
-    \vspace{8pt}
+    \\[9pt]
+    {\fontsize{21}{25}\selectfont\bfseries\color{white} Shreyash Arvindbhai Swami}
+    \hspace{20pt}
+    {\fontsize{17.5}{21.5}\selectfont\color{BorderGray} | \quad Spatial AI Forecasting, Multi-Origin Game Theory, Cartel Defense \& Market Resilience}
+    \vspace{7pt}
   \end{minipage}%
-}\par\vspace{14pt}
+}\par\vspace{12pt}
 
 % ======================================================================
 % 3-COLUMN BODY (FIXED EQUAL HEIGHT [19.5in] WITH FLUSH TOP & BOTTOM)
@@ -110,31 +111,30 @@
 
   \PosterCard{1. Problem: Why Price Apps Hurt Farmers}{%
     \begin{itemize}
-      \setlength{\itemsep}{6pt}
-      \item \textbf{Gluts \& Deficits:} One wholesale market (\emph{mandi}) often crashes into oversupply while a nearby district faces shortages ($11.6\%$ tomato post-harvest loss).
-      \item \textbf{The Herding Trap:} Naive apps simply show the ``highest-price mandi.'' When thousands follow the same tip, arrivals exceed capacity and crash prices.
-      \item \textbf{Measured Harm:} Uncoordinated price-chasing destroys \textbf{23.9\%--54.3\%} of farmer profit compared to doing nothing.
+      \setlength{\itemsep}{4pt}
+      \item \textbf{Gluts \& Deficits:} Perishable crops suffer \textbf{11.62\%} tomato post-harvest loss (\textbf{3.25\%} market/transit, NABCONS); oversupply collapses prices below freight cost while nearby districts face shortages.
+      \item \textbf{Performative Herding Trap:} Naive apps broadcast one ``highest-price mandi.'' Thousands follow the same tip, flooding arrivals and guaranteeing an immediate price crash.
+      \item \textbf{Measured Harm:} Uncoordinated price-chasing (\texttt{HerdingApp} / cobweb) destroys \textbf{23.9\%--54.3\%} of farmer profit relative to doing nothing (\texttt{StatusQuo}).
     \end{itemize}
   }
   \vfill
-  \PosterCard{2. Spatial Market Network (1,054 Mandis)}{%
+  \PosterCard{2. Spatial Network (1,054 Mandis) \& \texttt{ST\_GNN v2}}{%
     \begin{center}
-      \includegraphics[width=0.92\linewidth]{07_spatial_mandi_network.png}
+      \includegraphics[width=0.86\linewidth]{07_spatial_mandi_network.png}
     \end{center}
-    \vspace{-2pt}
+    \vspace{-3pt}
     \begin{itemize}
-      \setlength{\itemsep}{5pt}
-      \item Built from \textbf{481,123} Agmarknet records ($217$ days of Tomato quotes), linked by highway distance (\textbf{16,805} edges).
-      \item Masks non-trading holidays so missing days never create false zero-price crashes.
+      \setlength{\itemsep}{4pt}
+      \item \textbf{Canonical Graph:} \textbf{481,123} Agmarknet records (\textbf{217} Tomato days) disambiguated into \textbf{1,054} mandis and \textbf{16,805} Haversine edges; holiday masking (\texttt{IGNORE\_INDEX}) eliminates false zero-price crashes.
+      \item \textbf{10-Model Benchmark (6,233 Targets):} \texttt{ST\_GNN v2} (\texttt{GATv2} + Causal TCN) leads overall Spike AP (\textbf{0.4427}) and Emergent Spikes (\textbf{0.3165} vs.\ \textbf{0.2578} Seasonal Naive), beating no-graph TCN by \textbf{+0.0443} Crash AP and \textbf{+0.0257} Spike AP; ONNX export hits \textbf{0/1,054} mismatches ($7.15\times 10^{-7}$ logit parity, \textbf{41.33\,ms} CPU).
     \end{itemize}
   }
   \vfill
-  \PosterCardBottom{3. Real-World Economic Grounding}{%
+  \PosterCardBottom{3. Economic Grounding \& Diesel Stress}{%
     \begin{itemize}
-      \setlength{\itemsep}{5pt}
-      \item \textbf{Price Decay:} Calibrated to Reserve Bank of India (RBI) TOP studies.
-      \item \textbf{Spoilage:} Based on NABCONS horticultural transit loss ($0.1\%$/hr).
-      \item \textbf{Behavior:} Models Kahneman--Tversky loss aversion ($2.25\times$) and state mandi fees ($1.5\%\text{--}8.5\%$).
+      \setlength{\itemsep}{4pt}
+      \item \textbf{Domain Calibration:} RBI TOP price flexibility ($\gamma = 0.721$), NABCONS transit spoilage ($0.1\%$/hr), Kahneman--Tversky loss aversion ($2.25\times$), and statutory state fees ($1.5\%\text{--}8.5\%$).
+      \item \textbf{Diesel \& Elasticity Sweeps:} Heavy-truck sweeps ($4.0$\,km/L) reveal a sharp tipping point at \textbf{INR 110/L} (surge harvests retain a \textbf{11.6\%--15.8\%} distant safety valve); Wardrop routing beats \texttt{StatusQuo} by \textbf{+73.5\% to +88.4\%} across 36 RBI/NABCONS regimes.
     \end{itemize}
   }
 
@@ -145,31 +145,31 @@
 
   \PosterCard{4. Four-Layer System Architecture}{%
     \begin{center}
-      \ArchStep{Layer 1: Spatio-Temporal AI (\texttt{ST\_GNN v2})}{Reads 14-day local price trends + neighbor market contagion}
-      \par\vspace{4pt}{\fontsize{18}{20}\selectfont\color{NavyDark}$\downarrow$}\par\vspace{4pt}
-      \ArchStep{Layer 2: Calibration, Shock Gate \& XAI}{Fixes overconfidence + overrides priors during floods or strikes}
-      \par\vspace{4pt}{\fontsize{18}{20}\selectfont\color{NavyDark}$\downarrow$}\par\vspace{4pt}
-      \ArchStep{Layer 3: Cartel Filter \& Equilibrium Router}{Blocks fake price pumps; splits dispatch across regional mandis}
-      \par\vspace{4pt}{\fontsize{18}{20}\selectfont\color{NavyDark}$\downarrow$}\par\vspace{4pt}
-      \ArchStep{Layer 4: Behavioral Simulator (\texttt{Mesa})}{Tests 1,000 loss-averse farmers under real-world uncertainty}
+      \ArchStep{Layer 1: Spatio-Temporal AI (\texttt{ST\_GNN v2})}{14-day causal TCN + dynamic \texttt{GATv2} neighbor attention (\textbf{41.33\,ms} CPU; \textbf{0} ONNX errors)}
+      \par\vspace{3pt}{\fontsize{17}{19}\selectfont\color{NavyDark}$\downarrow$}\par\vspace{3pt}
+      \ArchStep{Layer 2: Calibration, Shock Gate \& 3-Tier XAI}{Val-fit Temp+Bias scaling (\textbf{-80.1\%} Crash ECE) + Bayesian flood gate + \texttt{Tavily}/\texttt{Groq} advisory}
+      \par\vspace{3pt}{\fontsize{17}{19}\selectfont\color{NavyDark}$\downarrow$}\par\vspace{3pt}
+      \ArchStep{Layer 3: Cartel Filter \& Multi-Origin Router}{Two-pass spatial median blocks fake bait; Gauss--Seidel Pairwise FW solves single/multi-origin VI}
+      \par\vspace{3pt}{\fontsize{17}{19}\selectfont\color{NavyDark}$\downarrow$}\par\vspace{3pt}
+      \ArchStep{Layer 4: Behavioral Simulator (\texttt{Mesa 3.5})}{Tests 1,000 loss-averse farmers under severe capacity, elasticity \& price uncertainty}
     \end{center}
   }
   \vfill
   \noindent
   \StatBox{+65.4\%}{Profit Gain\\(Severe Noise)}\hfill
-  \StatBox{-80.1\%}{Calibration\\Error Drop}\hfill
+  \StatBox{-80.1\%}{Crash Calibration\\Error Drop}\hfill
   \StatBox{100\%}{Cartel Filter\\($\le 50\%$ Coll.)}\hfill
   \StatBox{< 60 ms}{AI + Routing\\CPU Time}
   \vfill
-  \PosterCardBottom{5. Equilibrium Routing vs.\ Greedy Herding}{%
+  \PosterCardBottom{5. Equilibrium Routing, PoA \& Severe Shocks}{%
     \begin{center}
-      \includegraphics[width=0.90\linewidth]{09_equilibrium_herding_poa.png}
+      \includegraphics[width=0.87\linewidth]{09_equilibrium_herding_poa.png}
     \end{center}
-    \vspace{-2pt}
+    \vspace{-3pt}
     \begin{itemize}
-      \setlength{\itemsep}{5pt}
-      \item \textbf{Real Dispatch (68 Episodes):} Beats greedy herding by \textbf{+INR 14,876/t} and static routing by \textbf{+INR 122/t}.
-      \item \textbf{Robust to Noise:} Under $\pm 25\%$ capacity shocks and noisy prices, Wardrop routing cuts price swings by \textbf{65.4\%} and converges in $10$ steps ($0.72$\,ms).
+      \setlength{\itemsep}{4pt}
+      \item \textbf{Real Dispatch (68 Episodes):} Calibrated \texttt{ST\_GNN v2 + PFW} earns \textbf{+INR 13,823/t}, beating greedy herding by \textbf{+INR 14,876/t} and static PFW by \textbf{+INR 122/t}; converges in \textbf{10 steps (3.71\,ms)} where open-loop FW stalls (120.82\,INR/t), with decentralized \textbf{Price of Anarchy = 1.08--1.32} vs.\ coercive Social Optimum.
+      \item \textbf{Severe Uncertainty (5 Seeds $\times$ 1,000 Farmers):} Under $\pm 25\%$ capacity shocks and noisy prices, Wardrop routing cuts price dispersion by \textbf{65.4\%} and lifts profit \textbf{+65.4\%} (\textbf{INR 31,508} vs.\ 19,046/day).
     \end{itemize}
   }
 
@@ -178,35 +178,35 @@
 % -------------------- COLUMN 3 ----------------------------------------
 \begin{minipage}[t][19.5in][s]{0.315\textwidth}
 
-  \PosterCard{6. Defending Against Price-Pump Cartels}{%
+  \PosterCard{6. Multi-Origin Coordination (Gauss--Seidel VI)}{%
     \begin{center}
-      \includegraphics[width=0.94\linewidth]{05_adversarial_cartel_defense.png}
+      \includegraphics[width=0.73\linewidth]{04_multi_origin_dispatch_equilibrium.png}
     \end{center}
-    \vspace{-2pt}
+    \vspace{-3pt}
     \begin{itemize}
-      \setlength{\itemsep}{5pt}
-      \item \textbf{Attack:} Rogue traders post $+60\%$ fake prices to lure trucks into overloaded traps.
-      \item \textbf{Two-Pass Filter:} Compares quotes to neighbors' weighted median first, then excludes outliers---isolating \textbf{100\%} of cartels ($\le 50\%$ collusion) with \textbf{0\%} false alarms.
+      \setlength{\itemsep}{4pt}
+      \item \textbf{Joint Regional Dispatch (2,700\,t):} Coordinates Nashik (1,200\,t), Sangli (900\,t) \& Satara (600\,t) across 4 hubs in \textbf{8.95\,ms} (21 sweeps), cutting Vashi overload (\textbf{288.2\%} $\to$ \textbf{133.3\%}), lifting Vashi price \textbf{+205.4\%} (\textbf{INR 7,726} $\to$ \textbf{23,591/t}), and slashing regional PDI by \textbf{77.44\%} (\textbf{0.3637} $\to$ \textbf{0.0821}).
     \end{itemize}
   }
   \vfill
-  \PosterCard{7. Explainable AI Builds Farmer Trust}{%
+  \PosterCard{7. Cartel Defense, Flood Gate \& XAI Trust}{%
     \begin{center}
-      \includegraphics[width=0.92\linewidth]{02_compliance_trust_spectrum.png}
+      \includegraphics[height=2.12in]{05_adversarial_cartel_defense.png}\hfill
+      \includegraphics[height=2.12in]{02_compliance_trust_spectrum.png}
     \end{center}
-    \vspace{-2pt}
+    \vspace{-3pt}
     \begin{itemize}
-      \setlength{\itemsep}{5pt}
-      \item \textbf{Trust Matters:} Loss-averse farmers abandon black-box tools when false alarms spike.
-      \item \textbf{85\% Adoption:} Grounded neighbor explanations cut volatility by \textbf{74.6\%} and lift profit to \textbf{INR 17,785/day}.
+      \setlength{\itemsep}{4pt}
+      \item \textbf{Byzantine Cartel Filter:} Two-pass spatial weighted median isolates \textbf{+60\%} fake price pumps (preserving Pune at \textbf{INR 25,000/t} vs.\ -30.3\% crash), achieving \textbf{1.00 TPR / 0.00 FPR} up to \textbf{50\%} collusion ($\alpha_c \le 0.483$).
+      \item \textbf{Flood Gate \& 3-Tier XAI:} Bayesian log-odds gate flips stale 85\% Crash priors to \textbf{95.7\% Spike} during floods/strikes, shielding \textbf{+7.83\%} flood profit; grounded \texttt{GATv2} + \texttt{Tavily}/\texttt{Groq} advisories (\texttt{Fidelity-} = \textbf{0.0459}) lift trust to \textbf{85\%} (\textbf{-74.6\%} PDI, \textbf{INR 17,785/day}) and match our Prospect-Theoretic cutoff ($q \ge 65.3\%$ at $\lambda = 2.25$) on \textbf{38/38} regimes.
     \end{itemize}
   }
   \vfill
-  \PosterCardBottom{8. Key Takeaways \& Tech Stack}{%
+  \PosterCardBottom{8. Interactive Portal, Tech Stack \& Future Scope}{%
     \begin{itemize}
-      \setlength{\itemsep}{5pt}
-      \item \textbf{Core Rule:} Forecasts must feed a congestion-aware router, never raw ``best mandi'' alerts.
-      \item \textbf{Stack:} PyTorch Geometric (\texttt{GATv2}), ONNX Runtime, TimescaleDB + PostGIS, Mesa ABM, React + TypeScript.
+      \setlength{\itemsep}{4pt}
+      \item \textbf{Interactive Research Portal \& Stack:} \texttt{PyTorch Geometric} (\texttt{GATv2}), \texttt{ONNX Runtime}, \texttt{TimescaleDB + PostGIS}, \texttt{Mesa 3.5}, and an archival \textbf{React 19 + TypeScript 6 + KaTeX} Phase 1--6E paper portal (\texttt{Cloudflare}).
+      \item \textbf{Next Steps \& IPR:} Evaluate \texttt{agmarknet} (PyPI) for unbroken 14-day feeds, expand to Onion/Potato/Chilli, and deploy a \textbf{FastAPI + WhatsApp/SMS FPO pilot} (unique \textbf{6/6} integrated white-space across 5 prior patents).
     \end{itemize}
   }
 

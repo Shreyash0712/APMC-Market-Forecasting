@@ -1,0 +1,129 @@
+% File: docs/research_practicals/sections/practical_03.tex
+% Role: Practical 3 — Research Proposal to Technical Research Paper (Simple)
+% Description: Presents the mini research proposal (Part A) followed by a clear,
+% readable summary of the full implemented research paper (Part B), results,
+% live verification script, and observations.
+% Dependencies: practical_template.sty, references.bib, ../visuals/09_*.png,
+% code/practical_03_closed_loop_verify.py.
+
+\PracticalHeader{3}{Research Proposal to Technical Research Paper}
+
+\section{Aim}
+To turn the gaps found in Practical 1 into a focused research proposal, and then build and test the complete working system documented as a research paper.
+
+\section{Theory}
+
+\subsection{Part A: Mini Research Proposal}
+\emph{Working Title:} Smart Market Forecasting and Crowd-Balanced Routing to Prevent Price Crashes in Indian Farm Markets.
+
+\emph{Goal:} Instead of telling all farmers to rush to the single highest-paying mandi, build an advisory tool that predicts 7-day price swings, checks live flood/strike news, blocks fake price quotes, and splits truck dispatches smoothly across nearby markets in under $0.1$ seconds.
+
+\emph{Four Questions We Set Out to Answer:}
+\begin{enumerate}
+    \item Does looking at neighboring mandis improve 7-day price spike/crash forecasts, and does tuning confidence scores make alerts reliable?
+    \item Does balanced route-splitting beat ``chase the highest price'' in real market episodes and noisy village simulations?
+    \item Can a neighborhood check spot fake cartel quotes, and can live news alerts override stale price trends during floods?
+    \item When will loss-averse farmers keep trusting the app, and can everything run fast enough for real-time use?
+\end{enumerate}
+
+\emph{Six-Step Build Plan:} (1) Clean $481{,}123$ Agmarknet records into a $1{,}054$-market map and train our network forecaster; (2) build the balanced truck-routing solver using RBI and NABCONS costs; (3) build a $1{,}000$-farmer virtual village simulator; (4) add explainable reasons and flood news overrides; (5) add fake-price defense and multi-town routing; (6) stress-test everything under surprise shocks.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.35cm and 0.28cm]
+    \node[pbox, minimum width=2.1cm] (p1) {1. Clean Data\\1,054 Mandis};
+    \node[pbox, minimum width=2.1cm, right=of p1] (p2) {2. Network AI\\7-Day Outlook};
+    \node[pbox, minimum width=2.1cm, right=of p2] (p3) {3. News \& Tuning\\Floods / Strikes};
+    \node[pbox, minimum width=2.1cm, right=of p3] (p4) {4. Sanity Check\\Block Fake Quotes};
+    \node[pbox, minimum width=2.2cm, right=of p4] (p5) {5. Route Splitter\\Balanced Dispatch};
+    \draw[parrow] (p1) -- (p2);
+    \draw[parrow] (p2) -- (p3);
+    \draw[parrow] (p3) -- (p4);
+    \draw[parrow] (p4) -- (p5);
+\end{tikzpicture}%
+}
+\caption{Five-stage flow from raw mandi data to balanced, tamper-resistant truck routing.}
+\label{fig:p3_flow}
+\end{figure}
+
+\subsection{Part B: Technical Research Paper --- System Design}
+\emph{Summary:} Passive price apps trigger a rush-hour trap: when everyone hears that one mandi pays best, trucks flood that market and crash the price. Our implemented system closes this loop across four connected layers:
+\begin{itemize}
+    \item \emph{Clean Spatial Forecasting (\texttt{ST\_GNN v2}):} We mapped $1{,}054$ unique Indian mandis from $217$ days of tomato data ($119{,}983$ quotes), ignored blank market holidays instead of faking zeros, and used a graph model (\texttt{GATv2} + time convolutions) to spot emerging price spikes ($0.4427$ Average Precision, beating non-graph models).
+    \item \emph{Honest Confidence \& Flood Override:} Adjusting raw AI scores on a separate validation slice cut crash-alert calibration error by $80.1\%$ ($0.2448 \to 0.0487$). A Bayesian news gate then blends live flood or transport-strike signals, flipping outdated ``Crash'' forecasts ($85.0\%$) to ``Spike'' ($95.7\%$) when highways flood.
+    \item \emph{Fake-Quote Shield \& Crowd-Balanced Routing:} Before routing, a two-pass neighborhood median check flags and clamps suspicious price spikes, blocking $100\%$ of fake cartel quotes as long as honest neighbors outnumber colluders ($\le 50\%$ collusion). A Pairwise Frank--Wolfe splitter then balances trucks across nearby markets so everyone earns the same fair net return after diesel, spoilage, and mandi fees.
+    \item \emph{Realistic Virtual Village Testing (\texttt{Mesa 3.5}):} We tested all policies on $1{,}000$ simulated farmers over $30$ days using Prospect Theory ($\lambda = 2.25$, where losses hurt more than gains) and added random real-world surprises ($\pm 25\%$ capacity swings and noisy prices).
+\end{itemize}
+
+\subsection{Key Results From Our Experiments}
+Table~\ref{tab:p3_res} and Figure~\ref{fig:p3_fig09} summarize what happened when we tested the complete system:
+\begin{enumerate}
+    \item \emph{Stopping the Price Crash:} In $68$ real tomato test episodes, our tuned forecaster + route splitter earned $\text{INR }13{,}822.53$/tonne, beating ``chase the best price'' ($-\text{INR }1{,}053.24$/tonne) by $+\text{INR }14{,}875.77$/tonne.
+    \item \emph{Surviving Real-World Surprises:} Even when daily mandi capacity and prices bounced unpredictably by $\pm 25\%$, greedy chasing lost money compared to staying local ($\text{INR }14{,}242$ vs.\ $19{,}046$/day), while balanced routing earned $\text{INR }31{,}508$/day ($+65.4\%$) and cut price swings by $65.4\%$.
+    \item \emph{Trust \& Speed:} Simulations matched our mathematical trust rule on $38/38$ test settings (showing farmers stay loyal once forecast accuracy passes $\sim 65\text{--}72\%$). Forecasting runs in $38.06$\,ms and multi-town routing in $20.99$\,ms---well under a $150$\,ms interactive budget.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Virtual Village Results (1,000 Farmers $\times$ 30 Days) Under Quiet vs.\ Stormy Conditions.}
+\label{tab:p3_res}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Ycccc@{}}
+\toprule
+Routing Strategy & Quiet Price Swing & Quiet Profit (INR/d) & Stormy Price Swing & Stormy Profit (INR/d) \\
+\midrule
+Stay at Local Mandi & $0.7142$ & $19{,}510$ & $0.7377$ & $19{,}046$ \\
+Chase Highest Price (Herding) & $0.3556$ & $14{,}846$ & $0.4078$ & $14{,}242$ \\
+Our Balanced Router & $0.1066$ & $32{,}624$ & $0.2551$ & $31{,}508$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{09_equilibrium_herding_poa.png}
+\caption{Measured gains across real tomato episodes, fast route-splitter convergence, and 1,000-farmer tests.}
+\label{fig:p3_fig09}
+\end{figure}
+
+\subsection{Limitations and Fairness}
+Our real-data tests focus on one $217$-day tomato season, and public mandi feeds can lag by 1--3 days. To stay fair to small farmers without smartphones, balanced recommendations should be shared through Farmer Producer Organizations (FPOs) and simple voice/SMS channels rather than only web apps.
+
+\clearpage
+\section{Code}
+This script runs our flood override, fake-quote filter, and balanced truck router from \texttt{src/}.
+\lstinputlisting[style=codestyle]{code/practical_03_closed_loop_verify.py}
+
+\section{Output}
+\begin{lstlisting}[style=outputstyle]
+Flood check : Crash -> Spike
+Fake quotes : [False, False, False, True]
+Truck split : [34.6, 30.3, 17.5, 17.7]% in 4.78 ms
+Result: Live end-to-end checks PASSED.
+\end{lstlisting}
+
+\section{Observation}
+\begin{enumerate}
+    \item \emph{Flood Protection:} Flood news ($S=0.85, R=0.30$) flips ``Crash'' to ``Spike'' so trucks avoid traps.
+    \item \emph{Cartel \& Speed:} The fake $\text{INR }32{,}000$/t quote is flagged cleanly and trucks split in $4.78$\,ms.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Quick Verification Checks for Practical 3.}
+\label{tab:p3_ver}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+Check & What Was Verified & Status \\
+\midrule
+Flood Override & Live news gate flipped Crash alert to Spike & Passed \\
+Fake-Quote Catch & Only the inflated 4th market was flagged & Passed \\
+Fast Balanced Split & All $100\%$ of trucks assigned in $4.78$\,ms ($< 50$\,ms) & Passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Connecting clean market forecasting, flood overrides, fake-quote checks, and balanced route splitting solves the rush-hour price crash problem while running fast enough for everyday advisory use.

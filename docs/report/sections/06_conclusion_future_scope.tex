@@ -1,0 +1,33 @@
+% File: docs/report/sections/06_conclusion_future_scope.tex
+% Role: Chapter 6 (Conclusion and Future Scope) of the College Project Report
+% Description: Summarizes overall achievements, notes honest current limitations, and
+% outlines practical engineering milestones including live govt scraping, the PyPI
+% agmarknet SDK, continuous daily retraining, and FPO WhatsApp/SMS pilots.
+% Dependencies: Included by docs/report/project_report.tex
+
+\section{Conclusion and Future Scope}
+
+\subsection{Conclusion}
+
+This project demonstrates that solving agricultural price crashes in India requires moving beyond passive price forecasting toward coordinated, congestion-aware decision routing. Simply telling farmers which APMC market offers the highest price triggers the Herding Dilemma—causing thousands of trucks to flood a single terminal, collapsing local clearing prices, and leaving growers up to 23.9 percent worse off than taking no advice at all.
+
+By integrating a TimescaleDB and PostGIS storage layer, a canonically disambiguated 1,054-node spatial market graph, a leak-free and calibrated Spatio-Temporal Graph Neural Network (ST-GNN v2), a Pairwise Frank-Wolfe Wardrop Equilibrium router, a three-tier Neuro-Symbolic Explainability and Bayesian disaster-override pipeline, and Two-Pass Spatial Cartel Defense, the system resolves both sides of the problem. Across real held-out Tomato dispatch episodes, closed-loop calibrated routing raises realized profit above static routing and greedy herding. Across 1,000-farmer Mesa simulations incorporating human Prospect Theory loss aversion and severe real-world capacity and price uncertainty, Wardrop routing collapses regional price dispersion by 65.42 to 79.50 percent and lifts daily farmer profits substantially—while protecting harvests during monsoon highway floods, multi-region gluts, and predatory cartel baiting, all within real-time sub-100 millisecond inference and routing speeds.
+
+\subsection{Current Limitations}
+
+While the end-to-end algorithms, theoretical proofs, interactive web simulator (verified with Oxlint at 0 errors and Vite 8 production build), and patent white-space audit (confirming 6 of 6 integrated capabilities across five prior patents) are complete and thoroughly verified, three practical gaps remain between this research prototype and live commercial field deployment:
+\begin{itemize}
+    \item \textbf{Offline Static Dataset Dependency:} All neural inference and closed-loop tests currently read from a historical CSV snapshot rather than a live streaming database feed.
+    \item \textbf{Single-Commodity Deep Validation:} Although 481,123 records across four perishable crops were filtered and ingested, full ST-GNN training, calibration, and dispatch benchmarking focused deeply on Tomato; Onion, Potato, and Green Chilli require dedicated multi-commodity checkpoints.
+    \item \textbf{Unconnected Backend API Server:} Individual Python engines and the React simulation frontend currently operate separately rather than communicating over a hosted REST or microservice API.
+\end{itemize}
+
+\subsection{Future Scope}
+
+To turn this platform into an operational decision tool usable every morning by Indian farmers and Farmer Producer Organizations (FPOs), future work will focus on four concrete engineering milestones:
+\begin{enumerate}
+    \item \textbf{Automated Government Portal Ingestion and Sanitization:} Because the ST-GNN requires an unbroken trailing 14-day window of arrivals and prices across active markets, and official government portals publish daily figures without a clean standardized public API or uniform formatting like the India Data Portal export, an automated daily scraping, schema-normalization, and anomaly-sanitization pipeline must be built to feed TimescaleDB continuously.
+    \item \textbf{Integrating the agmarknet Python SDK:} Recent community open-source tooling such as the \texttt{agmarknet} Python package (available on PyPI as an unofficial pandas wrapper around AGMARKNET backend endpoints with built-in fuzzy market-name resolution) offers a promising alternative to brittle HTML scraping. Future pipeline integration will evaluate \texttt{agmarknet} alongside strict data-quality validation checks and missing-quote fallbacks before writing daily batches to PostgreSQL.
+    \item \textbf{Continuous Rolling Retraining and Multi-Crop Expansion:} Implement automated weekly model retraining and re-calibration jobs across Tomato, Onion, Potato, and Green Chilli so the ST-GNN adapts smoothly to seasonal monsoon and harvest shifts.
+    \item \textbf{Production API and WhatsApp/SMS FPO Pilot:} Wrap the calibrated ONNX inference engine, Bayesian gate, cartel filter, and multi-origin router behind a lightweight FastAPI service connected to WhatsApp Business and SMS gateways, enabling real-world field trials with cooperative farmer groups in Maharashtra.
+\end{enumerate}

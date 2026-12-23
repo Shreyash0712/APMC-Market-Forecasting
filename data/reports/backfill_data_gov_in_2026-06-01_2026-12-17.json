@@ -1,0 +1,10 @@
+{
+  "from_date": "2026-06-01",
+  "to_date": "2026-12-17",
+  "days_processed": 199,
+  "days_skipped_existing": 1,
+  "total_clean_prices": 526214,
+  "total_quarantined": 776,
+  "failures": [],
+  "elapsed_sec": 1239.4
+}

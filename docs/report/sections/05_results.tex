@@ -1,0 +1,149 @@
+% File: docs/report/sections/05_results.tex
+% Role: Chapter 5 (Results and Discussion) of the College Project Report
+% Description: Presents all verified quantitative results across forecasting baselines,
+% calibration, closed-loop routing, Mesa simulation and severe misspecification,
+% XAI fidelity, trust spectrum, flood protection, multi-origin coordination, cartel defense,
+% ONNX verification, and latency benchmarks without equations or italics.
+% Dependencies: Included by docs/report/project_report.tex
+
+\section{Results and Discussion}
+
+\subsection{Forecasting Baselines, Spatial Ablations, and Calibration Gains}
+
+On the held-out embargoed Tomato test set (6,233 valid observed market-days across 17 test windows), fixing missing-data zero artifacts and canonical node collisions immediately doubled real-market Crash precision-recall performance over the initial prototype (Crash PR-AUC rising from 0.1308 to 0.2663, and Spike PR-AUC reaching 0.4422).
+
+To evaluate the model honestly, Table~\ref{tab:forecasting_summary} compares ST-GNN v2 against controlled spatial ablations and classical rules of thumb using tie-safe Average Precision (AP) and Expected Calibration Error (ECE).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{Held-Out Embargoed Tomato Forecasting Comparison (6,233 Valid Targets)}}
+\label{tab:forecasting_summary}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X ccccc}
+\toprule
+\textbf{Model} & \textbf{Crash AP} & \textbf{Spike AP} & \textbf{Macro-F1} & \textbf{ECE} & \textbf{Crash ECE} \\
+\midrule
+Prior (Train Frequency) & 0.1064 & 0.2291 & 0.2662 & 0.1110 & 0.1552 \\
+7-Day Seasonal Naive & 0.3863 & 0.4221 & 0.5380 & 0.0301 & 0.0683 \\
+GBDT (Local + Spatial, 104f) & 0.1792 & 0.3522 & 0.4356 & 0.0915 & 0.0963 \\
+Causal TCN (No Graph) & 0.2229 & 0.4170 & 0.4670 & 0.0970 & 0.1818 \\
+GraphSAGE + Causal TCN & 0.2433 & 0.4114 & 0.4794 & 0.1278 & 0.1901 \\
+GCN + Causal TCN & 0.2444 & 0.4343 & 0.4821 & 0.1555 & 0.1984 \\
+ST-GNN v2 (Raw Uncalibrated) & 0.2672 & 0.4427 & 0.4749 & 0.1396 & 0.2448 \\
+ST-GNN v2 (Temp + Bias Calibrated) & 0.2686 & 0.4391 & -- & 0.0466 & 0.0487 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two important scientific findings emerge from this benchmark:
+\begin{itemize}
+    \item \textbf{Spatial Attention Matters:} Relative to the identical Causal TCN backbone with graph edges removed, adding GATv2 dynamic neighbor attention lifts held-out Crash AP by +0.0443 and Spike AP by +0.0257, outperforming both GCN (+0.2444 / 0.4343) and GraphSAGE (+0.2433 / 0.4114) as well as spatial GBDT.
+    \item \textbf{Spike Leadership vs. Ongoing Crash Heuristic:} ST-GNN v2 achieves the highest Spike AP overall (0.4427) and excels on emergent spikes when a market currently looks stable (0.3165 vs. 0.2578 for Seasonal Naive). However, 7-Day Seasonal Naive achieves higher Crash AP (0.3863) because markets already trading 20 percent below their 14-day average often remain depressed a week later, a direct local ratio that globally standardized log-price inputs do not expose explicitly.
+    \item \textbf{Calibration Impact:} Fitting validation Temperature (2.060) and Class-Bias shifts cuts Crash ECE by 80.1 percent (from 0.2448 down to 0.0487) and Brier score by 19.6 percent. Under moderate supply disruptions, this calibration raises Bayesian Exogenous Gate override sensitivity from 0.8086 to 0.9997.
+\end{itemize}
+
+\subsection{Closed-Loop Routing vs. Static Routing and Greedy Herding}
+
+In the baseline 3-mandi verification test (500 tonnes across Market A at INR 25,000/t, Market B at INR 15,000/t, and Market C at INR 10,000/t under Maharashtra's 2.0 percent fee), Pairwise Frank-Wolfe converges in 15.84 ms to a split of 68.45 percent to Market A and 31.55 percent to Market B. Both active markets equalize net realized payoffs at INR 13,406.83/t and INR 13,408.31/t—a spread of just INR 1.48/t. In contrast, on congested 1,200 t dispatch against 1,000 t capacity, open-loop Standard Frank-Wolfe oscillates along capacity thresholds, still carrying a duality gap of 120.82 INR/t after 200 iterations where Pairwise Frank-Wolfe finishes in 10 iterations (3.71 ms, duality gap 0.0011 INR/t).
+
+When the full pipeline closes the loop across 68 real held-out Tomato dispatch episodes spanning Maharashtra, Karnataka, Gujarat, and Uttar Pradesh:
+\begin{itemize}
+    \item \textbf{Greedy Herding (Max SMA):} Realizes an average loss of -INR 1,053.24/t with severe volatility (PDI 0.4299).
+    \item \textbf{Static Pairwise Frank-Wolfe:} Realizes +INR 13,700.13/t (PDI 0.1718).
+    \item \textbf{Uncalibrated ST-GNN + PFW:} Realizes +INR 13,785.23/t, but induces higher price dispersion (PDI 0.2015) due to uncalibrated crash overreactions.
+    \item \textbf{Calibrated ST-GNN + PFW:} Delivers the highest net profit at +INR 13,822.53/t (+INR 122.40/t over static routing and +INR 14,875.77/t over greedy herding) while preserving calm spatial dispersion (PDI 0.1781).
+\end{itemize}
+
+\subsection{Agent-Based Simulation and Non-Circular Uncertainty Robustness}
+
+In the 30-day Mesa simulation of 1,000 autonomous farmers operating under regional oversupply (approximately 3,000 tonnes daily supply vs. 1,000 tonnes combined capacity), uncoordinated herding triggers violent two-day cobweb crashes oscillating between Market A and Market B while leaving Market C starved at zero arrivals. Introducing Wardrop Equilibrium routing modulated by Prospect Theory collapses the Price Dispersion Index by 79.50 percent (from 0.7858 down to 0.1611) and transforms mean daily farmer profit from a severe loss of -INR 891.63 to a strong profit of +INR 10,834.55 (Figure~\ref{fig:herding_vs_wardrop}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{01_simulation_herding_vs_wardrop.png}
+    \caption{\textbf{30-Day Mesa Simulation Comparison:} Uncoordinated cobweb herding oscillations versus stabilized Wardrop Equilibrium market prices, arrival volumes, PDI collapse, and net farmer income.}
+    \label{fig:herding_vs_wardrop}
+\end{figure}
+
+To eliminate circular validation bias, Table~\ref{tab:mesa_misspec} reports 5-seed averages across 30 days under both exact Oracle knowledge and Severe Misspecification (plus/minus 25 percent daily capacity shocks, noisy elasticities, plus/minus 15 percent price shocks, and plus/minus 12 percent price observation noise).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{Mesa Policy Baselines Under Oracle and Severe Misspecification (5 Seeds x 30 Days x 1,000 Farmers)}}
+\label{tab:mesa_misspec}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X cccc}
+\toprule
+\textbf{Policy Scenario} & \textbf{Oracle PDI} & \begin{tabular}[c]{@{}c@{}}\textbf{Oracle Profit}\\\textbf{(INR/day)}\end{tabular} & \textbf{Severe PDI} & \begin{tabular}[c]{@{}c@{}}\textbf{Severe Profit}\\\textbf{(INR/day)}\end{tabular} \\
+\midrule
+StatusQuo (100\% Local) & 0.7142 & 19,509.84 & 0.7377 & 19,046.36 \\
+HerdingApp (Greedy Chaser) & 0.3556 & 14,845.62 & 0.4078 & 14,242.15 \\
+Baseline (Cobweb Herding) & 0.5786 & 8,911.80 & -- & -- \\
+Intervention (Wardrop UE) & 0.1066 & 32,624.19 & 0.2551 & 31,508.01 \\
+SocialOptimum (Centralized) & 0.3858 & 39,759.14 & 0.4186 & 37,614.70 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Crucially, these runs empirically confirm the Performative Prediction paradox: broadcasting prices via HerdingApp destroys 23.9 percent of farmer profit relative to doing nothing (StatusQuo). Meanwhile, even under Severe Misspecification, Wardrop Equilibrium raises farmer profit by +65.43 percent and reduces price dispersion by 65.42 percent relative to StatusQuo (Figure~\ref{fig:misspec_mesa}). While SocialOptimum achieves 8 to 25 percent higher aggregate welfare (Price of Anarchy between 1.08 and 1.32), it requires centralized coercion and leaves wider price gaps across mandis (PDI 0.35 to 0.57).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{10_misspecification_mesa_trajectories.png}
+    \caption{\textbf{Non-Circular Validation Across Misspecification Regimes:} Daily PDI and farmer profit trajectories across 5 seeds showing Wardrop UE retaining +65.4 percent profit advantage under severe capacity and price shocks.}
+    \label{fig:misspec_mesa}
+\end{figure}
+
+\subsection{Explainability Faithfulness, Farmer Trust, and Flood Protection}
+
+Evaluating mathematical faithfulness across 10 active observed APMC nodes using neutral 14-day mean masking yields Fidelity- (Sufficiency) of 0.0459 (passing the under-0.30 threshold) and Fidelity+ (Comprehensiveness) of +0.1566 (moderate attribution, reflecting the skip connection from local temporal embeddings and explicit self-loops).
+
+In 25-day Mesa compliance simulations across 800 farmers:
+\begin{itemize}
+    \item \textbf{Compliance Trust Spectrum:} At 0 percent compliance (pure herding), PDI sits at 0.7420 with mean profit of just +INR 689.56/day. Low-trust Black-Box compliance (35 percent) lifts profit to +INR 9,588.33/day (PDI 0.5789). High-trust Explainable AI compliance (85 percent) achieves peak farmer profit at +INR 17,785.28/day while dropping PDI by 74.6 percent (to 0.1883), and 100 percent equilibrium collapses PDI by 80.24 percent (to 0.1466).
+    \item \textbf{Dynamic Trust Phase Boundary:} Sweeping Prospect Theory loss aversion (1.0 to 3.0) against AI precision (0.25 to 0.80) across 38 non-boundary grid points shows 100 percent agreement (38 of 38) with the analytical abandonment boundary (requiring at least 65.3 percent precision at canonical loss aversion 2.25 to prevent farmer abandonment).
+    \item \textbf{Bayesian Gate and Flood Shield:} Under the July 2023 Nashik monsoon flood fixture (supply disruption +0.85, road accessibility 0.30) and statewide transporter strike fixture (+0.65, road 0.15), the Bayesian Gate cleanly overrules a false 85.0 percent Crash prior to Spike at 95.7 percent and 95.5 percent respectively. Inside Mesa's severe flood stress test (Figure~\ref{fig:flood_shield}), scaling flooded highway distances protects mean daily farmer profit by +7.83 percent (INR 15,234.86 vs. INR 14,128.50). On a live end-to-end Pune APMC window (\path{scripts/test_explainability.py}), the explainer attributes the 44.2 percent Stable forecast primarily to Pune(Khadiki), Pune(Pimpri), and Khed(Chakan) neighbors alongside day-1 lag saliency (37.01 percent), retrieves 3 live Tavily sources, and synthesizes a grounded advisory via Groq.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{03_flood_disruption_rerouting.png}
+    \caption{\textbf{Severe Monsoon Flood Stress Test:} Disruption-aware highway impedance rerouting protects +7.83 percent of daily farmer profit compared to a naive unadapted router.}
+    \label{fig:flood_shield}
+\end{figure}
+
+\subsection{Multi-Origin Coordination, Cartel Defense, and Diesel Stress Analysis}
+
+Coordinating 2,700 tonnes dispatched simultaneously from Nashik (1,200 t), Sangli (900 t), and Satara (600 t) across Pune, Vashi, Kolhapur, and Solapur eliminates severe cross-regional pileups (Figure~\ref{fig:multi_origin}):
+\begin{itemize}
+    \item Under independent single-origin routing, Vashi receives 2,593.4 tonnes (288.2 percent of its 900 t capacity), crashing its clearing price to INR 7,725.79/t.
+    \item Under Joint Multi-Origin Equilibrium, Vashi influx drops to 1,200.0 tonnes (133.3 percent), recovering its price by +205.4 percent to INR 23,590.97/t, activating Pune (1,273.3 tonnes at INR 23,207.99/t) and Kolhapur (226.7 tonnes at INR 22,000.00/t) absorption, and cutting regional PDI by 77.44 percent (from 0.3637 to 0.0821).
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{04_multi_origin_dispatch_equilibrium.png}
+    \caption{\textbf{Multi-Origin Distributed Game Theory:} Resolving cross-village Vashi overloads and collapsing regional price dispersion by 77.44 percent across Nashik, Sangli, and Satara.}
+    \label{fig:multi_origin}
+\end{figure}
+
+In adversarial security testing, when Pune APMC reports a spoofed +60 percent price spike (INR 40,000 vs. authentic INR 25,000/t), a naive router sends 100 percent of 900 tonnes into Pune, crashing the authentic price by 30.3 percent to INR 17,433.19/t. The Two-Pass Cartel Defense flags Pune at +70.2 percent above clean neighbor consensus, clamps the bait quote to INR 24,742/t, and splits 40.9 percent to Pune (preserving INR 25,000.00/t) and 59.1 percent to Vashi (Figure~\ref{fig:cartel_defense}). Across systematic 10 to 60 percent collusion sweeps on both controlled 20-mandi grids and a real 20-mandi Maharashtra subgraph, detection achieves 1.00 True Positive Rate and 0.00 False Positive Rate with zero consensus corruption up to 50 percent corrupted neighbor weight, breaking down sharply only above the exact 50 percent theoretical threshold (at 55 percent collusion).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{05_adversarial_cartel_defense.png}
+    \caption{\textbf{Two-Pass Spatial Consensus Defense:} Isolating a +60 percent spoofed Pune price trap to prevent a 30.3 percent realized price crash.}
+    \label{fig:cartel_defense}
+\end{figure}
+
+Finally, sweeping commercial diesel prices from INR 70/L to INR 150/L (at 4.0 km/L) identifies a crisp bifurcation tipping point at INR 110/L for standard harvests (shifting completely to local Pune lock-in once fuel erases distant margins), while under surge harvests (600 t vs. 500 t local capacity), the optimizer retains an 11.6 to 15.8 percent distant safety valve at baseline elasticity 0.721 (7.5 to 16.2 percent across all tested elasticities 0.40 to 1.20) to prevent local collapse. Across 36 combined RBI elasticity and NABCONS spoilage regimes, Wardrop Equilibrium consistently outperforms StatusQuo by +73.5 to +88.4 percent daily profit.
+
+\subsection{End-to-End Latency and Real-Time Feasibility}
+
+All core runtime modules comfortably meet interactive decision budgets on CPU:
+\begin{itemize}
+    \item \textbf{ST-GNN v2 Inference:} Executes a full 1,054-node forward pass in 41.33 ms on PyTorch CPU (38.06 to 46.55 ms range; batch-2 equivariance max difference 5.22e-8). ONNX Runtime verification confirms zero prediction mismatches (0 of 1,054 nodes), maximum logit difference of 7.15e-7, and batch-2 equivariance of 5.96e-8 (executing in 125.77 ms on idle tuned CPU threads, 10.3 times faster than untuned v1) for cross-platform deployment.
+    \item \textbf{Single-Origin Pairwise Frank-Wolfe:} Converges in 0.94 to 15.84 ms across standard and congested scenarios (3.71 ms in 10 iterations on the congested 1,200 t benchmark; 15.84 ms on the 3-mandi verification test).
+    \item \textbf{Multi-Origin Gauss-Seidel Solver:} Solves the 3-origin, 4-mandi coordination problem in 8.95 ms (21 iterations) after eliminating early simultaneous-update oscillations, and averages 31.59 to 49.79 ms across 30 randomized multi-origin instances up to 8 origins and 10 mandis.
+\end{itemize}
+Together, full forecast-to-routing execution fits well within a 150 to 200 millisecond real-time budget.

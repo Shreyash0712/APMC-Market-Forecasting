@@ -1,0 +1,164 @@
+% File: docs/report/project_report.tex
+% Role: Master LaTeX College Project Report Entry Point
+% Description: Compiles a college-format project report in Times New Roman (XeLaTeX)
+% matching the user's cover-page template, with Abstract, indented Table of Contents
+% (Index), Chapters 1-6, and References. Uses ONLY bold headings and normal upright
+% body text—zero italics and zero mathematical equations.
+% Dependencies: xelatex, fontspec, geometry, booktabs, graphicx, tocloft, titlesec, hyperref
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{graphicx}
+\graphicspath{{../visuals/}{visuals/}}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tocloft}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue!60!black,
+    citecolor=black
+}
+\urlstyle{same}
+\emergencystretch=3em
+
+% Ensure zero italics in headings, captions, TOC, and body
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.6em}{}
+
+\usepackage[font={normalfont,small},labelfont=bf]{caption}
+
+% Style Table of Contents, List of Figures, and List of Tables (NO italics)
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+\renewcommand{\cfttoctitlefont}{\normalfont\Large\bfseries}
+\renewcommand{\cftloftitlefont}{\normalfont\Large\bfseries}
+\renewcommand{\cftlottitlefont}{\normalfont\Large\bfseries}
+\renewcommand{\cftsecfont}{\normalfont\bfseries}
+\renewcommand{\cftsecpagefont}{\normalfont\bfseries}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\normalfont}
+\renewcommand{\cftfigfont}{\normalfont}
+\renewcommand{\cftfigpagefont}{\normalfont}
+\renewcommand{\cfttabfont}{\normalfont}
+\renewcommand{\cfttabpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cfttableader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftsubsecindent}{2.2em}
+\setlength{\cftbeforesecskip}{6pt}
+\setlength{\cftbeforesubsecskip}{3pt}
+
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==================== COVER PAGE ====================
+\begin{titlepage}
+    \centering
+    \vspace*{0.2cm}
+
+    {\LARGE\bfseries ``APMC Market Price Volatility Forecasting and\\[0.25em]
+    Congestion-Aware Farmer Routing'' \par}
+
+    \vspace{0.9cm}
+    {\Large\bfseries Comprehensive Project Report \par}
+
+    \vspace{0.6cm}
+    {\large Submitted in Partial Fulfillment of the Requirements for the Course of \par}
+    \vspace{0.3cm}
+    {\Large\bfseries MACHINE LEARNING (ME01000631) \par}
+    \vspace{0.15cm}
+    {\large\bfseries IN \par}
+    \vspace{0.15cm}
+    {\Large\bfseries COMPUTER ENGINEERING \par}
+
+    \vspace{0.9cm}
+    {\large\bfseries By \par}
+    \vspace{0.15cm}
+    {\Large\bfseries Shreyash Arvindbhai Swami \par}
+    \vspace{0.1cm}
+    {\normalsize (260280773021) \par}
+
+    \vspace{0.9cm}
+    {\large\bfseries Under the Guidance of \par}
+    \vspace{0.15cm}
+    {\Large\bfseries Professor Tushar Champaneria \par}
+    \vspace{0.1cm}
+    {\normalsize Professor, Department of Computer Engineering \par}
+
+    \vspace{1.1cm}
+    \rule{0.72\textwidth}{0.6pt}
+    \vspace{0.4cm}
+
+    {\normalsize\bfseries
+    Department of Computer Engineering,\\[0.15em]
+    L. D. College of Engineering,\\[0.15em]
+    \normalfont Ahmedabad, Gujarat -- 380015\\[0.3em]
+    \bfseries December 2026 \par}
+\end{titlepage}
+
+% ==================== ABSTRACT ====================
+\pagenumbering{roman}
+\clearpage
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Indian wholesale agricultural markets (APMC mandis) suffer from extreme price swings for perishable crops such as Tomato, Onion, Green Chilli, and Potato. When regional harvests peak simultaneously, localized oversupply collapses clearing prices below transport costs, leaving farmers with heavy losses while neighboring districts face shortages. Standard artificial intelligence tools attempt to solve this by forecasting prices and recommending a single highest-paying market. However, because markets are reflexive systems, broadcasting one best destination triggers the Herding Dilemma: thousands of farmers divert trucks to the same mandi together, guaranteeing an immediate price crash.
+
+This project presents an end-to-end forecasting and congestion-aware routing platform that resolves the Herding Dilemma while remaining resilient to real-world shocks and data manipulation. First, 481,123 perishable mandi records sourced from the India Data Portal are sanitized, canonically disambiguated, and ingested into a PostgreSQL database powered by TimescaleDB hypertables and PostGIS spatial indexing. Second, a leak-free Spatio-Temporal Graph Neural Network (ST-GNN v2) combining Causal Dilated Temporal Convolutions and dynamic Graph Attention (GATv2) is trained across 1,054 canonical APMC mandis and 16,805 spatial links, followed by validation-fit Temperature and Class-Bias probability calibration that cuts Crash calibration error by 80.1 percent. Third, calibrated forecasts feed into a Pairwise Frank-Wolfe optimization engine that computes a Wardrop User Equilibrium dispatch split in milliseconds, accounting for diesel haulage, perishability spoilage, statutory state taxes, and arrival congestion.
+
+Evaluated across 68 held-out real Tomato episodes, closed-loop calibrated routing outperforms static routing and greedy herding. In 1,000-farmer Mesa agent-based simulations incorporating Kahneman-Tversky Prospect Theory loss aversion and severe real-world capacity and price shocks, Wardrop routing collapses regional price dispersion by 65.42 to 79.50 percent and lifts daily farmer profits substantially—while a three-tier Neuro-Symbolic Explainer, a Bayesian Log-Odds flood/strike gate, Multi-Origin coordination, and Two-Pass Spatial Cartel Defense protect farmers against disasters and fraudulent price bait.
+
+% ==================== TABLE OF CONTENTS (INDEX) ====================
+\clearpage
+\tableofcontents
+
+% ==================== LIST OF FIGURES ====================
+\clearpage
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+
+% ==================== LIST OF TABLES ====================
+\clearpage
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+
+% ==================== LIST OF ABBREVIATIONS ====================
+\input{sections/00_abbreviations}
+
+% ==================== MAIN CHAPTERS ====================
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/01_introduction}
+\clearpage
+\input{sections/02_literature_review}
+\clearpage
+\input{sections/03_system_architecture}
+\clearpage
+\input{sections/04_implementation}
+\clearpage
+\input{sections/05_results}
+\clearpage
+\input{sections/06_conclusion_future_scope}
+\input{sections/07_references}
+
+\end{document}

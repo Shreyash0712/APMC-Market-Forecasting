@@ -1,0 +1,17 @@
+{
+  "elapsed_sec": 959.7,
+  "loaded_prices_rows": 4108210,
+  "loaded_arrivals_rows": 4095616,
+  "loaded_quarantine_rows": 0,
+  "auto_registered_live_markets": 930,
+  "canonical_markets_total": 2396,
+  "canonical_markets_geocoded": 1385,
+  "gold_view": {
+    "total_rows": 4095616,
+    "min_date": "2021-01-01",
+    "max_date": "2026-05-31",
+    "price_observed": 4095326,
+    "volume_observed": 4095616,
+    "both_observed": 4095326
+  }
+}

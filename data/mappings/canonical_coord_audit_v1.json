@@ -1,0 +1,284 @@
+{
+  "total_canonical_markets": 1466,
+  "by_coord_precision": {
+    "yard": 1063,
+    "town": 284,
+    "missing": 81,
+    "unverified_cluster": 38
+  },
+  "by_coord_source": {
+    "idp_new": 1054,
+    "idp_old": 322,
+    "missing": 81,
+    "idp_new_repaired": 9
+  },
+  "repairs_applied": 9,
+  "repairs_detail": [
+    {
+      "source": "idp_new",
+      "state": "Gujarat",
+      "district": "Rajkot",
+      "market": "Jetpur(Dist.Rajkot) Apmc",
+      "raw": [
+        214404.03,
+        703620.6
+      ],
+      "repaired": [
+        21.73445277777778,
+        70.60572222222221
+      ],
+      "rule": "decoded_ddmmss"
+    },
+    {
+      "source": "idp_new",
+      "state": "Haryana",
+      "district": "Jind",
+      "market": "Narwana Apmc",
+      "raw": [
+        76.107009,
+        29.587647
+      ],
+      "repaired": [
+        29.587647,
+        76.107009
+      ],
+      "rule": "swapped_lat_lon"
+    },
+    {
+      "source": "idp_new",
+      "state": "Haryana",
+      "district": "Jind",
+      "market": "Safidon Apmc",
+      "raw": [
+        76.6614852,
+        29.4060653
+      ],
+      "repaired": [
+        29.4060653,
+        76.6614852
+      ],
+      "rule": "swapped_lat_lon"
+    },
+    {
+      "source": "idp_new",
+      "state": "Haryana",
+      "district": "Kaithal",
+      "market": "Cheeka Apmc",
+      "raw": [
+        76.3343179,
+        30.0457002
+      ],
+      "repaired": [
+        30.0457002,
+        76.3343179
+      ],
+      "rule": "swapped_lat_lon"
+    },
+    {
+      "source": "idp_new",
+      "state": "Madhya Pradesh",
+      "district": "Neemuch",
+      "market": "Manasa Apmc",
+      "raw": [
+        24.471361,
+        750819.3
+      ],
+      "repaired": [
+        24.471361,
+        75.13869444444447
+      ],
+      "rule": "decoded_ddmmss"
+    },
+    {
+      "source": "idp_new",
+      "state": "Telangana",
+      "district": "Ranga Reddy",
+      "market": "Ibrahimputnam Apmc",
+      "raw": [
+        78.64792249,
+        17.18906857
+      ],
+      "repaired": [
+        17.18906857,
+        78.64792249
+      ],
+      "rule": "swapped_lat_lon"
+    },
+    {
+      "source": "idp_new",
+      "state": "West Bengal",
+      "district": "Darjeeling",
+      "market": "Darjeeling Apmc",
+      "raw": [
+        88.2663,
+        27.041
+      ],
+      "repaired": [
+        27.041,
+        88.2663
+      ],
+      "rule": "swapped_lat_lon"
+    },
+    {
+      "source": "idp_new",
+      "state": "West Bengal",
+      "district": "Darjeeling",
+      "market": "Karsiyang(Matigara) Apmc",
+      "raw": [
+        88.2789,
+        26.8821
+      ],
+      "repaired": [
+        26.8821,
+        88.2789
+      ],
+      "rule": "swapped_lat_lon"
+    },
+    {
+      "source": "idp_new",
+      "state": "West Bengal",
+      "district": "Darjeeling",
+      "market": "Siliguri Apmc",
+      "raw": [
+        88.4139,
+        26.736
+      ],
+      "repaired": [
+        26.736,
+        88.4139
+      ],
+      "rule": "swapped_lat_lon"
+    }
+  ],
+  "rescued_by_name_from_old": 322,
+  "rescued_by_code_from_old": 0,
+  "old_cluster_flagged": 38,
+  "old_max_cluster_size": 64,
+  "consensus_conflicts_gt_15km": 104,
+  "polygon_checked": 1385,
+  "polygon_passed": 1361,
+  "needs_geocoding_or_review": 119,
+  "live_filters_match": {
+    "live_markets_total": 4179,
+    "geo_tagged_canonical_total": 1385,
+    "geo_tagged_matched_by_live": 977,
+    "geo_tagged_match_pct": 70.54,
+    "live_resolution_methods": {
+      "exact_norm": 968,
+      "fuzzy_auto": 11,
+      "review_required": 315,
+      "unmatched": 2885
+    }
+  },
+  "polygon_failed": 24,
+  "polygon_failed_sample": [
+    [
+      "Gujarat",
+      "Porbandar",
+      "Porbandar Apmc",
+      21.63,
+      69.6,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Haryana",
+      "Kurukshetra",
+      "Pipli Apmc",
+      20.1136,
+      85.8315,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Haryana",
+      "Panchkula",
+      "New Grain Market , Panchkula Apmc",
+      30.6633,
+      76.8566,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Haryana",
+      "Panchkula",
+      "Panchkul(Kalka) Apmc",
+      30.8413,
+      76.9345,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Jammu and Kashmir",
+      "Srinagar",
+      "Parimpore Srinagar (F&V)",
+      35.0999,
+      74.7579,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Karnataka",
+      "Kolar",
+      "Bangarpet Apmc",
+      13.0069,
+      78.4585,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Kerala",
+      "Kasaragod",
+      "Madikai  Vfpck Market",
+      12.194,
+      75.9,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Kerala",
+      "Pathanamthitta",
+      "Omalloor Market",
+      11.741,
+      78.0456,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Kerala",
+      "Thrissur",
+      "Chavakkad Market",
+      10.5333,
+      76.05,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Kerala",
+      "Thrissur",
+      "Mattathur Vfpck Market",
+      11.7933,
+      78.1433,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Madhya Pradesh",
+      "Barwani",
+      "Sendhwa Apmc",
+      21.68,
+      73.09,
+      "idp_new",
+      "yard"
+    ],
+    [
+      "Madhya Pradesh",
+      "Chhindwara",
+      "Chindwara(F&V) Apmc",
+      20.0574,
+      78.9382,
+      "idp_new",
+      "yard"
+    ]
+  ]
+}

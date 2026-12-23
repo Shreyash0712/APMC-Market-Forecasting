@@ -18,6 +18,8 @@ IDP_APMC_OLD/*
 Kaggle_2001-2026_Dataset/*
 Kaggle_Important_Crops_Dataset_2023-2025/*
 data/raw/*
+data/silver/*
+data/mappings/india_states.geojson
 
 # BUT explicitly include the filtered dataset
 !IDP_APMC_NEW/filtered_perishables.csv

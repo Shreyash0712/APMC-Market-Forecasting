@@ -1,0 +1,89 @@
+% File: docs/report/sections/03_system_architecture.tex
+% Role: Chapter 3 (System Architecture and Design) of the College Project Report
+% Description: Explains the modular 6-layer system architecture, database schema design,
+% canonical spatial graph design, ST-GNN v2 + calibration design, Pairwise Frank-Wolfe
+% routing, Neuro-Symbolic Explainability + Bayesian Gate, and Multi-Origin / Cartel Defense.
+% Dependencies: Included by docs/report/project_report.tex
+
+\section{System Architecture and Design}
+
+\subsection{End-to-End Architectural Overview}
+
+Rather than building a monolithic script that mixes data parsing, neural network training, and routing logic together, the project follows a strictly modular pipeline organized into dedicated storage, data processing, machine learning, optimization, simulation, explainability, and visualization layers.
+
+In everyday operation, a decision cycle flows smoothly from historical context to coordinated action:
+\begin{enumerate}
+    \item \textbf{Storage Tier:} TimescaleDB and PostGIS store sanitized historical arrival and modal price records alongside geographic mandi coordinates and state tax schedules.
+    \item \textbf{Spatial Graph and Forecasting Tier:} The trained ST-GNN v2 reads a rolling 14-day window across 1,054 canonical APMC markets and outputs calibrated 7-day regime probabilities (Stable, Crash, or Spike) for each market.
+    \item \textbf{Security and Context Tier:} Before predictions reach farmers, a Two-Pass Spatial Consensus filter checks for artificially inflated cartel price quotes, while a news retriever and Bayesian Exogenous Gate adjust forecast probabilities if verified floods or transport strikes are blocking supply corridors.
+    \item \textbf{Closed-Loop Coupling and Routing Tier:} Calibrated probabilities are converted into risk-adjusted expected baseline prices and downside crash penalties, which feed into a Pairwise Frank-Wolfe optimizer to produce a congestion-aware Wardrop Equilibrium truck split.
+    \item \textbf{Explainability and Delivery Tier:} Attention weights and temporal gradient saliency from the neural network are combined with verified news context to produce concise, human-readable SMS or WhatsApp advisories, alongside an interactive React web portal for visual exploration.
+\end{enumerate}
+
+\subsection{Data Acquisition, Sanitization, and TimescaleDB/PostGIS Design}
+
+The project utilizes historical Indian mandi records sourced from the India Data Portal (Agmarknet arrivals and modal prices). Because raw nationwide market logs span millions of rows across non-perishable grains, pulses, and fibers, the ingestion architecture first isolates four high-volatility perishable crops: Tomato, Onion, Green Chilli, and Potato.
+
+For storage, standard relational tables slow down noticeably when an inference service repeatedly requests 14-day rolling time windows across more than a thousand markets. To solve this, the database layer uses PostgreSQL 15 enhanced with two specialized extensions:
+\begin{itemize}
+    \item \textbf{TimescaleDB Hypertables:} Partition the primary arrival table automatically by date, enabling rapid multi-week date-range queries and maintaining an automated daily continuous aggregate view per market and commodity.
+    \item \textbf{PostGIS Spatial Indexing:} Stores each market's latitude and longitude as a native geographic point geometry indexed with a Generalized Search Tree (GiST) spatial index, supporting fast proximity and corridor radius lookups.
+\end{itemize}
+
+To preserve data integrity across repeated runs, the schema enforces a deduplicating unique composite index covering the date, state, district, market name, commodity, and variety, while sanitizing missing values into SQL NULL prior to bulk insertion.
+
+\subsection{Canonical Spatial Market Graph Design}
+
+A critical structural bug discovered in early prototypes was market name collision: several distinct Indian states and districts share identical short mandi labels. Grouping by short name alone accidentally merged unrelated markets hundreds of kilometers apart.
+
+To eliminate collisions permanently, the graph builder disambiguates every node using a canonical triple combining Market Name, District, and State, and filters out invalid or zeroed GPS coordinates outside India's geographic bounds. Pairwise geodesic distances on Earth's surface are then converted into spatial connection weights using a smooth Gaussian decay kernel with a 100 km bandwidth. To keep neural network computation well below the 50-millisecond real-time budget, weak distant links below a 0.05 weight threshold are pruned, and each mandi retains at most its top 16 closest neighbors along with an explicit self-connection. This design yields 1,054 canonical market vertices linked by 16,805 directed spatial edges.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{07_spatial_mandi_network.png}
+    \caption{Spatial topology of active Maharashtra APMC nodes showing live GATv2 attention connections and predicted crash probabilities.}
+    \label{fig:spatial_network}
+\end{figure}
+
+\subsection{Forecasting and Probability Calibration Design}
+
+Forecasting volatility across 1,054 markets requires separating true market inactivity (weekends, holidays, or unreported days) from actual price collapses. The dataset design tracks a strict binary observation indicator alongside standardized log-price and log-volume features computed strictly from training-slice statistics. Unobserved future target days are tagged with an ignore mask so missing days never fabricate artificial zero-price Crash labels. Furthermore, chronological training, validation, and testing splits are separated by a 7-day embargo gap matching the 7-day prediction horizon to prevent any future information from leaking backward.
+
+The neural network itself combines two blocks:
+\begin{itemize}
+    \item \textbf{Causal Dilated Temporal Convolutional Network (TCN):} Inspects each mandi's trailing 14 days using left-only padding and increasing dilation steps (1, 2, and 4) so the model builds a full two-week receptive field without ever peeking ahead in time.
+    \item \textbf{Dynamic Graph Attention (GATv2Conv):} Allows each market to weigh signals from its 16 spatial neighbors dynamically based on current price and arrival conditions, followed by a residual skip fusion layer and a three-class classifier.
+\end{itemize}
+
+Because imbalanced training weights artificially push raw Crash probabilities upward, the design adds a lightweight validation-fit Temperature and Class-Bias calibration layer after training. This calibration rescales raw scores into trustworthy probabilities without changing the underlying neural weights or adding latency.
+
+\subsection{Congestion-Aware Routing Engine Design}
+
+The routing engine shifts optimization from maximizing a single market's sticker price to equalizing net realized profit per tonne across all utilized destinations. Each candidate route evaluates four physical and statutory components:
+\begin{itemize}
+    \item \textbf{Piecewise Congestion Inverse Demand:} Clearing prices remain at baseline up to a mandi's daily absorption capacity, and decay smoothly once arriving tonnage exceeds capacity (calibrated to RBI tomato price-flexibility estimates).
+    \item \textbf{Transit Perishability Decay:} Saleable produce shrinks linearly with road travel hours at an average truck speed of 40 km/h and NABCONS-grounded spoilage rate.
+    \item \textbf{Diesel-Pegged Freight Haulage:} Combines a fixed loading fee with distance-based diesel fuel expenditure per tonne.
+    \item \textbf{Statutory State APMC Fees:} Queries state-specific mandi transaction tax rates from PostgreSQL with deterministic fallback defaults (such as 2.0 percent for Maharashtra and 8.5 percent for Punjab).
+\end{itemize}
+
+To solve the resulting allocation problem rapidly without projection overhead, the optimizer uses Pairwise Frank-Wolfe over the feasible dispatch simplex. At each iteration, it identifies the most profitable mandi and the least profitable active mandi, then shifts flow directly between that pair via an exact one-dimensional root search until marginal payoffs equalize. The router also reserves capacity for non-compliant ``rogue'' farmers who ignore the app and herd toward the highest raw posted price, allowing compliant users to route safely around the expected congestion.
+
+\subsection{Explainability and Exogenous Shock Gate Design}
+
+High mathematical performance does not guarantee real-world adoption if farmers distrust unexplained directives. The explainability module implements a three-tier Neuro-Symbolic pipeline:
+\begin{enumerate}
+    \item \textbf{Mathematical Attribution:} Extracts dynamic neighbor attention weights and non-mutating input gradient temporal saliency directly from the ST-GNN.
+    \item \textbf{External Context Retrieval:} Queries real-time news search targeting the local mandi cluster for monsoon floods, droughts, or transporter strikes, failing gracefully to offline mode if credentials are unavailable.
+    \item \textbf{Grounded Advisory Synthesis:} Feeds sanitized telemetry and verified news snippets to a large language model (with strict anti-hallucination rules and a deterministic offline template fallback) to generate concise 2 to 3 sentence WhatsApp or SMS advisories.
+\end{enumerate}
+
+When breaking disasters occur, historical price patterns in the ST-GNN often predict a seasonal crash even though washed-out roads or flooded crops will actually trigger a supply shortage and price spike. A Bayesian Log-Odds Exogenous Gate resolves this by treating the calibrated ST-GNN output as a prior belief and updating it mathematically using supply disruption and road accessibility indicators—while simultaneously scaling effective highway distances in the router to divert trucks away from flooded routes.
+
+\subsection{Multi-Origin Coordination and Adversarial Cartel Defense Design}
+
+Two real-world extensions harden the system for regional deployment:
+\begin{itemize}
+    \item \textbf{Multi-Origin Distributed Routing:} When multiple agricultural belts (such as Nashik, Sangli, and Satara) dispatch produce simultaneously to shared urban terminals (such as Pune and Vashi), distance-dependent spoilage creates an asymmetric multi-class game that cannot be reduced to a single potential function. The multi-origin solver formulates this as a Variational Inequality and solves it using Gauss-Seidel block-coordinate Pairwise Frank-Wolfe sweeps, updating one origin belt at a time with exact one-dimensional directional bisection.
+    \item \textbf{Two-Pass Spatial Cartel Defense:} To prevent dishonest market cartels from posting fake high prices that lure farmers into overcrowded traps, a spatial consensus detector runs in two passes. Pass 1 computes each market's weighted median neighbor price (which resists up to 50 percent corrupted neighbor weight) to flag suspicious outliers. Pass 2 removes flagged suspects from the neighbor pool and computes a clean weighted consensus mean, clamping spoofed quotes down to safe bounds before routing begins.
+\end{itemize}

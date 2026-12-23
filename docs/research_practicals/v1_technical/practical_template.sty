@@ -1,0 +1,141 @@
+% File: docs/research_practicals/practical_template.sty
+% Role: Shared LaTeX Package & Layout Style for Research Practical Reports
+% Description: Configures pure-black minimal typography, A4 page geometry,
+% headers/footers via fancyhdr and lastpage, TikZ diagram libraries, booktabs
+% tables, amsthm environments, and listings styles for Python source/output.
+% Dependencies: geometry, fancyhdr, lastpage, tikz, listings, xcolor, booktabs,
+% tabularx, array, float, graphicx, amsmath, amssymb, amsthm, natbib, hyperref.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{practical_template}[2026/12/15 Research Practical Template]
+
+\RequirePackage[a4paper,margin=0.75in,top=0.82in,bottom=0.85in,headheight=14pt,footskip=22pt]{geometry}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[expansion=false]{microtype}
+\RequirePackage{amsmath,amssymb,amsthm}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\RequirePackage{float}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{listings}
+\RequirePackage{tikz}
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage[hidelinks]{hyperref}
+
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+\graphicspath{{../visuals/}{visuals/}}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+
+% Theorem environments (pure black minimal academic framing)
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+% Page headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\CourseTitle}
+\fancyhead[R]{\small\StudentName}
+\fancyfoot[L]{\small\ProgramName\ --- \AcademicTerm}
+\fancyfoot[R]{\small Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Listings styling (minimal monochrome)
+\definecolor{codebg}{gray}{0.97}
+\definecolor{coderule}{gray}{0.75}
+
+\lstdefinestyle{codestyle}{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{coderule},
+    numbers=left,
+    numberstyle=\tiny\color{black!65},
+    numbersep=6pt,
+    breaklines=false,
+    showstringspaces=false,
+    tabsize=4,
+    keywordstyle=\color{black},
+    commentstyle=\color{black!65}\itshape,
+    stringstyle=\color{black!80},
+    aboveskip=6pt,
+    belowskip=6pt
+}
+
+\lstdefinestyle{outputstyle}{
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{coderule},
+    numbers=none,
+    breaklines=false,
+    showstringspaces=false,
+    aboveskip=6pt,
+    belowskip=6pt
+}
+
+% Shared Practical Header Banner (resets section numbering per practical cleanly for hyperref)
+\newcounter{practicalnum}
+\renewcommand{\theHsection}{P\arabic{practicalnum}.\arabic{section}}
+\renewcommand{\theHsubsection}{P\arabic{practicalnum}.\arabic{section}.\arabic{subsection}}
+\renewcommand{\theHtable}{P\arabic{practicalnum}.T\arabic{table}}
+\renewcommand{\theHfigure}{P\arabic{practicalnum}.F\arabic{figure}}
+\newcommand{\PracticalHeader}[2]{%
+    \stepcounter{practicalnum}%
+    \setcounter{section}{0}%
+    \setcounter{table}{0}%
+    \setcounter{figure}{0}%
+    \noindent
+    \begin{center}
+        \rule{\textwidth}{0.9pt}\\[4pt]
+        {\large\scshape Practical #1: #2}\\[3pt]
+        {\small \StudentName\ \textbar\ \ProgramName\ \textbar\ \CourseTitle}\\[2pt]
+        \rule{\textwidth}{0.5pt}
+    \end{center}
+    \vspace{2pt}
+}
+
+% Consistent TikZ node styles (pure black, no bold inside nodes)
+\tikzset{
+    pbox/.style={
+        draw=black,
+        rectangle,
+        rounded corners=2pt,
+        minimum width=2.45cm,
+        minimum height=0.85cm,
+        align=center,
+        font=\footnotesize,
+        inner sep=4pt,
+        fill=white
+    },
+    pwide/.style={
+        draw=black,
+        rectangle,
+        rounded corners=2pt,
+        minimum width=3.2cm,
+        minimum height=0.85cm,
+        align=center,
+        font=\footnotesize,
+        inner sep=4pt,
+        fill=white
+    },
+    parrow/.style={
+        -{Stealth[length=5pt,width=4pt]},
+        draw=black,
+        line width=0.6pt
+    }
+}

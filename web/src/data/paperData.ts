@@ -22,6 +22,7 @@ export const PAPER_TOC: TocItem[] = [
   { id: 'sec-5-phase4', num: '5', label: 'Phase 4: XAI & Bayes Gate' },
   { id: 'sec-6-phase5', num: '6', label: 'Phase 5: ONNX & Stress' },
   { id: 'sec-7-phase6', num: '7', label: 'Phase 6: Proofs & Rigor' },
+  { id: 'sec-7b-phase7', num: '7B', label: 'Phase 7: Live Data & v3' },
   { id: 'sec-8-deploy', num: '8', label: 'Deployment & Limitations' },
   { id: 'references', num: 'Ref', label: 'References' },
 ];
@@ -323,5 +324,162 @@ export const PAPER_REFERENCES: BibEntry[] = [
     key: 'kazil2020mesa',
     citation:
       'Kazil, J., Masad, D., & Crooks, A. (2020). Utilizing Python for Agent-Based Modeling: The Mesa Framework. Social, Cultural, and Behavioral Modeling (SBP-BRiMS), LNCS 12268, 308–317.',
+  },
+];
+
+export interface Phase7V3Row {
+  crop: string;
+  split: string;
+  validN: string;
+  crashAp: string;
+  naiveCrashAp: string;
+  spikeAp: string;
+  naiveSpikeAp: string;
+  noVolAp: string;
+  ece: string;
+  naiveEce: string;
+  latency: string;
+  winCrash: boolean;
+}
+
+export const PHASE_7_V3_ROWS: Phase7V3Row[] = [
+  {
+    crop: 'Tomato',
+    split: 'Test A (Full)',
+    validN: '99,175',
+    crashAp: '0.5446',
+    naiveCrashAp: '0.5204',
+    spikeAp: '0.5702',
+    naiveSpikeAp: '0.5006',
+    noVolAp: '0.5382 / 0.5620',
+    ece: '0.0058',
+    naiveEce: '0.1657',
+    latency: '62.27 ms',
+    winCrash: true,
+  },
+  {
+    crop: 'Tomato',
+    split: 'Test B (Live*)',
+    validN: '80,668',
+    crashAp: '0.4290',
+    naiveCrashAp: '0.4094',
+    spikeAp: '0.2701',
+    naiveSpikeAp: '0.2570',
+    noVolAp: '—',
+    ece: '0.0194',
+    naiveEce: '0.2597',
+    latency: '245.97 ORT',
+    winCrash: true,
+  },
+  {
+    crop: 'Onion',
+    split: 'Test A (Full)',
+    validN: '102,896',
+    crashAp: '0.1849',
+    naiveCrashAp: '0.1983',
+    spikeAp: '0.2930',
+    naiveSpikeAp: '0.2395',
+    noVolAp: '0.1723 / 0.2930',
+    ece: '0.0153',
+    naiveEce: '0.3844',
+    latency: '28.55 ms',
+    winCrash: false,
+  },
+  {
+    crop: 'Onion',
+    split: 'Test B (Live*)',
+    validN: '75,356',
+    crashAp: '0.3283',
+    naiveCrashAp: '0.1932',
+    spikeAp: '0.4942',
+    naiveSpikeAp: '0.4579',
+    noVolAp: '—',
+    ece: '0.0826',
+    naiveEce: '0.3203',
+    latency: '110.80 ORT',
+    winCrash: true,
+  },
+  {
+    crop: 'Potato',
+    split: 'Test A (Full)',
+    validN: '100,168',
+    crashAp: '0.3535',
+    naiveCrashAp: '0.3066',
+    spikeAp: '0.1937',
+    naiveSpikeAp: '0.1517',
+    noVolAp: '0.3540 / 0.1942',
+    ece: '0.0118',
+    naiveEce: '0.3750',
+    latency: '33.76 ms',
+    winCrash: true,
+  },
+  {
+    crop: 'Potato',
+    split: 'Test B (Live*)',
+    validN: '79,715',
+    crashAp: '0.1767',
+    naiveCrashAp: '0.1672',
+    spikeAp: '0.2227',
+    naiveSpikeAp: '0.1789',
+    noVolAp: '—',
+    ece: '0.0102',
+    naiveEce: '0.4295',
+    latency: '100.21 ORT',
+    winCrash: true,
+  },
+  {
+    crop: 'Green Chilli',
+    split: 'Test A (Full)',
+    validN: '88,911',
+    crashAp: '0.4003',
+    naiveCrashAp: '0.3311',
+    spikeAp: '0.3052',
+    naiveSpikeAp: '0.2893',
+    noVolAp: '0.3978 / 0.3152',
+    ece: '0.0142',
+    naiveEce: '0.2956',
+    latency: '33.08 ms',
+    winCrash: true,
+  },
+  {
+    crop: 'Green Chilli',
+    split: 'Test B (Live*)',
+    validN: '64,946',
+    crashAp: '0.3418',
+    naiveCrashAp: '0.3162',
+    spikeAp: '0.3268',
+    naiveSpikeAp: '0.3099',
+    noVolAp: '—',
+    ece: '0.0118',
+    naiveEce: '0.3038',
+    latency: '95.55 ORT',
+    winCrash: true,
+  },
+];
+
+export const PHASE_7_4_ROADMAP_ROWS = [
+  {
+    step: 'Phase 7.4A',
+    focus: 'Model Rigor & Alerting',
+    deliverable:
+      'Validation-fit PR thresholds, multi-seed variance check, Causal-TCN 6-yr spatial ablation, and v3 closed-loop routing benchmark.',
+  },
+  {
+    step: 'Phase 7.4B',
+    focus: 'Serving API (FastAPI)',
+    deliverable:
+      'Endpoints /v1/mandis, /v1/route, /v1/advisory, /v1/health/freshness using PyTorch Eager CPU (29–62 ms) + deterministic number slots.',
+  },
+  {
+    step: 'Phase 7.4C',
+    focus: 'Daily Sync & Live Scoring',
+    deliverable:
+      'Automated data.gov.in sync (scripts/sync_live_data.py) + prospective 7-day rolling forecast grader (zero-leakage live eval).',
+  },
+  {
+    step: 'Phase 8',
+    focus: 'Farmer PWA (22 Languages)',
+    deliverable:
+      'Separate mobile-first offline PWA with BHASHINI/AI4Bharat voice pipeline (IndicConformer → IndicTrans2 → Indic-TTS), slot-protected prices.',
   },
 ];

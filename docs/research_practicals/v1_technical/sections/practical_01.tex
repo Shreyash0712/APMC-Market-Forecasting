@@ -1,0 +1,113 @@
+% File: docs/research_practicals/sections/practical_01.tex
+% Role: Practical 1 — Identification of Research Problem and Research Gap
+% Description: Documents the M.E. specialization selection, structured literature
+% investigation across agricultural economics, ST-GNNs, performative prediction,
+% and congestion games, formal synthesis of Research Gaps RG1-RG4, and audit code.
+% Dependencies: practical_template.sty, references.bib, code/practical_01_gap_audit.py.
+
+\PracticalHeader{1}{Identification of Research Problem and Research Gap}
+
+\section{Aim}
+To select a research domain aligned with the Master of Engineering (M.E.) specialization in intelligent data systems and optimization, conduct a structured literature investigation on price volatility in Indian perishable agricultural markets (APMCs), and isolate formal research gaps that motivate a closed-loop forecasting-to-routing architecture.
+
+\section{Theory}
+
+\subsection{M.E. Specialization Alignment and Research Domain}
+Within the M.E. specialization in computational intelligence, graph machine learning, and operations research, a high-impact socio-technical domain is agricultural market price volatility across India's Agricultural Produce Market Committee (\emph{APMC} or \emph{mandi}) network. Perishable crops such as tomato, onion, and potato (TOP) exhibit recurrent spatial mismatches: localized harvest gluts depress farm-gate prices below freight costs in surplus hubs while neighboring districts suffer acute shortages and retail inflation \cite{roy2024top}. National audits by NABCONS document $11.62\%$ cumulative post-harvest tomato losses---$8.37\%$ on-farm and $3.25\%$ during market handling and transit \cite{nabcons2022postharvest}.
+
+\subsection{Structured Literature Investigation Protocol}
+A four-stage structured screening protocol was executed across institutional Indian agricultural reports, ML conference proceedings, and algorithmic game theory literature:
+\begin{enumerate}
+    \item \emph{Empirical Grounding Search:} Screened primary Reserve Bank of India (RBI), NABCONS/MoFPI, and Indian agricultural elasticity studies \cite{roy2024top,nabcons2022postharvest,kumar2011estimation,motkuri2020vegetable} alongside $481{,}123$ Agmarknet daily records (\texttt{IDP\_APMC\_NEW}).
+    \item \emph{Spatio-Temporal Forecasting Search:} Surveyed dynamic graph attention (\texttt{GATv2Conv}) \cite{brody2022gatv2}, spectral GCNs \cite{kipf2017semi}, inductive GraphSAGE \cite{hamilton2017inductive}, post-hoc calibration \cite{guo2017calibration}, and GNN explainability fidelity \cite{pope2019explainability}.
+    \item \emph{Performative and Congestion Theory Search:} Investigated performative prediction \cite{perdomo2020performative}, Wardrop equilibrium \cite{wardrop1952theoretical}, and Pairwise Frank--Wolfe convergence \cite{lacoste2015global}.
+    \item \emph{Behavioral Economics Screening:} Evaluated Kahneman--Tversky Prospect Theory \cite{tversky1992advances} and Python \texttt{Mesa} agent-based modeling \cite{kazil2020mesa} to study smallholder trust and abandonment.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.4cm and 0.25cm]
+    \node[pbox, minimum width=2.55cm] (s1) {1. Domain Framing\\TOP Volatility};
+    \node[pbox, minimum width=2.55cm, right=of s1] (s2) {2. Corpus Screening\\RBI, NABCONS, ML};
+    \node[pbox, minimum width=2.55cm, right=of s2] (s3) {3. Empirical Audit\\1,054 Mandis};
+    \node[pbox, minimum width=2.55cm, right=of s3] (s4) {4. Gap Synthesis\\RG1--RG4 Scope};
+    \draw[parrow] (s1) -- (s2);
+    \draw[parrow] (s2) -- (s3);
+    \draw[parrow] (s3) -- (s4);
+\end{tikzpicture}%
+}
+\caption{Structured literature investigation pipeline from domain scoping to gap formulation.}
+\label{fig:p1_pipeline}
+\end{figure}
+
+\subsection{Identified Research Gaps (RG1--RG4)}
+Synthesizing the screened literature against real APMC operational data exposed four coupled research gaps:
+\begin{itemize}
+    \item \emph{RG1 (Missing-Data Artifacts and Probability Miscalibration):} Public mandi bulletins omit non-trading holidays; naive zero-imputation manufactures artificial zero-price crashes ($0.89$--$0.93$ inflated PR-AUC vs.\ $0.1308$ on real active nodes). Moreover, class-weighted training on skewed splits ($27.79\%$ Train Crash vs.\ $10.64\%$ Test Crash) yields severe overconfidence ($\mathrm{Crash\ ECE} = 0.2448$).
+    \item \emph{RG2 (Exogenous Shock Blindness and Behavioral Abandonment):} Purely historical price series cannot foresee sudden monsoon floods or transport strikes. Under Prospect Theory ($\lambda = 2.25$), loss-averse farmers abandon AI routing once false-alarm losses breach a precision threshold, even when expected monetary profit remains positive.
+    \item \emph{RG3 (Performative Herding and Byzantine Cartel Spoofing):} Broadcasting a single ``best mandi'' forecast induces a reflexive Performative Prediction failure \cite{perdomo2020performative}: farmers herd simultaneously, collapsing local prices. Multi-origin dispatch with corridor-specific transit spoilage also breaks potential symmetry, while colluding intermediaries can spoof high quotes to trap trucks.
+    \item \emph{RG4 (Circular Validation Bias):} Evaluating a routing optimizer inside a simulator driven by the exact deterministic demand parameters used by the planner overstates real-world resilience.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Summary of Identified Research Gaps, Literature Roots, and Quantified Diagnostics.}
+\label{tab:p1_gaps}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llYY@{}}
+\toprule
+Gap ID & Technical Deficit & Primary Literature Basis & Quantified Evidence in APMC Data \\
+\midrule
+RG1 & Zero-imputation leakage \& probability drift & Guo et al.~\cite{guo2017calibration}; Brody et al.~\cite{brody2022gatv2} & Crash PR-AUC drops $0.89 \to 0.1308$ if unmasked; raw $\mathrm{Crash\ ECE} = 0.2448$ \\
+RG2 & Shock blindness \& loss-averse abandonment & Tversky \& Kahneman~\cite{tversky1992advances}; Kazil et al.~\cite{kazil2020mesa} & Monsoon floods flip Crash priors ($85\%$) to Spike ($95.7\%$); abandonment below $q^*(\lambda)$ \\
+RG3 & Performative herding, VI asymmetry \& cartels & Perdomo et al.~\cite{perdomo2020performative}; Wardrop~\cite{wardrop1952theoretical} & Greedy herding loses $-23.9\%$ to $-54.3\%$ profit vs.\ local status quo \\
+RG4 & Circular simulator--planner validation & Roy et al.~\cite{roy2024top}; NABCONS~\cite{nabcons2022postharvest} & Deterministic simulators omit $\pm 25\%$ daily capacity \& elasticity shocks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Formulated Research Problem Statement}
+Design and theoretically analyze a closed-loop, sub-50\,ms decision pipeline that couples leak-free, calibrated spatio-temporal volatility forecasting (\texttt{ST\_GNN v2}) and Bayesian exogenous shock overriding with a Byzantine-resilient Multi-Origin Pairwise Frank--Wolfe Variational Inequality router, validated under non-circular Prospect-Theoretic agent-based simulation.
+
+\clearpage
+\section{Code}
+The audit script \texttt{code/practical\_01\_gap\_audit.py} verifies the real canonical graph metadata and quantitative indicators underlying RG1--RG4 directly from frozen project artifacts.
+\lstinputlisting[style=codestyle]{code/practical_01_gap_audit.py}
+
+\clearpage
+\section{Output}
+\begin{lstlisting}[style=outputstyle]
+Canonical Graph: 1054 nodes | Horizon: 7d | Embargo: 7d
+RG1 Calibration: Crash ECE 0.2448 -> 0.0487 (-80.1%)
+RG1 Graph Gain : Crash AP 0.2229 -> 0.2672 | Spike AP 0.4170 -> 0.4427
+RG3/4 Severe   : Herding 14242.15 vs SQ 19046.36 vs UE 31508.01 INR/d
+CHECK: All RG1-RG4 audit assertions PASSED.
+\end{lstlisting}
+
+\section{Observation}
+\begin{enumerate}
+    \item \emph{Graph Scale and Temporal Hygiene:} The canonical Indian APMC graph spans $1{,}054$ disambiguated market nodes across a $7$-day forecasting horizon separated by a strict $7$-day embargo to prevent label leakage.
+    \item \emph{Calibration and Spatial Gain (RG1):} Adding \texttt{GATv2Conv} spatial attention over \texttt{Causal TCN} lifts held-out Crash AP ($0.2229 \to 0.2672$) and Spike AP ($0.4170 \to 0.4427$), while validation-fit calibration reduces Crash ECE by $80.1\%$ ($0.2448 \to 0.0487$).
+    \item \emph{Performative Collapse vs.\ Equilibrium (RG3--RG4):} Under severe non-circular misspecification, greedy \texttt{HerdingApp} ($\text{INR }14{,}242.15$/day) falls below local \texttt{StatusQuo} ($\text{INR }19{,}046.36$/day), confirming performative herding, whereas Wardrop UE reaches $\text{INR }31{,}508.01$/day.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Verification Summary for Practical 1 Research-Gap Audit.}
+\label{tab:p1_verify}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+Verification Check & Condition Audited & Status \\
+\midrule
+Canonical Node Integrity & \texttt{st\_gnn\_v2\_meta.json} reports exactly $1{,}054$ disambiguated nodes & Passed \\
+Calibration Reduction & Temperature + bias scaling strictly lowers \texttt{crash\_ece} ($0.2448 \to 0.0487$) & Passed \\
+Spike AP Threshold & Held-out \texttt{ST\_GNN v2} Spike AP exceeds $0.44$ ($0.4427$) & Passed \\
+Performative Ordering & Severe misspecification satisfies $\Pi_{\text{Herding}} < \Pi_{\text{SQ}} < \Pi_{\text{UE}}$ & Passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Structured literature investigation across agricultural economics, graph learning, and congestion games reveals that passive agricultural price forecasting fails due to missing-day artifacts, probability miscalibration, exogenous shocks, and performative herding. Closing the loop with calibrated spatial forecasting, Byzantine-resilient Wardrop routing, and non-circular behavioral simulation directly resolves RG1--RG4.

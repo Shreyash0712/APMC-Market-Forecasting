@@ -1,0 +1,46 @@
+% File: docs/report/sections/01_introduction.tex
+% Role: Chapter 1 (Introduction) of the College Project Report
+% Description: Introduces Indian APMC perishable crop price volatility, explains the
+% Performative Prediction paradox and Herding Dilemma in plain language without equations,
+% and states the problem, objectives, and scope of the system.
+% Dependencies: Included by docs/report/project_report.tex
+
+\section{Introduction}
+
+\subsection{Background and Motivation}
+
+Agriculture remains the primary livelihood for a massive share of India's population, yet farmers growing perishable horticultural crops such as Tomato, Onion, Green Chilli, and Potato face severe and recurring income shocks. Unlike staple grains such as wheat or rice that can be stored in warehouses for months when market prices dip, fresh vegetables begin spoiling within days of harvest. Once a farmer picks tomatoes from the field, the produce must be sold quickly at a nearby Agricultural Produce Market Committee (APMC) wholesale yard, commonly known as a mandi.
+
+Because farmers across neighboring talukas and districts often harvest during the exact same seasonal window, large volumes of identical produce arrive at popular wholesale mandis on the same morning. When daily arrivals exceed what local wholesale buyers, cold-storage units, and transport fleets can absorb, auction clearing prices collapse rapidly. In extreme gluts across Maharashtra, Karnataka, and Madhya Pradesh, wholesale tomato prices have dropped so low that farmers cannot even recover the cost of hiring a tempo and paying loading labor, forcing growers to abandon crops in the field or dump produce onto mandi roads. At the exact same time, another mandi just a few hours away by highway may be experiencing a shortage and elevated prices. This simultaneous existence of localized gluts and deficits reflects a breakdown in spatial market coordination rather than a simple lack of national demand.
+
+\subsection{The Performative Prediction Paradox and Herding Dilemma}
+
+A natural technological response to this problem is to build an artificial intelligence model or mobile application that predicts next week's mandi prices and tells farmers which market offers the highest rate. However, this standard approach fails due to a phenomenon known in machine learning and economics as Performative Prediction.
+
+In passive prediction problems such as weather forecasting, predicting rain does not cause it to rain. Agricultural markets behave differently: they are reflexive systems where publishing a prediction actively changes the future outcome it tried to predict. When an advisory system broadcasts a deterministic message stating that Pune APMC will pay the highest price tomorrow, thousands of independent farmers and village aggregators read the same alert and divert their trucks toward Pune simultaneously. That sudden wall of uncoordinated supply overwhelms Pune's daily buyer capacity and mathematically guarantees that Pune's clearing price will crash. Meanwhile, secondary markets that received no alerts are starved of supply and shoot up in price, creating a repeating two-day boom-and-bust cycle known in agricultural economics as Cobweb Dynamics or the Herding Dilemma.
+
+Consequently, a forecasting tool that ignores how farmers react to its own advice can actually leave growers worse off than if they had received no forecast at all.
+
+\subsection{Problem Statement}
+
+The core challenge addressed by this project is to design, implement, and validate an end-to-end decision support system for perishable agricultural commodities in India that accomplishes two goals simultaneously:
+\begin{enumerate}
+    \item Forecast upcoming 7-day market instability (Stable, Price Crash, or Price Spike regimes) across India's fragmented mandi network without falling prey to missing-data artifacts or overconfident false alarms.
+    \item Translate those forecasts into congestion-aware, multi-market truck dispatch allocations that prevent farmer herding, account for real road logistics and sudden external disasters, defend against price manipulation by dishonest cartels, and explain recommendations clearly enough that farmers actually trust and follow them.
+\end{enumerate}
+
+\subsection{Project Objectives}
+
+To solve the problem in a modular and scientifically rigorous manner, the project sets the following concrete objectives:
+\begin{itemize}
+    \item Construct a clean, deduplicated time-series and spatial database using PostgreSQL, TimescaleDB, and PostGIS for India's volatile perishable APMC records.
+    \item Build a canonically disambiguated spatial graph of Indian APMC mandis and train a leak-free Spatio-Temporal Graph Neural Network (ST-GNN) with post-hoc probability calibration to forecast 7-day market volatility regimes within a real-time CPU latency budget of under 50 milliseconds.
+    \item Develop a Game-Theoretic Routing Engine based on Wardrop User Equilibrium and Pairwise Frank-Wolfe convex optimization that distributes truck volumes across multiple mandis while factoring in diesel haulage, transit spoilage, state-specific statutory mandi taxes, and arrival congestion.
+    \item Validate behavioral realism using a Mesa Agent-Based Simulation incorporating Kahneman-Tversky Prospect Theory loss aversion and severe real-world parameter uncertainty (non-circular validation).
+    \item Build a three-tier Neuro-Symbolic Explainability pipeline paired with a Bayesian Log-Odds Exogenous Gate to override stale predictions during floods or transport strikes and generate grounded farmer advisories.
+    \item Extend the router to coordinate multiple farming origin regions jointly and protect allocations against adversarial cartel price spoofing via Two-Pass Spatial Consensus filtering, alongside zero-loss ONNX portability and an interactive web simulation portal.
+\end{itemize}
+
+\subsection{Scope and Real-World Relevance}
+
+The system is grounded in real Indian agricultural market data (481,123 filtered perishable records across Tomato, Onion, Green Chilli, and Potato, with deep end-to-end neural training and testing carried out on a contiguous 217-day Tomato panel spanning 1,054 canonical APMC markets across India). All economic parameters—including congestion sensitivity, post-harvest transit spoilage rates, truck mileage, diesel tariffs, and state APMC statutory fees—are calibrated to Reserve Bank of India (RBI) studies, NABARD Consultancy Services (NABCONS) post-harvest audits, and state agricultural marketing schedules. While the current implementation runs as an offline research and simulation platform with a browser-based interactive portal, its modular architecture is specifically designed to connect to live daily mandi feeds for Farmer Producer Organizations (FPOs) and state agricultural extensions.

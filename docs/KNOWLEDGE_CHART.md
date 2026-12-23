@@ -157,3 +157,29 @@ This document maps the technologies, mathematical algorithms, and economic theor
 ### Diesel Fuel Bifurcation Tipping Point ($D^*$) & Price Dispersion Index (PDI)
 - **What it is:** Parametric sweep identifying $D^* = \text{INR } 110/\text{L}$ where long-haul arbitrage collapses into local lock-in, and regional $\text{PDI} = \sigma / \mu$ measuring macroeconomic spatial integration.
 - **Where we use it:** `scripts/test_adversarial_and_diesel_stress.py`, `src/simulation/metrics.py`, `web/src/components/sections/Step5StressTestingSection.tsx`.
+
+---
+
+## 4. Phase 7 Live Data Pipeline & Future Phase 8 Stack
+
+*Phase 7.1–7.2 ingestion, entity resolution, coordinate hygiene, and sanitization modules are implemented and unit-tested; Phase 8 (farmer PWA) remains prospective per [`docs/PHASE_7_LIVE_DATA_AND_FARMER_PORTAL_PLAN.md`](PHASE_7_LIVE_DATA_AND_FARMER_PORTAL_PLAN.md).*
+
+### Sanctioned Live & Historical Mandi APIs (`data.gov.in` OGD & CEDA Ashoka) vs. AGMARKNET 2.0 Gate
+- **What it is:** Verified CAPTCHA-free REST adapters: `data.gov.in` resource `35985678-0d79-46b4-9ed6-6f13308a1d24` (`83.79M+` live variety-wise daily **prices** through `2026-12-17/18`, no arrival quantities) and CEDA Ashoka `api.ceda.ashoka.edu.in/v1/agmarknet/{prices,quantities}` (split-grain historical **prices + arrivals**, `2005-01` → `2025-10-30`). Direct `api.agmarknet.gov.in/v1` reports require `TOKEN_OR_CAPTCHA_REQUIRED` and break `agmarknet==0.2.2`.
+- **Where used:** `src/data/providers/` (`datagov_provider.py`, `ceda_provider.py`, `agmarknet_token_provider.py`), `scripts/sync_live_data.py`.
+
+### Medallion Architecture, Split-Grain Fact Modeling & Quarantine Table
+- **What it is:** Bronze (immutable SHA-256 raw JSON archive under `data/raw/`) → Silver (separate `market_prices_daily` at variety grain and `market_arrivals_daily` at commodity grain to prevent multi-variety `SUM(arrival_quantity)` double-counting, plus `quarantine_records` for rejected/flagged rows) → Gold (`gold_mandi_commodity_daily` view with explicit `price_observed` / `volume_observed` masks and source-rank deduplication).
+- **Where used:** `db_init/04_live_pipeline_schema.sql`, `src/data/sanitizer.py`, `scripts/sync_live_data.py`.
+
+### Scoped Canonical Entity Resolution (`rapidfuzz`) & 6-Tier Coordinate Hygiene (`shapely`)
+- **What it is:** Deterministic state/district alias mapping (`Keralam`, `Chattisgarh`, `NCT of Delhi`, `Ahilyanagar`, `Chittor`, `Banaskanth`) paired with parenthetical-preserving normalization and intra-district `rapidfuzz` matching guarded by `top1 - top2 >= 10` margin checks; plus coordinate auto-repair (swapped `(lat, lon)`, packed `DDMMSS.ss`), duplicate-centroid cluster quarantine (`cluster_size >= 3`), OSM Nominatim fallback, and `shapely` State-polygon containment validation (**`1,466 / 1,466` (`100%`) validated** in `canonical_market_coords_v2.parquet`).
+- **Where used:** `src/data/entity_resolution.py`, `src/data/coord_registry.py`, `scripts/build_canonical_registry.py`, `scripts/geocode_review_queue.py`, `scripts/migrate_local_archives_to_silver.py`, `scripts/backfill_datagov.py`, `scripts/load_silver_to_timescaledb.py`.
+
+### Volume Modality Dropout, Causal Local Relative Deviation & Phase-Shifted Striding (`ST_GNN v3`)
+- **What it is:** 7-channel split-masked input representation (`log_p`, `log_v`, `price_obs`, `vol_obs`, `sin_doy`, `cos_doy`, `local_rel_dev = clip((P_t - SMA_14(t))/SMA_14(t), -2, 2)`) trained with `p=0.25` random volume-channel masking so one model serves both full-channel historical data and price-only live `data.gov.in` feeds (`98.6–98.8%` AP retained), paired with epoch-rotated stride (`phase = (ep-1) % stride`) sweeping all `1,441` windows every `4` epochs (`4×` faster CPU training).
+- **Where used:** `src/data/apmc_dataset_v3.py`, `scripts/build_graph_v3.py`, `scripts/train_v3.py`, `data/processed/st_gnn_v3_meta.json`, `docs/PHASE_7_3B_ST_GNN_V3_SUMMARY.md`.
+
+### BHASHINI & AI4Bharat (`IndicConformer`, `IndicTrans2`, `Indic-TTS`)
+- **What it is:** India's open Digital Public Good multilingual speech/translation stack covering all 22 constitutionally scheduled Indian languages (`ASR → NMT → TTS`), paired with slot-protected deterministic templating so numeric prices and Wardrop allocations are never hallucinated by an LLM.
+- **Where planned:** Accessible mobile-first farmer PWA (`farmer-web/`, Phase 8).

@@ -1,0 +1,110 @@
+% File: docs/research_practicals/sections/practical_02.tex
+% Role: Practical 2 — Comparative Analysis of Research Papers
+% Description: Critically compares 7 foundational papers spanning Indian TOP price
+% dynamics, post-harvest spoilage, demand elasticities, performative prediction,
+% GATv2, neural calibration, and Pairwise Frank-Wolfe optimization.
+% Dependencies: practical_template.sty, references.bib, code/practical_02_parameter_audit.py.
+
+\PracticalHeader{2}{Comparative Analysis of Research Papers}
+
+\section{Aim}
+To select seven foundational peer-reviewed and institutional research papers addressing price volatility, spatial market transmission, neural calibration, and congestion-aware routing, and critically compare their methodologies, datasets, quantitative findings, and technical limitations.
+
+\section{Theory}
+
+\subsection{Common Technical Problem and Selection Criteria}
+All seven selected works address facets of a single unified technical challenge: \emph{predicting and stabilizing clearing prices in capacity-constrained, perishable, or feedback-sensitive networks without inducing congestion collapse or miscalibrated decisions}. Papers were selected to span four complementary layers: (1) Indian agricultural econometrics and post-harvest loss measurement \cite{roy2024top,nabcons2022postharvest,kumar2011estimation}, (2) reflexive feedback under deployed ML predictions \cite{perdomo2020performative}, (3) dynamic graph attention and probability calibration \cite{brody2022gatv2,guo2017calibration}, and (4) linear-convergent projection-free equilibrium optimization \cite{lacoste2015global}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.28cm]
+    \node[pwide, minimum width=2.9cm] (e1) {Econometric Grounding\\Roy 2024, Kumar 2011,\\NABCONS 2022};
+    \node[pwide, minimum width=2.9cm, right=of e1] (m1) {Graph ML \& Calibration\\Brody 2022 (GATv2),\\Guo 2017 (Temp Scale)};
+    \node[pwide, minimum width=2.9cm, right=of m1] (g1) {Feedback \& Equilibrium\\Perdomo 2020 (Performative),\\Lacoste-Julien 2015 (PFW)};
+    \node[pwide, below=0.55cm of m1, minimum width=7.2cm] (u1) {Unified APMC Closed-Loop Architecture\\(Calibrated ST-GNN v2 + Bayesian Gate + Byzantine Multi-Origin PFW)};
+    \draw[parrow] (e1.south) -- ++(0,-0.22) -| ($(u1.north)+(-2.2,0)$);
+    \draw[parrow] (m1.south) -- (u1.north);
+    \draw[parrow] (g1.south) -- ++(0,-0.22) -| ($(u1.north)+(2.2,0)$);
+\end{tikzpicture}
+\caption{Synthesis of the seven compared research papers into the unified APMC pipeline.}
+\label{fig:p2_taxonomy}
+\end{figure}
+
+\subsection{Screening Protocol and Evaluation Dimensions}
+Each candidate publication was screened against four inclusion criteria: (a) empirical relevance to capacity-constrained perishable commodities or graph-structured networks, (b) explicit mathematical or statistical formulation, (c) reproducible benchmark validation, and (d) direct applicability to resolving Research Gaps RG1--RG4. Across all seven selected studies, we evaluate four comparative dimensions: algorithmic methodology, empirical dataset scope, headline quantitative metrics, and unresolved limitations when deployed in real-world Indian APMC supply chains.
+
+\clearpage
+\subsection{Critical Comparative Analysis of Selected Papers}
+Table~\ref{tab:p2_papers} summarizes the seven selected studies across methodology, empirical scope, headline quantitative results, and unresolved gaps addressed by our semester research project.
+
+\begin{table}[H]
+\centering
+\caption{Critical Comparison of Seven Research Papers Addressing Forecasting, Perishability, and Equilibrium.}
+\label{tab:p2_papers}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{2.3cm}L{2.5cm}L{2.3cm}L{3.4cm}Y@{}}
+\toprule
+Paper (Year) & Core Methodology & Domain / Dataset & Key Quantitative Finding & Critical Limitation / Gap \\
+\midrule
+Roy et al.~\cite{roy2024top} (RBI, 2024) & ARDL(2,2,0,0) inflation \& value-chain audit & Indian Tomato, Onion, Potato (Jul 2012--Jun 2022, $N=112$) & Tomato Log-AVU price flexibility $= -0.721^{**}$ ($p < 0.05$); farmer share $33.5\%$ & Macro monthly CPI aggregate; does not route daily village consignments \\
+NABCONS~\cite{nabcons2022postharvest} (MoFPI, 2022) & Multi-stage stratified post-harvest loss survey & 54 Indian agri crops (2020--22) & Tomato losses: $8.37\%$ farm + $3.25\%$ market ($11.62\%$ total) & Static national loss audit; lacks time-dependent transit routing decay \\
+Kumar et al.~\cite{kumar2011estimation} (2011) & FCDS \& QUAIDS demand systems & Indian NSSO household consumption & Vegetable own-price elasticity: $-0.515$ (FCDS) / $-0.917$ (QUAIDS) & Consumer quantity elasticity differs from wholesale arrival price flexibility \\
+Perdomo et al.~\cite{perdomo2020performative} (ICML, 2020) & Performative prediction \& repeated risk min. & Theoretical + credit scoring simulations & Proves models alter target distributions; defines performative stability & Single-agent/risk abstraction; omits spatial network congestion games \\
+Brody et al.~\cite{brody2022gatv2} (ICLR, 2022) & Dynamic graph attention (\texttt{GATv2}) & Synthetic \& OGB graph benchmarks & Fixes static attention ranking defect of GATv1 via dynamic query-key weights & Spatial layer alone; needs causal temporal encoder and missing-day masking \\
+Guo et al.~\cite{guo2017calibration} (ICML, 2017) & Post-hoc temperature scaling ($z/T$) & Vision \& NLP deep classifiers & Scalar $T$ cuts ECE without hurting argmax accuracy & Scalar $T$ fails to fix class-prior shift ($27.8\% \to 10.6\%$ Crash drift) \\
+Lacoste-Julien \& Jaggi~\cite{lacoste2015global} (NeurIPS, 2015) & Away-step \& Pairwise Frank--Wolfe (PFW) & Polytope convex optimization & Proves global linear convergence vs.\ $O(1/k)$ standard FW & Assumes symmetric gradient; multi-origin spoilage requires VI extension \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Key Critical Insights from Cross-Paper Audit}
+\begin{enumerate}
+    \item \emph{Price Flexibility vs.\ Quantity Elasticity Audit:} Comparing Roy et al.~\cite{roy2024top} against Kumar et al.~\cite{kumar2011estimation} (and Motkuri~\cite{motkuri2020vegetable}) reveals a subtle econometric distinction often conflated in applied agtech: $-0.721$ is an \emph{inverse price flexibility} ($\partial \ln P / \partial \ln \mathrm{AVU}$), whereas $-0.515$ and $-0.917$ are consumer \emph{quantity elasticities} ($\varepsilon_d$). Modeling clearing price via $P_j(V_j) = P_{0,j}\exp(-\gamma \max(0, V_j/C_j - 1))$ aligns its right-derivative at capacity saturation directly with $\gamma = 0.721$, while sensitivity sweeps $\gamma \in [0.40, 1.20]$ span reciprocal quantity regimes.
+    \item \emph{Why Naive Temperature Scaling Fails Under Class-Weighting:} Guo et al.~\cite{guo2017calibration} preserve class rankings via a single scalar $T$, which fails when training applies $1.25\times$ inverse-frequency Crash weights on a $27.79\%$-Crash split tested against a $10.64\%$-Crash horizon. Extending scalar scaling with validation-fit class-bias offsets $\mathbf{b}$ is necessary before Bayesian log-odds fusion.
+    \item \emph{Why Standard Frank--Wolfe Oscillates on Congestion Boundaries:} Open-loop $2/(k+2)$ Frank--Wolfe zig-zags across the piecewise-exponential kink $V_j = C_j$, whereas Pairwise Frank--Wolfe \cite{lacoste2015global} paired with exact 1D root-finding eliminates zig-zagging.
+\end{enumerate}
+
+\clearpage
+\section{Code}
+The audit script \texttt{code/practical\_02\_parameter\_audit.py} invokes the implemented inverse demand and spoilage functions in \texttt{src/routing/payoff\_functions.py} to verify RBI flexibility decay and NABCONS market-level transit retention.
+\lstinputlisting[style=codestyle]{code/practical_02_parameter_audit.py}
+
+\section{Output}
+\begin{lstlisting}[style=outputstyle]
+RBI Flexibility gamma=0.721 | NABCONS delta=0.001/hr
+Load rho=0.8 -> Clearing P= 25000.00 INR/t (Retention 100.0%)
+Load rho=1.0 -> Clearing P= 25000.00 INR/t (Retention 100.0%)
+Load rho=1.2 -> Clearing P= 21642.86 INR/t (Retention  86.6%)
+Load rho=1.5 -> Clearing P= 17433.19 INR/t (Retention  69.7%)
+Load rho=2.0 -> Clearing P= 12156.64 INR/t (Retention  48.6%)
+Dist    90 km -> Retention=0.9978 (Loss 0.22%)
+Dist   200 km -> Retention=0.9950 (Loss 0.50%)
+Dist   400 km -> Retention=0.9900 (Loss 1.00%)
+Dist   800 km -> Retention=0.9800 (Loss 2.00%)
+CHECK: Inverse demand & spoilage monotonicity PASSED.
+\end{lstlisting}
+
+\section{Observation}
+\begin{enumerate}
+    \item \emph{Piecewise-Exponential Congestion Collapse:} At baseline or under-utilized loads ($\rho \le 1.0$), clearing price remains intact at $\text{INR }25{,}000.00$/t ($100.0\%$); at $\rho = 1.5$ and $\rho = 2.0$ overload, clearing prices collapse to $69.7\%$ and $48.6\%$ of baseline, explaining why uncoordinated herding destroys margins.
+    \item \emph{Market-Level Spoilage Calibration:} Grounding $\delta = 0.001$/hr in NABCONS's $3.25\%$ market-level loss yields realistic corridor transit losses ($0.22\%$ over $90$\,km up to $2.00\%$ over $800$\,km at $40$\,km/h), cleanly separating pre-dispatch farm handling loss ($8.37\%$) from routing haulage decay.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Verification Summary for Practical 2 Literature Parameter Audit.}
+\label{tab:p2_verify}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+Verification Check & Condition Audited & Status \\
+\midrule
+Sub-Capacity Invariance & Clearing price equals baseline $\text{INR }25{,}000$/t for $\rho \in \{0.8, 1.0\}$ & Passed \\
+Strict Congestion Decay & Clearing price strictly decreases across $\rho \in \{1.0, 1.2, 1.5, 2.0\}$ & Passed \\
+Monotonic Spoilage & Saleable retention strictly decreases across $90, 200, 400, 800$\,km & Passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Critically comparing seven domain papers shows that econometric demand curves, dynamic graph attention, post-hoc calibration, performative prediction, and Pairwise Frank--Wolfe each solve only one piece of the agricultural volatility problem. Unifying their strengths while patching class-prior drift and multi-origin spoilage asymmetry yields a mathematically sound foundation for Practical 3.

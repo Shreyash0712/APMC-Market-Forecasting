@@ -1,0 +1,64 @@
+% File: docs/report/sections/04_implementation.tex
+% Role: Chapter 4 (Implementation) of the College Project Report
+% Description: Details concrete module implementation across data filtering, TimescaleDB
+% ingestion, leak-free dataset and ST-GNN v2 training, Frank-Wolfe solvers, Mesa ABM,
+% Neuro-Symbolic XAI, ONNX compilation, and the React web portal.
+% Dependencies: Included by docs/report/project_report.tex
+
+\section{Implementation}
+
+All project components are implemented in Python 3.12 (managed with uv) alongside PostgreSQL 15, TimescaleDB, PostGIS, PyTorch, PyTorch Geometric, Mesa 3.5, ONNX Runtime, and a React 19 plus TypeScript 6 interactive frontend.
+
+\subsection{Dataset Filtering and Database Ingestion Pipeline}
+
+The raw Agmarknet CSV dataset is too large to load carelessly into memory on standard workstations. The preprocessing script (\path{scripts/filter_dataset.py}) streams the raw file line-by-line using Python's built-in CSV reader and retains only records matching Tomato, Onion, Green Chilli, and Potato, compressing the dataset to 481,123 perishable records in \path{filtered_perishables.csv}.
+
+Database provisioning is containerized via Docker Compose using the TimescaleDB-HA PostgreSQL 15 image and pgAdmin4. Three ordered initialization scripts (\path{01_enable_extensions.sql}, \path{02_schema.sql}, and \path{03_constraints_and_cagg.sql}) enable TimescaleDB, PostGIS, and query statistics, create the \path{market_arrivals} hypertable partitioned on \path{record_date}, build spatial GiST and commodity-date indexes, add the natural-key unique index, and define the \path{daily_mandi_commodity_agg} continuous aggregate. The ingestion script (\path{scripts/ingest_to_db.py}) sanitizes floating-point NaN values to SQL NULL, constructs PostGIS point geometries, and executes streaming idempotent bulk inserts using ON CONFLICT DO NOTHING. State statutory APMC tax rates are seeded separately into \path{state_apmc_taxes} via \path{scripts/init_tax_db.py}.
+
+\subsection{Leak-Free Time-Series Panels and Observation Masking}
+
+Spatial graph construction (\path{scripts/build_graph.py}) connects directly to TimescaleDB (with automatic local CSV fallback when offline), groups markets by canonical state-district-market keys, filters valid Indian latitude and longitude ranges, computes geodesic distances via scikit-learn's Haversine distance utility, applies the 100 km Gaussian kernel, and saves the sparse 1,054-node, 16,805-edge graph to \path{data/processed/market_spatial_graph_v2.pt}.
+
+The PyTorch dataset class (APMCDataset in \path{src/data/apmc_dataset.py}) reindexes Tomato quotes onto a contiguous 217-day calendar grid and builds three input channels per node and day:
+\begin{enumerate}
+    \item Standardized log-price (allowing at most a bounded 3-day forward-fill for input continuity, standardized strictly using training-slice mean and standard deviation).
+    \item Standardized log-arrival quantity (computed only on truly observed positive quotes).
+    \item Binary observation indicator (1.0 when a valid positive modal price was reported, 0.0 otherwise).
+\end{enumerate}
+
+For target labeling, each day compares the true observed modal price 7 days in the future against the market's trailing 14-day observed simple moving average (requiring at least 3 real observations). Relative drops of 20 percent or worse are labeled Crash (class 1), increases of 20 percent or more are labeled Spike (class 2), intermediate shifts are labeled Stable (class 0), and any target lacking a real future quote or valid trailing baseline is assigned \path{IGNORE_INDEX = -100}.
+
+\subsection{Spatio-Temporal Graph Neural Network (ST-GNN v2) and Calibration}
+
+The core model (ST-GNN in \path{src/models/st_gnn.py}) stacks three \path{CausalConv1dBlock} layers (kernel size 3, dilations 1, 2, and 4, hidden width 32) with LayerNorm, residual projections, and ReLU activations. Both the final timestep embedding and the temporal mean pool are concatenated and projected into a 32-dimensional temporal summary. Next, a 2-head \path{GATv2Conv} layer (\path{add_self_loops=False}, \path{edge_dim=1}, dropout 0.15) aggregates spatial neighbor features using a dynamic block-diagonal batch graph builder so arbitrary batch sizes execute identically. Finally, a residual skip concatenates temporal and spatial summaries into a two-layer MLP classifier.
+
+Training (\path{scripts/train.py}) splits the 217-day timeline chronologically into 56 percent training, a 7-day embargo, 21 percent validation, a second 7-day embargo, and the remaining held-out test set (producing 101 training, 25 validation, and 17 test windows). Optimization uses AdamW (learning rate 0.002, weight decay 0.0001), cosine annealing over 15 epochs, gradient clipping (norm 1.0), and cross-entropy loss ignoring index -100 with smoothed square-root inverse-frequency class weights (with a 1.25 emphasis factor on Crash detection).
+
+Post-hoc probability calibration (\path{src/models/calibration.py}) subsequently fits scalar Temperature and class-bias shift parameters on valid validation-split logits using bounded L-BFGS-B optimization, preserving the ranking order needed for downstream risk coupling while eliminating overconfident Crash alerts.
+
+\subsection{Single-Origin and Multi-Origin Pairwise Frank-Wolfe Solvers}
+
+Economic payoff utilities in \path{src/routing/payoff_functions.py} compute bounded transit spoilage, diesel freight costs, piecewise-exponential inverse demand prices, and the closed-form concave Beckmann potential. Single-origin routing (\path{src/routing/frank_wolfe.py}) implements Pairwise Frank-Wolfe alongside Standard Frank-Wolfe and Centralized Social Optimum solvers for benchmarking. At each step, the pairwise line search runs 22 steps of one-dimensional binary search to equalize the net marginal payoffs of the best mandi and the worst active mandi.
+
+In \path{src/routing/forecast_coupling.py}, ClosedLoopForecastCoupler links calibrated ST-GNN and Bayesian Gate posteriors directly to the router by computing expected pre-congestion prices from training-split conditional median 7-day shifts and adding downside semi-deviation crash-risk penalties. High-level orchestration in \path{src/routing/router.py} and \path{src/routing/multi_origin_router.py} integrates TimescaleDB tax lookups, two-pass cartel sanitization (CartelAnomalyDetector in \path{src/routing/adversarial_defense.py}), road accessibility impedance scaling, anticipatory rogue-herder buffering, and clean percentage rounding summing to 100.00 percent. Multi-origin optimization (\path{src/routing/multi_origin_frank_wolfe.py}) runs Gauss-Seidel Pairwise Frank-Wolfe across each origin belt with 20-step directional bisection and variational-inequality gap tracking.
+
+\subsection{Mesa 3.5 Agent-Based Simulation and Misspecification Testing}
+
+Behavioral evaluation (\path{src/simulation/model.py}, \path{src/simulation/agents.py}, and \path{src/simulation/metrics.py}) uses Mesa 3.5 with isolated deterministic random number generators. Each FarmerAgent is assigned a heterogeneous daily harvest volume (1.0 to 5.0 tonnes) and a Prospect Theory loss aversion factor (default 2.25). The environment supports five distinct policy regimes:
+\begin{itemize}
+    \item \textbf{StatusQuo:} Farmers always sell at their assigned local home mandi.
+    \item \textbf{Baseline (Cobweb):} All farmers chase yesterday's highest clearing price.
+    \item \textbf{HerdingApp:} All farmers chase the highest broadcasted pre-congestion price.
+    \item \textbf{Intervention / StandardFW:} Compliant farmers sample destinations from the router's Wardrop split, dampened by each mandi's rolling exponential downside crash risk, while non-compliant agents herd.
+    \item \textbf{SocialOptimum:} Centralized welfare-maximizing planner benchmark.
+\end{itemize}
+
+To avoid circular validation where the router sees exact simulator parameters, a dedicated misspecification layer introduces unobserved daily capacity shocks, heterogeneous noisy market elasticities, baseline price shocks, noisy planner price observations, and stochastic spoilage rates, plus an EWMA Prospect Theory dynamic trust evolution mode.
+
+\subsection{Three-Tier Advisory Pipeline and Bayesian Log-Odds Gate}
+
+Explainability and shock adaptation live inside \path{src/explainability/}. STGNNExplainer (\path{graph_explainer.py}) calls \path{forward_with_attention} once, averages across attention heads to rank the top 3 influential neighboring mandis, and uses \path{torch.autograd.grad} (without mutating model parameter gradients) to rank the top 3 salient lag days. NewsRetriever (\path{news_retriever.py}) searches Tavily for localized weather, flood, or strike context around the target mandi cluster. AdvisoryGenerator (\path{advisory_generator.py}) strips prompt-injection brackets from external snippets and queries Groq (\path{qwen/qwen3.8-27b}) to synthesize a 2 to 3 sentence advisory, automatically falling back to a clean deterministic template offline. BayesianExogenousGate (\path{exogenous_gate.py}) combines supply disruption and road accessibility signals into an effective shock score and updates log-prior probabilities across Stable, Crash, and Spike before normalizing via softmax.
+
+\subsection{ONNX Model Export and Interactive Web Simulation Portal}
+
+For portable cross-platform inference, \path{scripts/export_to_onnx.py} compiles ST-GNN v2 at ONNX opset 17 with dynamic batch axes into \path{data/processed/st_gnn_v2.onnx}, wrapped by STGNNInferenceEngine (\path{src/models/onnx_inference.py}) with tuned sequential CPU session threading. Finally, an interactive single-page web application in \path{web/} built with React 19, TypeScript 6, Vite 8, KaTeX, and Oxlint (configured for Cloudflare static asset deployment via \path{web/wrangler.jsonc}) presents an archival Phase 1 to 6E research paper interface with client-side TypeScript mirrors of the Pairwise Frank-Wolfe solver, Bayesian Gate, Cartel Detector, and Mesa simulator alongside the full gallery of 12 publication figures.

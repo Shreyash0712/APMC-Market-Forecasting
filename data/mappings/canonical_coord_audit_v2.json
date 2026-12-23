@@ -1,0 +1,477 @@
+{
+  "total_canonical_markets": 1466,
+  "geocoding_targets": 134,
+  "border_coastal_tolerated": 9,
+  "resolution_stats": {
+    "osm_yard": 0,
+    "nominatim_town": 78,
+    "district_centroid": 56,
+    "unresolved": 0
+  },
+  "by_coord_precision": {
+    "yard": 1048,
+    "town": 362,
+    "district_centroid": 56
+  },
+  "by_coord_source": {
+    "idp_new": 1039,
+    "idp_old": 284,
+    "nominatim_town": 78,
+    "district_centroid": 56,
+    "idp_new_repaired": 9
+  },
+  "polygon_validated_true": 1466,
+  "non_null_coords": 1466,
+  "repairs_sample": [
+    {
+      "state": "Andhra Pradesh",
+      "district": "Annamayya",
+      "market": "Valmikipuram Apmc",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        13.6574,
+        78.6974
+      ],
+      "precision": "town"
+    },
+    {
+      "state": "Andhra Pradesh",
+      "district": "Chittoor",
+      "market": "V. Kota Sub-Yard Of Amc Palamaneru",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        13.2161,
+        79.0973
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Arunachal Pradesh",
+      "district": "Lower Subansiri",
+      "market": "Ziro Apmc",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        27.5387,
+        93.8154
+      ],
+      "precision": "town"
+    },
+    {
+      "state": "Assam",
+      "district": "Dhubri",
+      "market": "Dhubri Apmc",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        26.0228,
+        89.9779
+      ],
+      "precision": "town"
+    },
+    {
+      "state": "Assam",
+      "district": "Hojai",
+      "market": "Gandhimaidan Apmc",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        25.9629,
+        92.9818
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Assam",
+      "district": "Nagaon",
+      "market": "Doomdumia Apmc",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        26.3314,
+        92.7525
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Assam",
+      "district": "Sivasagar",
+      "market": "Chairaideo Apmc",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        26.9835,
+        94.6394
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Delhi",
+      "district": "Delhi",
+      "market": "Fruit&Vegetable Market,Gazipur Apmc",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        28.6233,
+        77.3267
+      ],
+      "precision": "town"
+    },
+    {
+      "state": "Haryana",
+      "district": "Kurukshetra",
+      "market": "Pipli Apmc",
+      "reason": "severe_outside_1266.4km",
+      "old": [
+        20.1136,
+        85.8315
+      ],
+      "new": [
+        29.9767,
+        76.8924
+      ],
+      "precision": "town"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Bilaspur",
+      "market": "Smy Namhol",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.3381,
+        76.7612
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Chamba",
+      "market": "Pmy Chamba",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.6923,
+        76.1632
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Hamirpur",
+      "market": "Pmy Hamirpur",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.654,
+        76.5404
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Hamirpur",
+      "market": "Smy Nadaun",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.654,
+        76.5404
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "market": "Pmy Kangra",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.0769,
+        76.2986
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "market": "Smy Baijnath",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.0769,
+        76.2986
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "market": "Smy Dharamshala",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.0769,
+        76.2986
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "market": "Smy Jaisinghpur",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.0769,
+        76.2986
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "market": "Smy Jassur",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.0769,
+        76.2986
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "market": "Smy Jwalaji",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.0769,
+        76.2986
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "market": "Smy Nagrota Bagwan",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.0769,
+        76.2986
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "market": "Smy Palampur",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        32.0769,
+        76.2986
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kullu",
+      "market": "Pmy Kullu",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.9579,
+        77.1089
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kullu",
+      "market": "Smy Bhuntar",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.9579,
+        77.1089
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Kullu",
+      "market": "Smy Chauri Bihal",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.9579,
+        77.1089
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Mandi",
+      "market": "Pmy Kangni Mandi",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.6517,
+        77.0093
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Mandi",
+      "market": "Smy Chail Chowk",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.6517,
+        77.0093
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Mandi",
+      "market": "Smy Dhanotu",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.6517,
+        77.0093
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Mandi",
+      "market": "Smy Jogindernagar",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.6517,
+        77.0093
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Mandi",
+      "market": "Smy Takoli",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.6517,
+        77.0093
+      ],
+      "precision": "district_centroid"
+    },
+    {
+      "state": "Himachal Pradesh",
+      "district": "Shimla",
+      "market": "Pmy Dhalli Shimla",
+      "reason": "missing",
+      "old": [
+        null,
+        null
+      ],
+      "new": [
+        31.104,
+        77.1708
+      ],
+      "precision": "district_centroid"
+    }
+  ]
+}

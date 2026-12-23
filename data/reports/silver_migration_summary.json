@@ -1,0 +1,38 @@
+{
+  "elapsed_sec": 181.7,
+  "archives": [
+    {
+      "source": "idp_new",
+      "batch_id": "13704a04-c723-402f-820e-8e950afd826e",
+      "raw_filtered_rows": 481123,
+      "clean_prices": 481109,
+      "clean_arrivals": 468236,
+      "dropped_negative_price": 0,
+      "dropped_inverted_price": 14,
+      "zero_price_masked": 0,
+      "wide_spread_flagged": 317,
+      "arrivals_dedup_identical_var": 2573,
+      "arrivals_suspected_10x_dup": 172,
+      "min_date": "2025-10-27",
+      "max_date": "2026-05-31",
+      "unique_markets": 1466
+    },
+    {
+      "source": "idp_old",
+      "batch_id": "dc99d718-4536-4bee-9d9a-ec3e3c04c351",
+      "raw_filtered_rows": 3629482,
+      "clean_prices": 3627101,
+      "clean_arrivals": 3627380,
+      "dropped_negative_price": 0,
+      "dropped_inverted_price": 279,
+      "zero_price_masked": 0,
+      "wide_spread_flagged": 1774,
+      "arrivals_dedup_identical_var": 2102,
+      "arrivals_suspected_10x_dup": 0,
+      "min_date": "2021-01-01",
+      "max_date": "2025-10-26",
+      "unique_markets": 2139,
+      "total_rows_scanned": 22642741
+    }
+  ]
+}

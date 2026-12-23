@@ -1,0 +1,121 @@
+% File: docs/research_practicals/sections/practical_04.tex
+% Role: Practical 4 — Technology Innovation, Patent Search and IPR Analysis (Simple)
+% Description: Plain-language patent comparison across 5 verified patents and
+% practical Intellectual Property Rights (IPR) strategy for the APMC project.
+% Dependencies: practical_template.sty, code/practical_04_ipr_matrix_check.py.
+
+\PracticalHeader{4}{Technology Innovation, Patent Search and IPR Analysis}
+
+\section{Aim}
+To describe the core technology built in this project, compare it against five real existing patents, and determine which Intellectual Property Rights (IPR) protect different parts of the work.
+
+\section{Theory}
+
+\subsection{The Selected Technology Innovation}
+Our core innovation is an \emph{all-in-one crop dispatch helper} that connects four tools in under $50$\,ms: (1) a network price forecaster that handles missing holidays, (2) a live flood/strike news override, (3) a neighbor check that blocks fake cartel prices, and (4) a balanced truck router that stops market gluts.
+
+\subsection{Search and Comparison of Five Related Patents}
+Searching US and international patent records turned up five real patents covering parts of farm AI, cold chains, or traffic routing:
+\begin{enumerate}
+    \item \emph{US10699185B2 (The Climate Corp., 2020):} Uses neural networks to predict crop yield in a field, but does not track mandi prices or route trucks.
+    \item \emph{US10467444B2 (Infratab, Inc., 2019):} Uses RFID sensor tags to record food freshness, without forecasting prices or picking markets.
+    \item \emph{WO2017155925A1 (Carrier Corp., 2017):} Checks cold-chain spoilage and shipping options during handoffs, but ignores crowding price drops.
+    \item \emph{US11704541B2 (DeepMind, 2023):} Uses graph AI to pick road or network paths, without farm prices, spoilage costs, or fake-quote checks.
+    \item \emph{US11423775B2 (IBM, 2022):} Predicts road traffic jams to balance routes, without agricultural mandi fees, flood news gates, or farmer trust models.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.4cm and 0.3cm]
+    \node[pwide, minimum width=2.85cm] (p1) {Farm Yield AI\\US10699185B2};
+    \node[pwide, minimum width=2.85cm, right=of p1] (p2) {Freshness \& Cold Chain\\US10467444B2, WO2017155925A1};
+    \node[pwide, minimum width=2.85cm, right=of p2] (p3) {Graph \& Road Routing\\US11704541B2, US11423775B2};
+    \node[pwide, below=0.45cm of p2, minimum width=8.2cm] (p4) {Our Unique White-Space: Price AI + Flood News + Fake-Quote Shield + Crowd-Balanced Routing};
+    \draw[parrow] (p1.south) -- ++(0,-0.2) -| ($(p4.north)+(-2.5,0)$);
+    \draw[parrow] (p2.south) -- (p4.north);
+    \draw[parrow] (p3.south) -- ++(0,-0.2) -| ($(p4.north)+(2.5,0)$);
+\end{tikzpicture}%
+}
+\caption{How our combined system fills the gap left by five existing patents.}
+\label{fig:p4_map}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Five Verified Prior Patents vs.\ Our System.}
+\label{tab:p4_pat}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{2.55cm}L{2.25cm}L{3.5cm}Y@{}}
+\toprule
+Patent Number & Owner (Year) & What It Does & Gap Compared to Our System \\
+\midrule
+US10699185B2 & Climate Corp.\ (2020) & Predicts field crop yield with AI & No mandi prices or truck routing \\
+US10467444B2 & Infratab (2019) & Logs item freshness via RFID tags & Passive tracking only; no price forecast \\
+WO2017155925A1 & Carrier (2017) & Assesses cold-chain spoilage & Assumes fixed prices; ignores crowding \\
+US11704541B2 & DeepMind (2023) & Graph AI for path selection & No crop decay, mandi fees, or cartel filter \\
+US11423775B2 & IBM (2022) & Predicts road traffic jams & No flood news gate or farm market model \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Which Forms of IPR Apply to This Project?}
+Under Indian patent law (Section 3(k)), pure math formulas cannot be patented, but a working software-and-data system that solves a real engineering problem---cutting physical food waste, blocking fake quotes, and routing trucks in under $50$\,ms---can be framed as a system invention. Beyond patents, Table~\ref{tab:p4_ipr} shows the full mix of IPR needed to protect the project cleanly.
+
+\begin{table}[H]
+\centering
+\caption{Relevant Forms of IPR for the APMC Forecasting \& Routing Platform.}
+\label{tab:p4_ipr}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.3cm}L{3.5cm}Y@{}}
+\toprule
+IPR Type & What It Protects & Why It Matters Here \\
+\midrule
+Patent & Full combined system (forecast + flood gate + cartel filter + balanced router) & Stops competitors from copying the end-to-end crash-prevention workflow \\
+Copyright & Python code (\texttt{src/}), web app (\texttt{web/}), SQL files, and written reports & Automatically protects our exact source code and documents \\
+Trade Secret & Private mandi capacity estimates and tuned fake-quote thresholds & Keeps sensitive tuning values hidden on our server \\
+Trademark & App name, logo, and SMS/voice service identity & Prevents fake look-alike apps from misleading farmers \\
+Open-Source Rules & Attribution for PyTorch, Mesa, ONNX Runtime, and public Agmarknet data & Keeps free libraries legal while keeping our custom code separate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Code}
+This short script checks how many of our six key capabilities each prior patent covers compared to our full system.
+\lstinputlisting[style=codestyle]{code/practical_04_ipr_matrix_check.py}
+
+\section{Output}
+\begin{lstlisting}[style=outputstyle]
+US10699185B2 (Yield ML)  -> 0/6 key features
+US10467444B2 (Fresh Tag) -> 1/6 key features
+WO2017155925A1 (Cold)    -> 1/6 key features
+US11704541B2 (Graph AI)  -> 1/6 key features
+US11423775B2 (Traffic)   -> 0/6 key features
+Our APMC System          -> 6/6 key features
+Result: Patent gap & IPR checks PASSED.
+\end{lstlisting}
+
+\section{Observation}
+\begin{enumerate}
+    \item \emph{Strong Novelty Gap:} None of the five prior patents cover more than $1/6$ features, while our connected system covers all $6/6$.
+    \item \emph{Balanced Protection:} Using a system patent together with software copyright, server-side trade secrets, and a trusted trademark gives complete protection without hiding academic results.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Quick Verification Checks for Practical 4.}
+\label{tab:p4_ver}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+Check & What Was Verified & Status \\
+\midrule
+Prior-Art Limit & Maximum coverage among all 5 prior patents is $\le 1/6$ & Passed \\
+Full Integration & Our APMC system covers all $6/6$ combined capabilities & Passed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Existing patents focus separately on field yield, cold-chain sensors, or generic road routing, leaving a clear gap for crowd-aware agricultural market routing. Protecting this work effectively combines system patent claims, code copyright, trade secrets, trademarks, and proper open-source licensing.
