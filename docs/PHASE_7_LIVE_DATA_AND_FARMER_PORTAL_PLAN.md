@@ -147,17 +147,15 @@ Empirical scan (`2026-12-19`) across local archives proved **why blind coordinat
   - **ONNX parity:** `9.54e-7` max delta, `0 / 1,466` mismatches; **PyTorch Eager CPU = `62.27 ms`** (recommended serving backend vs `245.97 ms` ORT).
 - **Next Technical Step:** **Phase 7.4** — lightweight FastAPI serving layer (`/v1/mandis`, `/v1/route`, `/v1/advisory`, `/v1/health/freshness`) separating deterministic PyTorch + Frank-Wolfe outputs from natural-language templates (and optionally extending `ST_GNN v3` to `Onion`, `Potato`, `Green Chilli`!).
 
-### Phase 7.4 — Serving Layer, Prospective Live Scoring & Targeted Model Rigor *(NEXT)*
+### Phase 7.4 — Serving Layer, Prospective Live Scoring & Targeted Model Rigor *(7.4A DONE — 7.4B NEXT)*
 
-#### 7.4A — Targeted `ST_GNN v3` Tests & Improvements *(Do Before Farmer Launch)*
-1. **Must-do (no retraining needed):**
-   - Run `scripts/test_st_gnn_v3.py` across all 4 checkpoints (`graph` invariants, `B=1/B=2` equivariance, Modality Dropout simplex check, live `2026-12-17` smoke test, and **validation-derived PR-curve alert thresholds** replacing naive `argmax` on rare-event crops).
-   - Sync fresh `2026-12-18 → today` prices via `scripts/sync_live_data.py --write-silver --write-db`.
-2. **High-ROI scientific checks (targeted retraining only if justified):**
-   - **6-Year `Causal TCN` (No-Graph) Ablation + Multi-Seed Variance (3 seeds):** proves how much of `v3`'s gain over `7-Day Seasonal Naive` comes from `GATv2` spatial contagion vs `local_rel_dev` + `sin`/`cos` seasonality.
-   - **Exogenous Weather / Rainfall & Festival Features (Ch 7–9):** address irreducible monsoon/harvest shocks that limit Crash AP margins (`+0.01` to `+0.07` over naive; Onion `Test A` `-0.013`).
-   - **Closed-Loop `v3` Routing Coupling + `Mesa 3.5` Replay:** wire calibrated `v3` probabilities (`PyTorch Eager` `29–62 ms`) into `src/routing/forecast_coupling.py` and re-benchmark against `v2`!
-   - **Multi-Task / Joint Commodity Graph (Optional `v4`):** test whether cross-crop correlation (e.g., Onion/Tomato/Potato substitution shocks) improves `Onion` Crash AP without hurting latency.
+#### 7.4A — Core `ST_GNN v3` Proofs & Verification *(DONE — 2026-12-24, [PHASE_7_4A_V3_CORE_VALIDATION.md](PHASE_7_4A_V3_CORE_VALIDATION.md))*
+- **`scripts/test_st_gnn_v3.py` (All Pass):** Graph hygiene (`1,466` nodes, `23,413` edges, 100% self-loops & polygon-valid), `B=2` equivariance (`Δ ≤ 4.17e-7`), modality-drop MAD (`0.0147–0.0279`), validation-derived PR thresholds, live `2026-12-17` smoke latency (`38.5–84.5 ms`).
+- **6-Year `TemporalCausalTCN` (No-Graph) Ablation (`s=42`):** Without the graph, `CausalTCN` ties Naive on `Test A` (`0.5205 / 0.4940`) and loses on live `Test B` (`0.3886 / 0.2574`). `GATv2` (`ST_GNN v3`, `s=42`) adds **`+0.0241 / +0.0762`** (`Test A`) and **`+0.0404 / +0.0127`** (`Test B`).
+- **3-Seed Variance (`{42, 123, 2026}`):** `Test A` **`0.5407 ± 0.0145` / `0.5567 ± 0.0157`** (`3/3` beat Naive); `Test B Live` **`0.4045 ± 0.0234` / `0.2661 ± 0.0036`** (all 3 beat Naive on Spike AP, only `s=42` beat Naive `0.4094` on Crash AP — flags live Crash variance for weather/ensemble work).
+- **Decomposed XAI Fidelity (`45` nodes, `22` states):** `spatial_all_nbrs` jumped **`18.75×`** vs `v2` (`0.0012 → 0.0225`, uncal `0.0304`), `Fidelity- = 0.0412`. Diagnosed `temporal_top3 = -0.0038` as `44 / 45` `Stable` predictions (`mean_baseline` moves deviating nodes toward `Stable`, whereas `1 Crash` node gave `+0.2606`).
+- **4-Crop Closed-Loop `ST_GNN v3 → PFW` (`7,112` dispatches, `16` hubs, `8` states, `41.4–88.9 ms`):** `Cal v3+PFW` wins **`16 / 16`** regimes over `Static PFW (SMA_14)` on **both** profit (`+0.6` to `+579.1 INR/t`) and lower Crash Exposure (`-0.07` to `-1.55 pp`), and beats `Herding` by `+7,510` to `+25,001 INR/t`. Honest finding: `Uncal v3+PFW` edged `Cal v3+PFW` by `+22` to `+158 INR/t` in `15 / 16` regimes because `T+b` biases damp risk penalties (`cvar_weight=0.35`).
+- **Optional Future `v4` Upgrades (Deferred Until After 7.4B/C):** Exogenous weather/rainfall & festival features (Ch 7–9), validation-tuned `cvar_weight` / `b=0` routing coupling, and multi-task cross-crop graphs.
 
 #### 7.4B — Lightweight FastAPI Serving Layer (`src/api/`)
 - Endpoints with strict Pydantic contracts (separating deterministic numbers from natural-language templates — prerequisite for Phase 8):

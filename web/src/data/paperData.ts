@@ -457,15 +457,49 @@ export const PHASE_7_V3_ROWS: Phase7V3Row[] = [
   },
 ];
 
-export const PHASE_7_4_ROADMAP_ROWS = [
+export interface Phase74ACoreRow {
+  proof: string;
+  scope: string;
+  keyResult: string;
+  statusNote: string;
+}
+
+export const PHASE_7_4A_CORE_ROWS: Phase74ACoreRow[] = [
   {
-    step: 'Phase 7.4A',
-    focus: 'Model Rigor & Alerting',
-    deliverable:
-      'Validation-fit PR thresholds, multi-seed variance check, Causal-TCN 6-yr spatial ablation, and v3 closed-loop routing benchmark.',
+    proof: '6-Yr Spatial Ablation',
+    scope: 'Tomato, 7-ch (s=42)',
+    keyResult: 'GATv2 +0.024/+0.076 AP (Test A), +0.040/+0.013 (Test B*)',
+    statusNote: 'CausalTCN loses on Test B* Crash (0.3886 vs 0.4094 Naive)',
   },
   {
-    step: 'Phase 7.4B',
+    proof: '3-Seed Variance',
+    scope: 'Seeds {42, 123, 2026}',
+    keyResult: 'Test A: 0.5407±0.0145 / 0.5567±0.0157 AP',
+    statusNote: 'Test B*: 0.4045±0.0234 / 0.2661±0.0036 (1/3 beat Crash Naive)',
+  },
+  {
+    proof: 'Decomposed XAI',
+    scope: '45 nodes, 22 states',
+    keyResult: 'Spatial-all Fid+ 0.0225 (18.75× v2), Fid− 0.0412',
+    statusNote: '44/45 predicted Stable; single Crash node temp Fid+ +0.2606',
+  },
+  {
+    proof: 'Closed-Loop Routing',
+    scope: '4 crops, 7,112 dispatches',
+    keyResult: '16/16 wins vs Static PFW (+0.6 to +579.1 INR/t)',
+    statusNote: 'Lower Crash exp. 16/16; 41.4–88.9 ms E2E; Uncal edges 15/16',
+  },
+];
+
+export const PHASE_7_4_ROADMAP_ROWS = [
+  {
+    step: 'Phase 7.4A (Done)',
+    focus: 'Core v3 Validation',
+    deliverable:
+      'PR alert thresholds, 6-yr Causal-TCN ablation, 3-seed variance, decomposed XAI, and 4-crop closed-loop PFW routing (7,112 dispatches).',
+  },
+  {
+    step: 'Phase 7.4B (Next)',
     focus: 'Serving API (FastAPI)',
     deliverable:
       'Endpoints /v1/mandis, /v1/route, /v1/advisory, /v1/health/freshness using PyTorch Eager CPU (29–62 ms) + deterministic number slots.',

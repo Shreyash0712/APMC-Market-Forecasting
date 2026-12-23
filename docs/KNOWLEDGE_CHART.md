@@ -180,6 +180,10 @@ This document maps the technologies, mathematical algorithms, and economic theor
 - **What it is:** 7-channel split-masked input representation (`log_p`, `log_v`, `price_obs`, `vol_obs`, `sin_doy`, `cos_doy`, `local_rel_dev = clip((P_t - SMA_14(t))/SMA_14(t), -2, 2)`) trained with `p=0.25` random volume-channel masking so one model serves both full-channel historical data and price-only live `data.gov.in` feeds (`98.6–98.8%` AP retained), paired with epoch-rotated stride (`phase = (ep-1) % stride`) sweeping all `1,441` windows every `4` epochs (`4×` faster CPU training).
 - **Where used:** `src/data/apmc_dataset_v3.py`, `scripts/build_graph_v3.py`, `scripts/train_v3.py`, `data/processed/st_gnn_v3_meta.json`, `docs/PHASE_7_3B_ST_GNN_V3_SUMMARY.md`.
 
+### Probability Calibration (`T+b`) vs. Decision-Focused Risk Penalty Coupling & Multi-Seed Variance
+- **What it is:** Empirical separation between *probability quality* (minimizing NLL/ECE via negative class-bias logits `b_crash, b_spike < 0` for honest rare-event risk display) and *decision payoff* (where those same negative biases shrink CVaR downside penalties inside `ClosedLoopForecastCoupler`, allowing lightly tilted uncalibrated posteriors to edge calibrated ones in `15/16` routing regimes). Paired with multi-seed variance reporting (`mean ± std`) and matched-backbone no-graph ablation (`TemporalCausalTCN`).
+- **Where used:** `scripts/benchmark_v3_ablation_and_seeds.py`, `scripts/benchmark_v3_xai_and_closed_loop.py`, `docs/PHASE_7_4A_V3_CORE_VALIDATION.md`.
+
 ### BHASHINI & AI4Bharat (`IndicConformer`, `IndicTrans2`, `Indic-TTS`)
 - **What it is:** India's open Digital Public Good multilingual speech/translation stack covering all 22 constitutionally scheduled Indian languages (`ASR → NMT → TTS`), paired with slot-protected deterministic templating so numeric prices and Wardrop allocations are never hallucinated by an LLM.
 - **Where planned:** Accessible mobile-first farmer PWA (`farmer-web/`, Phase 8).

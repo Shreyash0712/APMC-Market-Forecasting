@@ -9,7 +9,11 @@
  */
 
 import React from 'react';
-import { PHASE_7_4_ROADMAP_ROWS, PHASE_7_V3_ROWS } from '../../data/paperData';
+import {
+  PHASE_7_4A_CORE_ROWS,
+  PHASE_7_4_ROADMAP_ROWS,
+  PHASE_7_V3_ROWS,
+} from '../../data/paperData';
 import { AuditNote, PaperFigure } from './PaperPrimitives';
 
 export const Section7BPhase7V3: React.FC = () => {
@@ -97,17 +101,51 @@ export const Section7BPhase7V3: React.FC = () => {
         </table>
       </div>
 
+      <div className="booktabs-wrap">
+        <div className="booktabs-caption">
+          <strong>Table 6D.</strong> Phase 7.4A core scientific validation of{' '}
+          <code>ST_GNN v3</code>: spatial graph ablation, multi-seed variance, decomposed XAI
+          fidelity, and 4-crop closed-loop Pairwise Frank-Wolfe routing across both full-channel{' '}
+          <em>Test A</em> and live price-only <em>Test B*</em>.
+        </div>
+        <table className="booktabs">
+          <thead>
+            <tr>
+              <th>Validation Proof</th>
+              <th>Scope</th>
+              <th>Primary Verified Result</th>
+              <th>Honest Caveat / Nuance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PHASE_7_4A_CORE_ROWS.map((row) => (
+              <tr key={row.proof}>
+                <td>
+                  <strong>{row.proof}</strong>
+                </td>
+                <td>{row.scope}</td>
+                <td>{row.keyResult}</td>
+                <td>{row.statusNote}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       <div className="paper-prose paper-column">
         <AuditNote label="Honest Model Critique &amp; Next-Phase Focus">
-          While <code>v3</code> fixes <code>v2</code>&rsquo;s deficit against{' '}
-          <code>7-Day Seasonal Naive</code>, Crash AP margins over naive remain modest (+0.01 to
-          +0.07, and &minus;0.013 on Onion Test A). Three targeted upgrades precede large-scale
-          farmer rollout: (1) use <strong>PR-tuned probability alert thresholds</strong> rather
-          than raw <code>argmax</code> on rare-event crops (Onion/Potato/Green Chilli); (2) test
-          live <strong>weather/festival features</strong> and a <strong>6-year Causal-TCN
-          ablation</strong> to quantify spatial gain over the longer horizon; and (3) pair
-          seasonal capacity priors with <strong>prospective 7-day live forecast grading</strong>{' '}
-          while awaiting an official DMI/Agmarknet token for live arrival volumes.
+          <code>Phase 7.4A</code> confirms two core hypotheses and surfaces two real boundaries:
+          the <code>GATv2</code> spatial graph drives gains over <code>7-Day Seasonal Naive</code>{' '}
+          (<code>TemporalCausalTCN</code> loses on live Crash AP), and closed-loop{' '}
+          <code>Cal v3+PFW</code> wins <strong>16 / 16</strong> crop&ndash;split&ndash;load regimes
+          (+0.6 to +579.1 INR/t, lower Crash exposure in 16 / 16) within 41.4&ndash;88.9 ms.
+          However: (1) on live price-only <em>Test B*</em> Tomato Crash AP, 3-seed mean is{' '}
+          <code>0.4045 &plusmn; 0.0234</code> (only seed 42 beat naive <code>0.4094</code>),
+          highlighting exogenous weather/arrival need; and (2) uncalibrated <code>v3+PFW</code>{' '}
+          slightly edged <code>Cal v3+PFW</code> in 15 / 16 regimes (+22 to +158 INR/t) because{' '}
+          <code>T+b</code> negative class biases damp <code>cvar_weight = 0.35</code> risk
+          penalties. Display calibrated probabilities to farmers and tune routing{' '}
+          <code>cvar_weight</code> strictly on validation data in Phase 7.4B.
         </AuditNote>
 
         <h3 className="paper-h3">7B.1 Next Execution Roadmap (Phase 7.4 &rarr; Phase 8)</h3>

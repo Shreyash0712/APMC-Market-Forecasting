@@ -83,3 +83,8 @@ All 4 crops share `market_spatial_graph_v3.pt` (`1,466` polygon-validated nodes,
   - **Potato:** `st_gnn_weights_v3_potato.pt`, `st_gnn_v3_potato.onnx`, `st_gnn_v3_potato_meta.json`, `phase7/st_gnn_v3_potato_eval.json`
   - **Green Chilli:** `st_gnn_weights_v3_green_chilli.pt`, `st_gnn_v3_green_chilli.onnx`, `st_gnn_v3_green_chilli_meta.json`, `phase7/st_gnn_v3_green_chilli_eval.json`
 - `db_init/05_gold_materialized.sql` *(saved for offline refresh; training used Silver Parquet)*
+
+---
+
+## 6. Follow-Up Validation (Phase 7.4A — DONE)
+See [PHASE_7_4A_V3_CORE_VALIDATION.md](PHASE_7_4A_V3_CORE_VALIDATION.md) for the 6-year `TemporalCausalTCN` spatial ablation (`GATv2` `+0.0241 / +0.0762` Test A, `+0.0404 / +0.0127` Test B at `s=42`), 3-seed variance (`Test A` `0.5407±0.0145 / 0.5567±0.0157`; `Test B` `0.4045±0.0234 / 0.2661±0.0036`), decomposed XAI fidelity (`spatial_all_nbrs` `18.75×` over `v2`), and 4-crop closed-loop `ST_GNN v3 → PFW` routing (`16 / 16` wins over `Static PFW` across `7,112` dispatches in `41.4–88.9 ms`).
