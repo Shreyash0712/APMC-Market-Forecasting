@@ -1,17 +1,19 @@
 {
-  "run_at_utc": "2026-12-30T18:58:38.644484+00:00",
-  "elapsed_sec": 141.52,
+  "run_at_utc": "2026-12-30T19:18:11.942395+00:00",
+  "runner": "gh_daily_sync",
+  "elapsed_sec": 4.93,
   "latest_forecast_date": "2026-12-29",
   "staleness_days": 2,
   "sync": {
-    "skipped": false,
-    "synced_range": "2026-12-18..2026-12-30",
-    "days_attempted": 13
+    "latest_before": "2026-12-29",
+    "days_synced": [],
+    "clean_rows_added": 0,
+    "quarantine_flagged": 0
   },
   "audit_log": {
-    "written": 1417,
-    "skipped_existing": 0,
-    "path": "C:\\Users\\YASHVI Sharma\\OneDrive\\Desktop\\APMC Market Forecasting\\data\\processed\\phase7\\audit\\predictions\\forecast_2026-12-29_st_gnn_v3.parquet"
+    "written": 0,
+    "skipped_existing": 1417,
+    "path": "/home/runner/work/APMC-Market-Forecasting/APMC-Market-Forecasting/data/processed/phase7/audit/predictions/forecast_2026-12-29_st_gnn_v3.parquet"
   },
   "prospective_grading": {
     "matured_groups_scored": 0,
