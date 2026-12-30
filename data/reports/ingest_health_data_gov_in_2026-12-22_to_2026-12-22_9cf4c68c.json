@@ -1,0 +1,22 @@
+{
+  "batch_id": "9cf4c68c-6296-46e9-866b-028edee92d3e",
+  "source": "data_gov_in",
+  "evaluated_at_ist": "2026-12-31T00:27:01.560511+05:30",
+  "raw_prices": 2871,
+  "raw_arrivals": 0,
+  "clean_prices": 2855,
+  "clean_arrivals": 0,
+  "price_observed_ratio": 1.0,
+  "volume_observed_ratio": 0.0,
+  "quarantine_rejected": 0,
+  "quarantine_flagged": 1,
+  "quarantine_by_rule": {
+    "extreme_price_spread_gt_20x": 1
+  },
+  "unresolved_market_hits": 912,
+  "mad_outlier_flags": 28,
+  "spatial_outlier_flags": 0,
+  "max_price_date": "2026-12-22",
+  "max_arrival_date": null,
+  "states_covered": 27
+}

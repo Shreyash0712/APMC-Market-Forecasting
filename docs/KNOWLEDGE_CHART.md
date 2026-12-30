@@ -184,6 +184,14 @@ This document maps the technologies, mathematical algorithms, and economic theor
 - **What it is:** Empirical separation between *probability quality* (minimizing NLL/ECE via negative class-bias logits `b_crash, b_spike < 0` for honest rare-event risk display) and *decision payoff* (where those same negative biases shrink CVaR downside penalties inside `ClosedLoopForecastCoupler`, allowing lightly tilted uncalibrated posteriors to edge calibrated ones in `15/16` routing regimes). Paired with multi-seed variance reporting (`mean ± std`) and matched-backbone no-graph ablation (`TemporalCausalTCN`).
 - **Where used:** `scripts/benchmark_v3_ablation_and_seeds.py`, `scripts/benchmark_v3_xai_and_closed_loop.py`, `docs/PHASE_7_4A_V3_CORE_VALIDATION.md`.
 
+### FastAPI Serving Layer, Seasonal Capacity Priors & Slot-Protected Advisories (`Phase 7.4B`)
+- **What it is:** Stateless Pydantic v2 serving layer running all 4 `ST_GNN v3` checkpoints on **PyTorch Eager CPU** (`38.79–55.95 ms` warm) with `1.41 s` startup via offline-cached 35-day serving snapshots and month-matched `2021–May 2026` median capacity priors (`capacity_mode="seasonal_prior"` when live arrivals are absent). Exposes strict deterministic routing (`MultiOriginRouter` + `CartelAnomalyDetector` + `BayesianExogenousGate`, `4.41 ms` solve / `8.79 ms` HTTP) and **slot-protected advisory payloads** separating verified numbers (`AdvisorySlots`) from natural-language prose so future Phase 8 translation (`IndicTrans2`) never hallucinates prices or splits.
+- **Where used:** `src/api/` (`schemas.py`, `model_store.py`, `service.py`, `app.py`), `scripts/build_serving_priors.py`, `scripts/test_phase7_4b_api.py`.
+
+### Zero-Leakage Prospective Forecast Audit Log & Population Stability Index (PSI) Drift (`Phase 7.4C`)
+- **What it is:** Immutable daily prediction log (`ON CONFLICT DO NOTHING` in TimescaleDB + partitioned Parquet) freezing `sma_14_inr_q`, logits, and calibrated probabilities at issuance time (`target_date = forecast_date + 7`), auto-scored 7 real days later with tie-safe step-function `AP`, `ECE`, `CrashECE`, `Brier`, and quantile-binned **Population Stability Index** ($\text{PSI} = \sum_b (q_b - p_b)\ln(q_b/p_b)$; `<0.10` OK, `0.10–0.25` moderate, `≥0.25` significant drift).
+- **Where used:** `db_init/06_forecast_audit_log.sql`, `src/monitoring/` (`drift.py`, `audit_store.py`), `scripts/daily_pipeline_7_4c.py`, `scripts/test_phase7_4c.py`, `data/reports/prospective_scorecard.json`.
+
 ### BHASHINI & AI4Bharat (`IndicConformer`, `IndicTrans2`, `Indic-TTS`)
 - **What it is:** India's open Digital Public Good multilingual speech/translation stack covering all 22 constitutionally scheduled Indian languages (`ASR → NMT → TTS`), paired with slot-protected deterministic templating so numeric prices and Wardrop allocations are never hallucinated by an LLM.
 - **Where planned:** Accessible mobile-first farmer PWA (`farmer-web/`, Phase 8).

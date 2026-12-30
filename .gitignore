@@ -9,7 +9,17 @@ __pycache__/
 .env
 
 # Database Data / Graph caches
-data/processed/
+data/processed/*
+# Explicitly track tiny (< 3 MB) v3 serving artifacts for GitHub Actions daily sync
+!data/processed/market_spatial_graph_v3.pt
+!data/processed/st_gnn_weights_v3*.pt
+!data/processed/st_gnn_v3*_meta.json
+!data/processed/phase7/
+data/processed/phase7/*
+!data/processed/phase7/st_gnn_v3_verification.json
+!data/processed/phase7/serving_priors_v3.json
+!data/processed/phase7/serving_latest_panel_v3.parquet
+!data/processed/phase7/audit/
 
 # Datasets
 # Ignore everything in the data folders

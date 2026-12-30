@@ -1,0 +1,62 @@
+# File: .github/workflows/daily_sync.yml
+# Role: Automated Daily APMC Live Sync, ST_GNN v3 Inference & Prospective 7-Day Grader
+# Description: Runs scripts/gh_daily_sync.py once daily (07:00 IST / 01:30 UTC) and on manual
+# dispatch. Requires repository secret DATA_GOV_IN_API_KEY and the tiny (< 3 MB) tracked v3
+# serving artifacts unignored in .gitignore. Commits only updated snapshot, audit log, and
+# scorecard files back to the default branch.
+
+name: Daily APMC Sync & Forecast Grader
+
+on:
+  schedule:
+    # 01:30 UTC = 07:00 IST daily (after data.gov.in overnight refresh)
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-apmc-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-and-grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install lightweight CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+            torch torch-geometric pandas pyarrow numpy scipy scikit-learn \
+            pydantic rapidfuzz requests python-dotenv
+
+      - name: Run daily sync, ST_GNN v3 logger & prospective grader
+        env:
+          DATA_GOV_IN_API_KEY: ${{ secrets.DATA_GOV_IN_API_KEY }}
+        run: python scripts/gh_daily_sync.py --max-days 10
+
+      - name: Commit updated snapshot, audit log & scorecard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            data/processed/phase7/serving_latest_panel_v3.parquet \
+            data/processed/phase7/audit/ \
+            data/reports/prospective_scorecard.json
+          if git diff --cached --quiet; then
+            echo "No new data or audit changes to commit."
+          else
+            git commit -m "chore(data): daily APMC sync & ST_GNN v3 audit $(date -u +%Y-%m-%d)"
+            git push
+          fi

@@ -1,0 +1,37 @@
+{
+  "graph_path": "data\\processed\\market_spatial_graph_v3.pt",
+  "weights_path": "data\\processed\\st_gnn_weights_v3.pt",
+  "onnx_path": "data\\processed\\st_gnn_v3.onnx",
+  "commodity": "Tomato",
+  "num_nodes": 1466,
+  "in_channels": 7,
+  "hidden_channels": 32,
+  "out_channels": 3,
+  "seq_len": 14,
+  "heads": 2,
+  "horizon": 7,
+  "embargo_days": 7,
+  "train_window": "2021-01-01..2024-12-31",
+  "val_window": "2025-01-08..2025-10-26",
+  "test_a_window": "2025-11-03..2026-05-31",
+  "test_b_live_window": "2026-06-08..2026-12-17",
+  "train_norm_stats": {
+    "price_mean": 7.576589107513428,
+    "price_std": 0.6834723949432373,
+    "vol_mean": 1.5659265518188477,
+    "vol_std": 1.334913730621338
+  },
+  "calibration": {
+    "temperature_only": 0.9622265636307128,
+    "temp_bias_T": 1.128825554140204,
+    "temp_bias_b": [
+      0.0,
+      -0.4974666334990374,
+      -0.7074882926394482
+    ]
+  },
+  "test_a_full_crash_ap": 0.5446,
+  "test_a_full_spike_ap": 0.5702,
+  "test_b_live_crash_ap": 0.429,
+  "test_b_live_spike_ap": 0.2701
+}

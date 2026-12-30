@@ -147,7 +147,7 @@ Empirical scan (`2026-12-19`) across local archives proved **why blind coordinat
   - **ONNX parity:** `9.54e-7` max delta, `0 / 1,466` mismatches; **PyTorch Eager CPU = `62.27 ms`** (recommended serving backend vs `245.97 ms` ORT).
 - **Next Technical Step:** **Phase 7.4** — lightweight FastAPI serving layer (`/v1/mandis`, `/v1/route`, `/v1/advisory`, `/v1/health/freshness`) separating deterministic PyTorch + Frank-Wolfe outputs from natural-language templates (and optionally extending `ST_GNN v3` to `Onion`, `Potato`, `Green Chilli`!).
 
-### Phase 7.4 — Serving Layer, Prospective Live Scoring & Targeted Model Rigor *(7.4A DONE — 7.4B NEXT)*
+### Phase 7.4 — Serving Layer, Prospective Live Scoring & Targeted Model Rigor *(7.4A, 7.4B & 7.4C DONE — PHASE 7 COMPLETE)*
 
 #### 7.4A — Core `ST_GNN v3` Proofs & Verification *(DONE — 2026-12-24, [PHASE_7_4A_V3_CORE_VALIDATION.md](PHASE_7_4A_V3_CORE_VALIDATION.md))*
 - **`scripts/test_st_gnn_v3.py` (All Pass):** Graph hygiene (`1,466` nodes, `23,413` edges, 100% self-loops & polygon-valid), `B=2` equivariance (`Δ ≤ 4.17e-7`), modality-drop MAD (`0.0147–0.0279`), validation-derived PR thresholds, live `2026-12-17` smoke latency (`38.5–84.5 ms`).
@@ -157,18 +157,22 @@ Empirical scan (`2026-12-19`) across local archives proved **why blind coordinat
 - **4-Crop Closed-Loop `ST_GNN v3 → PFW` (`7,112` dispatches, `16` hubs, `8` states, `41.4–88.9 ms`):** `Cal v3+PFW` wins **`16 / 16`** regimes over `Static PFW (SMA_14)` on **both** profit (`+0.6` to `+579.1 INR/t`) and lower Crash Exposure (`-0.07` to `-1.55 pp`), and beats `Herding` by `+7,510` to `+25,001 INR/t`. Honest finding: `Uncal v3+PFW` edged `Cal v3+PFW` by `+22` to `+158 INR/t` in `15 / 16` regimes because `T+b` biases damp risk penalties (`cvar_weight=0.35`).
 - **Optional Future `v4` Upgrades (Deferred Until After 7.4B/C):** Exogenous weather/rainfall & festival features (Ch 7–9), validation-tuned `cvar_weight` / `b=0` routing coupling, and multi-task cross-crop graphs.
 
-#### 7.4B — Lightweight FastAPI Serving Layer (`src/api/`)
-- Endpoints with strict Pydantic contracts (separating deterministic numbers from natural-language templates — prerequisite for Phase 8):
-  - `GET /v1/mandis?crop=...&state=...` — latest sanitized quotes, `coord_precision`, and calibrated `P(Crash)` / `P(Spike)` + PR-threshold risk badge (`Low` / `Watch` / `High`).
-  - `POST /v1/route` — `MultiOriginRouter` Wardrop split + `CartelAnomalyDetector` + `BayesianExogenousGate` disruption override (uses `2021–May 2026` seasonal capacity priors `C_j` whenever live volumes are absent, explicitly flagging `capacity_mode="seasonal_prior"`).
-  - `GET /v1/advisory/{market_id}` — slot-protected template advisory (Groq LPU verbalization with deterministic offline fallback).
-  - `GET /v1/health/freshness` — source lag, `volume_observed_ratio`, quarantine counts, and per-crop `ST_GNN v3` latency.
-- **Serving backend:** **PyTorch Eager CPU (`28.55–62.27 ms`)**, NOT ONNX Runtime (`95.55–245.97 ms` on `23,413` edges).
+#### 7.4B — Lightweight FastAPI Serving Layer (`src/api/`) *(DONE — 2026-12-31)*
+- Built modular `src/api/` (`schemas.py`, `model_store.py`, `service.py`, `app.py`), `scripts/build_serving_priors.py` (`serving_priors_v3.json` + `serving_latest_panel_v3.parquet`, `59,126` rows `2026-11-13` → `2026-12-17`, monthly/overall capacity priors across `1,118–1,259` markets/crop), and `scripts/test_phase7_4b_api.py` (**all checks passing**, saved `data/processed/phase7/api_phase7_4b_verification.json`).
+- **Verified cold boot & latency:** `ModelStore` loads all 4 `ST_GNN v3` checkpoints + `1,466`-node graph in **`1.41 s`** (statutory tax cache pre-warmed at startup to avoid `2 s` offline DB timeouts):
+  - `GET /v1/mandis` — 4 crops (`337–427` active markets on `2026-12-17`), `T+b` calibrated probabilities + PR-threshold `Low`/`Watch`/`High` badges, warm PyTorch Eager CPU = **`38.79–55.95 ms`** (`159.14 ms` first JIT-less pass).
+  - `POST /v1/route` — `MultiOriginRouter` (`100.0%` split sum, **`4.41 ms` solve / `8.79 ms` HTTP**), `capacity_mode="seasonal_prior"`, `CartelAnomalyDetector` spoof flagging (`45,000 → 19,085.77`), `BayesianExogenousGate` spike shift (`0.1796 → 0.9421`), `district_centroid` short-haul warnings, and `404`/`422` guards.
+  - `GET /v1/advisory/{market_id}` — slot-protected deterministic template (`AdvisorySlots`) + `STGNNExplainer` `GATv2` attention & autograd temporal saliency (`168.16 ms`, optional Groq LPU & Tavily flags).
+  - `GET /v1/health/freshness` — `status="ok"`, `quarantine_total_records=779`, `volume_observed_ratio=0.0`, `staleness_days=13`, per-crop latency & AP telemetry.
+- **Serving backend:** **PyTorch Eager CPU (`38.79–55.95 ms` warm)**, NOT ONNX Runtime (`95.55–245.97 ms`).
+- **Run locally:** `.\.venv\Scripts\uvicorn.exe src.api.app:app --host 127.0.0.1 --port 8000` (Swagger UI at `/docs`).
 
-#### 7.4C — Automated Daily Sync & Prospective 7-Day Live Grader
-- Schedule daily `scripts/sync_live_data.py --write-silver --write-db` (e.g., via `/schedule` or Task Scheduler).
-- Log daily predictions into `forecast_audit_log` and auto-score them **7 real days later** against `data.gov.in` actuals — true **zero-leakage prospective evaluation** tracking live `AP`, `ECE`, and `PSI` drift.
-- Refresh `db_init/05_gold_materialized.sql` during off-peak hours (or incremental per-day upsert into a regular table `gold_mandi_commodity_mat` for millisecond serving reads).
+#### 7.4C — Automated Daily Sync & Prospective 7-Day Live Grader *(DONE — 2026-12-31)*
+- Built serialized migration `db_init/06_forecast_audit_log.sql` (`forecast_audit_log`, `forecast_audit_scores`, `gold_mandi_daily_recent` — leaves `01–05_*.sql` untouched), modular `src/monitoring/` (`drift.py`, `audit_store.py`), daily orchestrator `scripts/daily_pipeline_7_4c.py` (reads actual max `record_date` across Parquet partitions, syncs day-by-day using `canonical_market_coords_v2.parquet`, refreshes serving snapshot, logs immutable predictions, auto-scores matured forecasts), and `scripts/test_phase7_4c.py` (**all checks passing**).
+- **Live Sync Executed (`2026-12-18` → `2026-12-29`):** Synced **`12` real live days** (`29,364` raw quotes, **`29,246` clean prices**, `29` flagged, `0` rejected; `2026-12-30` cleanly returned `0` pending overnight publish), closing API staleness from `13 d` → **`2 d`** (`quarantine_total_records` `779 → 808`).
+- **First Immutable Live Cohort Logged:** **`1,417` predictions** issued for `forecast_date=2026-12-29` (`Tomato=394`, `Onion=339`, `Potato=382`, `Green Chilli=302`, target date **`2027-01-05`**) saved to `data/processed/phase7/audit/predictions/forecast_2026-12-29_st_gnn_v3.parquet` + `data/reports/prospective_scorecard.json` (`pending=4`, `matured_scored=0` until `2027-01-05` actuals land).
+- **Post-Sync API Regression:** `scripts/test_phase7_4b_api.py` **ALL PASS** on fresh `2026-12-29` snapshot (`boot=2.43 s`, `routing_ms=7.57 ms`, `http_ms=15.31 ms`).
+- **Automation Ready:** Run daily via `/schedule` or Windows Task Scheduler: `.\.venv\Scripts\python.exe scripts/daily_pipeline_7_4c.py`.
 
 ---
 
