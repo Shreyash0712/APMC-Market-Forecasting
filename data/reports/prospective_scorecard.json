@@ -1,27 +1,27 @@
 {
-  "run_at_utc": "2027-01-01T08:48:39.429653+00:00",
+  "run_at_utc": "2027-01-02T08:13:46.489703+00:00",
   "runner": "gh_daily_sync",
-  "elapsed_sec": 9.14,
-  "latest_forecast_date": "2026-12-31",
+  "elapsed_sec": 9.98,
+  "latest_forecast_date": "2027-01-01",
   "staleness_days": 1,
   "sync": {
-    "latest_before": "2026-12-30",
+    "latest_before": "2026-12-31",
     "days_synced": [
-      "2026-12-31"
+      "2027-01-01"
     ],
-    "clean_rows_added": 1554,
-    "quarantine_flagged": 1,
-    "latest_after": "2026-12-31"
+    "clean_rows_added": 1324,
+    "quarantine_flagged": 4,
+    "latest_after": "2027-01-01"
   },
   "audit_log": {
-    "written": 1554,
+    "written": 1324,
     "skipped_existing": 0,
-    "path": "/home/runner/work/APMC-Market-Forecasting/APMC-Market-Forecasting/data/processed/phase7/audit/predictions/forecast_2026-12-31_st_gnn_v3.parquet"
+    "path": "/home/runner/work/APMC-Market-Forecasting/APMC-Market-Forecasting/data/processed/phase7/audit/predictions/forecast_2027-01-01_st_gnn_v3.parquet"
   },
   "prospective_grading": {
     "matured_groups_scored": 0,
-    "pending_groups": 12,
-    "max_actual_date": "2026-12-31",
+    "pending_groups": 16,
+    "max_actual_date": "2027-01-01",
     "scores": []
   },
   "drift_alerts_count": 0
